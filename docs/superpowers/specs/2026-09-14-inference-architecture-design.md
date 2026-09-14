@@ -17,6 +17,7 @@ FurniSketch는 사용자가 손으로 그린 가구 스케치를 입력받아, �
 - 워커는 docker-compose scale로 다중화한다.
 - 모니터링은 로깅만 한다 (Prometheus/Grafana 등 풀 스택 제외).
 - 클라이언트는 웹 앱만 지원한다 (모바일 제외).
+- 모델 가중치는 Docker 이미지에 포함하지 않고, Supabase Storage(S3 호환)에서 컨테이너 시작 시 다운로드한다.
 
 ## 전체 아키텍처
 
@@ -24,9 +25,10 @@ FurniSketch는 사용자가 손으로 그린 가구 스케치를 입력받아, �
 [Web App] --REST--> [FastAPI API 서버] --enqueue--> [pgmq (Supabase Postgres)]
                             |                              |
                        [Supabase Auth/DB/Storage] <---- [Worker 1..N (docker-compose scale)]
+                       [Storage: models 버킷] --최초 다운로드--> [Worker 로컬 모델 캐시 볼륨]
 ```
 
-레퍼런스 다이어그램의 골격(비동기 job 기반 처리, JWT 인증, 워커 스케일아웃, Supabase 통합 백엔드)은 그대로 채택하고, Redis 큐는 Supabase의 pgmq 확장으로 대체한다. 풀 모니터링 스택(Loki/Prometheus/Grafana)은 로깅으로 축소한다.
+레퍼런스 다이어그램의 골격(비동기 job 기반 처리, JWT 인증, 워커 스케일아웃, Supabase 통합 백엔드)은 그대로 채택하고, Redis 큐는 Supabase의 pgmq 확장으로 대체한다. 풀 모니터링 스택(Loki/Prometheus/Grafana)은 로깅으로 축소한다. 모델 가중치는 이미지 빌드에 포함하지 않고 Supabase Storage에서 받아 워커 로컬 볼륨에 캐시한다 — 모델 교체 시 이미지 재빌드 없이 버킷만 갱신하면 된다.
 
 ## 컴포넌트
 
@@ -50,8 +52,13 @@ FurniSketch는 사용자가 손으로 그린 가구 스케치를 입력받아, �
 
 ### 3. Inference Worker
 
-- 동일한 Docker 이미지를 `docker-compose up --scale worker=N`으로 다중 실행.
-- 컨테이너 시작 시 모델 3종(스케치 정규화 모델, part detection 모델, 임베딩 모델)을 한 번만 로드해 메모리에 상주시킨다 (Model Loader).
+- 동일한 Docker 이미지를 `docker-compose up --scale worker=N`으로 다중 실행. 이미지에는 모델 가중치를 포함하지 않는다.
+- **Model Loader (시작 시 1회)**:
+  1. 로컬 모델 캐시 볼륨(`model-cache`, 모든 워커 replica가 공유하는 named volume)에 필요한 모델 파일이 있는지 확인
+  2. 없거나 버전이 다르면 Supabase Storage `models` 버킷에서 다운로드해 캐시 볼륨에 저장
+  3. 캐시된 파일을 메모리에 로드해 상주시킴 (스케치 정규화 모델, part detection 모델, 임베딩 모델 3종)
+  - 첫 워커가 다운로드를 마치면 이후 replica·재시작은 캐시를 그대로 사용해 재다운로드 없음
+  - 여러 replica가 동시에 최초 기동될 때 중복 다운로드 방지: 파일 락(`filelock`)으로 한 replica만 다운로드하고 나머지는 대기 후 캐시 사용
 - 처리 루프: pgmq에서 job dequeue → Storage에서 스케치 원본 로드 → 파이프라인 실행:
   1. **스케치 정규화**: 손그림 선을 곧은 선/매끄러운 곡선으로 스냅
   2. **속성 추출 + 필터링**: 정규화된 스케치에서 손잡이 유무, 비율, 서랍/문 개수 등 구조적 속성 추출 → `products` 테이블에 대해 해당 속성 컬럼으로 하드 필터링해 후보군 축소
@@ -66,7 +73,10 @@ FurniSketch는 사용자가 손으로 그린 가구 스케치를 입력받아, �
   - `jobs`: id, user_id, sketch_url, dimensions, status, result(jsonb), error_message, created_at, updated_at
   - `products`: 기존 오늘의집 조명 상품 데이터 + 구조적 속성 컬럼(손잡이 유무, 비율, 서랍/문 개수 등) + `embedding vector` 컬럼(pgvector)
   - pgmq 관련 큐 테이블(확장이 자동 생성)
-- **Storage**: 사용자 스케치 원본 버킷, 상품 이미지 버킷 (`data/ohou_lighting_images`를 여기로 마이그레이션 필요)
+- **Storage**:
+  - 사용자 스케치 원본 버킷
+  - 상품 이미지 버킷 (`data/ohou_lighting_images`를 여기로 마이그레이션 필요)
+  - `models` 버킷: 스케치 정규화/part detection/임베딩 모델 가중치 파일. 버전 관리는 파일명에 버전 태그 포함(예: `embedding-v1.onnx`)하고 워커는 기대 버전을 환경변수로 받음
 
 ### 5. 로깅
 
@@ -87,6 +97,7 @@ FurniSketch는 사용자가 손으로 그린 가구 스케치를 입력받아, �
 
 - 서비스: `api`(FastAPI), `worker`(scale 가능)만 정의.
 - Supabase는 managed 서비스이므로 컨테이너로 띄우지 않고, 환경변수(`SUPABASE_URL`, `SUPABASE_SERVICE_KEY`, `DATABASE_URL`)로 연결.
+- `worker` 서비스에 named volume `model-cache`를 마운트해 replica 간 모델 캐시를 공유한다 (재다운로드 방지).
 
 ## 테스트 전략
 
