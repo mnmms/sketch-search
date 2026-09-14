@@ -1,0 +1,102 @@
+# FurniSketch 추론 서버 아키텍처 설계
+
+- 날짜: 2026-09-14
+- 상태: 승인 대기
+
+## 배경
+
+FurniSketch는 사용자가 손으로 그린 가구 스케치를 입력받아, 실제 판매 중인 상품 중 가장 비슷한 것을 찾아주는 서비스다. 핵심 파이프라인은 3단계 하이브리드 매칭(스케치 정규화 → 속성 추출/필터링 → 임베딩 재랭킹)이며, 이를 실제로 서빙할 백엔드 아키텍처를 정한다.
+
+참고 자료: `FastAPI + Supabase 기반 추론 서버 아키텍처` 다이어그램(비동기 요청 처리, JWT 인증, Redis 큐, 스케일 아웃 가능한 추론 워커, Supabase 통합 백엔드, 모니터링 스택으로 구성된 실전형 구성).
+
+## 목표 / 제약
+
+- 9월 ML/DL 수업 프로젝트. 실제 서비스 수준으로 최대한 실전처럼 구성하되, 수업 프로젝트 범위를 벗어나는 요소는 걷어낸다.
+- Docker 기반으로 구성한다.
+- 큐는 별도 인프라(Redis) 없이 Supabase로 처리한다.
+- 워커는 docker-compose scale로 다중화한다.
+- 모니터링은 로깅만 한다 (Prometheus/Grafana 등 풀 스택 제외).
+- 클라이언트는 웹 앱만 지원한다 (모바일 제외).
+
+## 전체 아키텍처
+
+```
+[Web App] --REST--> [FastAPI API 서버] --enqueue--> [pgmq (Supabase Postgres)]
+                            |                              |
+                       [Supabase Auth/DB/Storage] <---- [Worker 1..N (docker-compose scale)]
+```
+
+레퍼런스 다이어그램의 골격(비동기 job 기반 처리, JWT 인증, 워커 스케일아웃, Supabase 통합 백엔드)은 그대로 채택하고, Redis 큐는 Supabase의 pgmq 확장으로 대체한다. 풀 모니터링 스택(Loki/Prometheus/Grafana)은 로깅으로 축소한다.
+
+## 컴포넌트
+
+### 1. FastAPI API 서버
+
+- `POST /jobs`: 스케치 이미지 + 치수(가로/세로/높이)를 받아
+  1. Supabase Storage에 원본 스케치 저장
+  2. `jobs` 테이블에 row 생성 (status=`pending`)
+  3. pgmq에 job 메시지 enqueue
+  4. `job_id` 응답
+- `GET /jobs/{id}`: job 상태(`pending`/`processing`/`done`/`failed`)와 완료 시 매칭 상품 결과 목록 반환
+- Pydantic으로 업로드 이미지 포맷/크기, 치수 필드 검증
+- Supabase Auth 발급 JWT 검증 — 로그인한 사용자만 job 생성 가능
+- Rate limiting: slowapi 등 경량 미들웨어로 요청 제한
+
+### 2. 큐 (pgmq)
+
+- Supabase Postgres 확장 `pgmq` 사용. Redis 없이 SQS와 유사한 enqueue/dequeue/visibility timeout을 SQL로 제공.
+- 워커가 polling으로 dequeue.
+- 처리 실패 시 visibility timeout 경과 후 자동 재수신. 재시도 횟수 초과 시 dead-letter 큐로 이동.
+
+### 3. Inference Worker
+
+- 동일한 Docker 이미지를 `docker-compose up --scale worker=N`으로 다중 실행.
+- 컨테이너 시작 시 모델 3종(스케치 정규화 모델, part detection 모델, 임베딩 모델)을 한 번만 로드해 메모리에 상주시킨다 (Model Loader).
+- 처리 루프: pgmq에서 job dequeue → Storage에서 스케치 원본 로드 → 파이프라인 실행:
+  1. **스케치 정규화**: 손그림 선을 곧은 선/매끄러운 곡선으로 스냅
+  2. **속성 추출 + 필터링**: 정규화된 스케치에서 손잡이 유무, 비율, 서랍/문 개수 등 구조적 속성 추출 → `products` 테이블에 대해 해당 속성 컬럼으로 하드 필터링해 후보군 축소
+  3. **임베딩 재랭킹**: 좁혀진 후보 안에서 pgvector로 저장된 `products.embedding` 컬럼과 코사인 유사도 계산해 최종 순위 산출
+- 결과를 `jobs` 테이블에 기록(status=`done`, result에 매칭 상품 id/점수 목록) 후 pgmq ack.
+- 파이프라인 단계 중 예외 발생 시 status=`failed` + `error_message` 기록.
+
+### 4. Supabase
+
+- **Auth**: 사용자 인증, JWT 발급/검증
+- **Postgres**:
+  - `jobs`: id, user_id, sketch_url, dimensions, status, result(jsonb), error_message, created_at, updated_at
+  - `products`: 기존 오늘의집 조명 상품 데이터 + 구조적 속성 컬럼(손잡이 유무, 비율, 서랍/문 개수 등) + `embedding vector` 컬럼(pgvector)
+  - pgmq 관련 큐 테이블(확장이 자동 생성)
+- **Storage**: 사용자 스케치 원본 버킷, 상품 이미지 버킷 (`data/ohou_lighting_images`를 여기로 마이그레이션 필요)
+
+### 5. 로깅
+
+- API/워커 모두 stdout에 구조화 로그(loguru) 출력 → `docker logs`로 확인.
+- 실패 job은 `jobs.error_message` 컬럼에도 남겨 디버깅 편의성 확보.
+- Prometheus/Grafana 등 풀 모니터링 스택은 범위 밖.
+
+## 상태 확인 방식
+
+클라이언트는 `GET /jobs/{id}`를 폴링(예: 2초 간격)한다. Supabase Realtime을 이용한 push 방식은 현재 스코프에서 제외하되, 추후 폴링을 구독 방식으로 교체할 수 있도록 job 상태 모델은 그대로 유지한다.
+
+## 에러 처리
+
+- API 레벨: Pydantic validation 실패 → 400, JWT 검증 실패 → 401, rate limit 초과 → 429
+- 워커 레벨: 파이프라인 각 단계 try/except로 감싸고 실패 시 job status=`failed`+`error_message` 기록. pgmq가 재시도/dead-letter 처리 담당.
+
+## Docker Compose 구성
+
+- 서비스: `api`(FastAPI), `worker`(scale 가능)만 정의.
+- Supabase는 managed 서비스이므로 컨테이너로 띄우지 않고, 환경변수(`SUPABASE_URL`, `SUPABASE_SERVICE_KEY`, `DATABASE_URL`)로 연결.
+
+## 테스트 전략
+
+- API: pytest + FastAPI `TestClient`로 엔드포인트 단위 테스트
+- 파이프라인 단계: 모델 추론을 mock 처리한 유닛 테스트로 오케스트레이션 로직 검증
+- 통합 테스트: 로컬 Postgres+pgmq 컨테이너를 띄운 CI 환경에서 job 전체 흐름 검증
+
+## 범위 제외 (Out of scope)
+
+- 모바일 클라이언트
+- Redis 기반 큐
+- Prometheus/Grafana/Alerting 풀 모니터링 스택
+- Supabase Realtime 기반 push 상태 업데이트 (추후 확장 여지만 남김)
