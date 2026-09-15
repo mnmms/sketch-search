@@ -9,6 +9,15 @@
 similarity_search.py(HOG), clip_similarity_search.py(CLIP raw)와 같은 build_index/search
 구조를 따른다. 실제 서비스에서는 상품 인덱스(2번 단계)는 상품 등록 시 미리 한 번만
 계산해두고 캐싱하면 되고, 사용자 쿼리(1번 단계)만 요청마다 계산하면 된다.
+
+기본값(속성 필터 O, CLIP+HOG 앙상블 X, CLIP+DINOv2 앙상블 O)은 실제 손그림 17개
+(eval_real_sketches.py) 평가로 확정했다:
+- HOG 앙상블은 합성 쿼리에서는 도움됐지만 진짜 손그림에서는 Top-1을 오히려
+  깎아먹어서(11.8% -> 17.6%, 앙상블 제거 후) 기본값에서 뺐다.
+- CLIP(대조학습)과 DINOv2(자기지도학습)는 서로 다른 케이스에서 틀리는 상호보완적
+  실패 패턴을 보여서, 둘을 앙상블(CLIP 0.7 : DINOv2 0.3)하니 각각 단독보다
+  Top-5 47.1%->58.8%, Top-10 47.1%->64.7%로 개선됨 -- 기본값으로 채택
+  (`analysis/eval_clip_dinov2_ensemble.py`).
 """
 
 from pathlib import Path
@@ -18,6 +27,7 @@ import numpy as np
 import pandas as pd
 import torch
 from PIL import Image
+from transformers import AutoImageProcessor, AutoModel
 
 from clip_similarity_search import CSV_PATH, DATA_ROOT, extract_feature as clip_embed, cosine_topk
 from pidinet_sketch import load_pidinet, to_sketch
@@ -26,11 +36,45 @@ from similarity_search import extract_feature as hog_embed
 FEATURE_CACHE = Path(__file__).resolve().parent / "eda_out" / "pipeline_features.npy"
 HOG_CACHE = Path(__file__).resolve().parent / "eda_out" / "pipeline_hog_features.npy"
 RATIO_CACHE = Path(__file__).resolve().parent / "eda_out" / "pipeline_ratios.npy"
+DINO_CACHE = Path(__file__).resolve().parent / "eda_out" / "dinov2_features.npy"
 
 DEFAULT_RATIO_TOLERANCE = 0.2  # 0.15는 너무 빡빡해서 정답 자체가 필터에 걸리는 경우 있었음(10개 중 2개) -> 완화
 MIN_CANDIDATES = 15  # 필터 통과 후보가 이보다 적으면 tolerance를 넓혀서 재검색
 WIDEN_STEPS = (0.2, 0.35, 0.6, 1.0)  # 순서대로 시도, 그래도 부족하면 마지막엔 필터 없이 진행
-CLIP_WEIGHT = 0.7  # 4번 앙상블: CLIP(의미)이 주력, HOG(디테일 윤곽)는 보조
+CLIP_WEIGHT = 1.0  # HOG 앙상블용 가중치(실제 손그림엔 역효과라 DEFAULT_USE_ENSEMBLE=False로 꺼둠)
+DEFAULT_USE_ENSEMBLE = False  # CLIP+HOG 앙상블 (기본 꺼짐)
+
+DINO_WEIGHT = 0.3  # CLIP+DINOv2 앙상블 가중치: score = 0.7*CLIP + 0.3*DINOv2
+DEFAULT_USE_DINO_ENSEMBLE = True  # CLIP+DINOv2 앙상블 (기본 켜짐 -- 실측 최고 성능)
+
+_dino_model = None
+_dino_processor = None
+
+
+def _load_dinov2():
+    global _dino_model, _dino_processor
+    if _dino_model is None:
+        _dino_processor = AutoImageProcessor.from_pretrained("facebook/dinov2-base")
+        _dino_model = AutoModel.from_pretrained("facebook/dinov2-base")
+        _dino_model.eval()
+    return _dino_model, _dino_processor
+
+
+@torch.no_grad()
+def dinov2_embed(image) -> np.ndarray:
+    """이미지(PIL 또는 numpy) -> DINOv2(ViT-B/14) 임베딩."""
+    if isinstance(image, np.ndarray):
+        image = Image.fromarray(image)
+    model, processor = _load_dinov2()
+    inputs = processor(images=image.convert("RGB"), return_tensors="pt")
+    return model(**inputs).pooler_output[0].numpy()
+
+
+def load_dino_index() -> np.ndarray:
+    """135개 카탈로그의 DINOv2 임베딩 캐시 로드 (analysis/eval_dinov2.py로 미리 생성해둠)."""
+    if not DINO_CACHE.exists():
+        raise FileNotFoundError(f"{DINO_CACHE} 없음 -- 먼저 eval_dinov2.py를 한 번 실행해 캐시를 만들어야 함")
+    return np.load(DINO_CACHE)
 
 
 def _content_bbox(binary: np.ndarray, ink_max: int = 200):
@@ -117,12 +161,18 @@ def _filter_with_widening(R: np.ndarray, q_ratio: float, min_candidates: int = M
 
 
 def search(df: pd.DataFrame, X: np.ndarray, H: np.ndarray, R: np.ndarray, sketch_image: Image.Image, k: int = 5,
-           use_attribute_filter: bool = True, use_ensemble: bool = True, clip_weight: float = CLIP_WEIGHT):
-    """속성 필터(비율, 부족하면 자동 완화) -> 후보군 좁힘 -> CLIP(+HOG 앙상블)로 재랭킹."""
+           use_attribute_filter: bool = True, use_ensemble: bool = DEFAULT_USE_ENSEMBLE, clip_weight: float = CLIP_WEIGHT,
+           use_dino_ensemble: bool = DEFAULT_USE_DINO_ENSEMBLE, dino_weight: float = DINO_WEIGHT, D: np.ndarray | None = None):
+    """속성 필터(비율, 부족하면 자동 완화) -> 후보군 좁힘 -> CLIP(+DINOv2/HOG 앙상블)로 재랭킹.
+
+    use_dino_ensemble=True(기본값)면 CLIP+DINOv2 앙상블(실제 손그림 17개 기준 최고 성능,
+    Top-5 47.1%->58.8%)을 쓴다. D를 안 넘기면 캐시(eda_out/dinov2_features.npy)에서 자동 로드.
+    use_ensemble(HOG)와 동시에 켜져 있으면 DINOv2 쪽이 우선하고 HOG는 무시한다
+    (실측상 CLIP+DINOv2가 제일 좋았던 조합이라 셋을 한꺼번에 섞는 조합은 검증하지 않았음).
+    """
     cleaned = clean_and_crop_sketch(sketch_image)
     cleaned_arr = np.array(cleaned)
     q_clip = clip_embed(cleaned)
-    q_hog = hog_embed(cleaned_arr)
     q_ratio = aspect_ratio(cleaned_arr)
 
     if use_attribute_filter:
@@ -131,11 +181,20 @@ def search(df: pd.DataFrame, X: np.ndarray, H: np.ndarray, R: np.ndarray, sketch
         keep, used_tolerance = np.arange(len(df)), None
 
     clip_sims = _cosine_all(q_clip, X[keep])
-    if use_ensemble:
+    dino_sims = np.zeros_like(clip_sims)
+    hog_sims = np.zeros_like(clip_sims)
+
+    if use_dino_ensemble:
+        if D is None:
+            D = load_dino_index()
+        q_dino = dinov2_embed(cleaned)
+        dino_sims = _cosine_all(q_dino, D[keep])
+        scores = (1 - dino_weight) * clip_sims + dino_weight * dino_sims
+    elif use_ensemble:
+        q_hog = hog_embed(cleaned_arr)
         hog_sims = _cosine_all(q_hog, H[keep])
         scores = clip_weight * clip_sims + (1 - clip_weight) * hog_sims
     else:
-        hog_sims = np.zeros_like(clip_sims)
         scores = clip_sims
 
     order = np.argsort(-scores)[:k]
@@ -147,6 +206,7 @@ def search(df: pd.DataFrame, X: np.ndarray, H: np.ndarray, R: np.ndarray, sketch
             "score": round(float(scores[i]), 4),
             "clip": round(float(clip_sims[i]), 4),
             "hog": round(float(hog_sims[i]), 4),
+            "dino": round(float(dino_sims[i]), 4),
         }
         for i in order
     ]
@@ -174,15 +234,17 @@ if __name__ == "__main__":
     X, H, R = build_index(df, model)
 
     configs = [
-        ("필터X / CLIP만", False, False),
-        ("필터O(자동완화) / CLIP만", True, False),
-        ("필터O / CLIP+HOG 앙상블", True, True),
+        ("필터X / CLIP만", False, False, False),
+        ("필터O(자동완화) / CLIP만", True, False, False),
+        ("필터O / CLIP+HOG 앙상블", True, True, False),
+        ("필터O / CLIP+DINOv2 앙상블 (기본값)", True, False, True),
     ]
-    for label, use_filter, use_ens in configs:
+    for label, use_filter, use_ens, use_dino in configs:
         results, n_candidates, q_ratio, used_tol = search(
-            df, X, H, R, Image.open(p_sketch), k=5, use_attribute_filter=use_filter, use_ensemble=use_ens
+            df, X, H, R, Image.open(p_sketch), k=5,
+            use_attribute_filter=use_filter, use_ensemble=use_ens, use_dino_ensemble=use_dino,
         )
         print(f"\n--- {label} (쿼리 비율 {q_ratio:.2f}, tolerance {used_tol}, 후보 {n_candidates}개) ---")
         for rank, r in enumerate(results, 1):
             print(f"{rank}. #{r['product_id']} {r['name'][:30]} "
-                  f"(score {r['score']} = clip {r['clip']} / hog {r['hog']}, {r['price']}원)")
+                  f"(score {r['score']} = clip {r['clip']} / hog {r['hog']} / dino {r['dino']}, {r['price']}원)")
