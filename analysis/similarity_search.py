@@ -13,7 +13,8 @@ import pandas as pd
 from skimage.feature import hog
 
 DATA_ROOT = Path(__file__).resolve().parents[1]
-CSV_PATH = DATA_ROOT / "data" / "ohou_lighting_products.csv"
+# 원본 200개 중 65개는 크롤링 오류로 배지/버튼 이미지가 잘못 들어감(중복 파일) -> 제외한 클린 버전 사용
+CSV_PATH = DATA_ROOT / "data" / "ohou_lighting_products_clean.csv"
 FEATURE_CACHE = Path(__file__).resolve().parent / "eda_out" / "hog_features.npy"
 IMG_SIZE = 128
 

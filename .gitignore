@@ -1,1 +1,3 @@
-analysis/eda_out/hog_features.npy
+analysis/eda_out/*.npy
+analysis/__pycache__/
+**/__pycache__/
