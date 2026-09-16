@@ -93,6 +93,7 @@ FurniSketch는 두 종류의 사용자를 다룬다. **구매자**는 손으로 
   - `products`: 기존 오늘의집 조명 상품 데이터 + 구조적 속성 컬럼(MVP는 가로/세로 비율만, 손잡이 유무·서랍/문 개수는 향후 확장) + `embedding vector` 컬럼 2개(pgvector, CLIP 512차원 + DINOv2 768차원) + `seller_id`(FK auth.users, nullable — 기존 시딩 카탈로그는 NULL) + `status`(`processing`|`active`|`suspended`|`failed`, 기본값 `processing`)
   - RLS: `products` UPDATE는 `seller_id = auth.uid()`인 row만 허용하고, 애플리케이션 레벨에서 `status` 필드가 `active`↔`suspended` 전이인 경우만 통과시킴(다른 컬럼 수정이나 `processing`/`failed`발 전이는 차단)
   - pgmq 관련 큐 테이블(확장이 자동 생성)
+  - **pgvector 세팅**: `CREATE EXTENSION IF NOT EXISTS vector;` 활성화 후 `embedding_clip vector(512)`, `embedding_dino vector(768)` 컬럼 추가. 검색은 코사인 거리(`<=>`) 기준이므로 각 컬럼에 `ivfflat (... vector_cosine_ops)` 인덱스 생성(카탈로그 135~690개 규모라 `lists` 파라미터는 기본값 근처로 충분, 수만 건 이상으로 커지면 재튜닝). product_ingest가 embedding을 채우기 전(`status=processing`)에는 인덱스 대상에서 자연히 제외되므로 별도 partial index 불필요.
 - **Storage**:
   - 사용자 스케치 원본 버킷
   - 상품 이미지 버킷 (`data/ohou_lighting_images`를 여기로 마이그레이션 필요)
