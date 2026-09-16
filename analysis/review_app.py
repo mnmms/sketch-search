@@ -196,7 +196,7 @@ function render() {
   for (const it of items) {
     const card = document.createElement('div');
     card.className = 'card' + (it.excluded ? ' excluded' : '');
-    if (mode === 'all') card.onclick = () => toggle(it.product_id);
+    card.onclick = () => toggle(it.product_id);
     card.innerHTML = `
       <img src="/images/${encodeURIComponent(it.image_path.split('/').pop())}" loading="lazy">
       <div class="info">
@@ -216,8 +216,10 @@ async function toggle(pid) {
     method: 'POST', headers: {'Content-Type': 'application/json'},
     body: JSON.stringify({product_id: pid, excluded: it.excluded})
   });
-  document.getElementById('count').textContent =
-    `전체 ${items.length} / 제외됨 ${items.filter(x => x.excluded).length}`;
+  const excludedNow = items.filter(x => x.excluded).length;
+  document.getElementById('count').textContent = mode === 'clean'
+    ? `정제본 ${items.length} / 이번에 제외 ${excludedNow} (정제본 저장 눌러야 최종 반영)`
+    : `전체 ${items.length} / 제외됨 ${excludedNow}`;
 }
 
 async function excludeDuplicates() {
