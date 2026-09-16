@@ -12,7 +12,8 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
 DATA_ROOT = Path(__file__).resolve().parents[1]
-CSV_PATH = DATA_ROOT / "data" / "ohou_lighting_products.csv"
+# 원본 200개 중 65개는 크롤링 오류로 배지/버튼 이미지가 잘못 들어감(중복 파일) -> 제외한 클린 버전 사용
+CSV_PATH = DATA_ROOT / "data" / "ohou_lighting_products_clean.csv"
 OUT_DIR = Path(__file__).resolve().parent / "eda_out"
 OUT_DIR.mkdir(exist_ok=True)
 
