@@ -6,5 +6,6 @@ data/ohou_excluded_ids.json
 # 모델 검증/평가 코드 - 로컬에만 유지 (repo에서 제외)
 analysis/eval_*.py
 analysis/finetune_*.py
+analysis/crop_bg_outline.py
 analysis/eda_out/eval_pipeline_full.csv
 analysis/eda_out/eval_real_sketches.csv
