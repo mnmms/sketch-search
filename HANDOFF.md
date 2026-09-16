@@ -8,7 +8,7 @@
 
 스케치→상품 검색 파이프라인(PiDiNet+CLIP+DINOv2 앙상블)을 만들고, 실제 손그림 17개로
 정확도를 실측했다. 합성 벤치마크(Top-1 80%)는 과대추정이었고, 실제 정확도는
-**Top-1 29.4% · Top-5 58.8% · Top-10 64.7%** (CLIP+DINOv2 앙상블 적용 후).
+**Top-1 29.4% · Top-5 58.8% · Top-10 70.6%** (CLIP+DINOv2 앙상블 + 필터 widen policy 수정 적용 후).
 Docker/FastAPI 실제 구현과 발표 슬라이드는 아직 안 함.
 
 ## 2. 브랜치/문서 구조
@@ -26,6 +26,8 @@ Docker/FastAPI 실제 구현과 발표 슬라이드는 아직 안 함.
 | `eval_real_sketches.py` | `data/hand_sketch_targets/sketch_*.{jpg,png}` 정답 있는 손그림으로 전수 평가. `find_sketches()`는 다른 스크립트들도 공유해서 씀 |
 | `eval_dinov2.py` | DINOv2 단독 성능 측정 + 카탈로그 임베딩 캐시 생성 (`eda_out/dinov2_features.npy`) |
 | `eval_clip_dinov2_ensemble.py` | CLIP:DINOv2 가중치 스윕 — 최종 0.7:0.3 결정 근거 |
+| `eval_widen_policy.py` | 속성 필터 widen policy 비교(narrowest/last_step_exception/widest) — `last_step_exception` 채택 근거 |
+| `eval_soft_ratio.py` | 비율 하드필터 대신 점수 감점(soft penalty)으로 바꾸는 대안 검증 — 트레이드오프 확인 후 미채택 |
 | `finetune_projection.py` / `finetune_with_real.py` | CLIP 프로젝션 헤드 파인튜닝 시도 (실패 기록, leave-one-out 검증) |
 | `pidinet/` | PiDiNet(table5_pidinet) 모델 코드 + 체크포인트 원본 그대로 vendored |
 | `pidinet_sketch.py` | PiDiNet으로 상품 사진 → 스케치 변환 |
@@ -56,10 +58,11 @@ Python 3.14 기준으로 세팅했음(이 환경에 맞춰 설치됨). PyTorch/t
 |---|---|---|---|---|
 | CLIP만 | 17.6% | 47.1% | 47.1% | 20.1 |
 | DINOv2만 | 35.3% | 41.2% | 47.1% | 20.9 |
-| **CLIP+DINOv2 앙상블 (현재 기본값)** | **29.4%** | **58.8%** | **64.7%** | 17.4 |
+| CLIP+DINOv2 앙상블 (widen policy 수정 전) | 29.4% | 58.8% | 64.7% | 17.4 |
+| **CLIP+DINOv2 앙상블 + widen_policy=last_step_exception (현재 기본값)** | **29.4%** | **58.8%** | **70.6%** | - |
 
-성공한 개선: CLIP+DINOv2 앙상블 (유일하게 확실히 개선됨).
-실패한 개선 시도(참고, 재시도 안 해도 됨): 가중치 재조정만으론 안됨, Hu moments 형태매칭, 합성전용 파인튜닝, real데이터 섞은 leave-one-out 파인튜닝, 더 큰 CLIP 백본(ViT-L/14) — 전부 개선 없거나 악화. 이유는 스펙 문서에 자세히 적어둠.
+성공한 개선: CLIP+DINOv2 앙상블, 필터 widen policy 수정(`last_step_exception`) — 둘 다 확실히 개선됨(트레이드오프 없음).
+실패한/트레이드오프인 개선 시도(참고, 재시도 안 해도 됨): 가중치 재조정만으론 안됨, Hu moments 형태매칭, 합성전용 파인튜닝, real데이터 섞은 leave-one-out 파인튜닝, 더 큰 CLIP 백본(ViT-L/14), widen_policy="widest"(1964051 구제되지만 전체 하락), 비율 소프트 페널티(`use_soft_ratio=True`, 탈락 0건이지만 전체 Top-5/10 하락) — 전부 개선 없거나 악화. 이유는 스펙 문서에 자세히 적어둠.
 
 ## 7. 모델 선정 근거 (논문, 발표용)
 
@@ -77,7 +80,7 @@ Python 3.14 기준으로 세팅했음(이 환경에 맞춰 설치됨). PyTorch/t
 
 ## 8. 알려진 한계 (발표에서 정직하게 짚을 것)
 
-1. 속성 필터탈락 2/17(153988, 1964051) — 하나는 원본 이미지가 합성 비교샷이라 비율계산 자체가 무의미해진 데이터 문제, 하나는 `_filter_with_widening` 알고리즘이 후보수 조건만 보고 조기종료하는 로직 한계. 둘 다 미해결.
+1. 속성 필터탈락 1/17(1964051, 기존엔 153988도 포함 2/17이었으나 `widen_policy=last_step_exception` 수정으로 153988은 해결됨) — 153988은 원본 이미지가 합성 비교샷이라 비율계산 자체가 무의미해진 데이터 문제였고 마지막 widen 단계 조기종료 버그 수정으로 구제됨(순위 10). 1964051은 반대로 가장 좁은 tol에서 조기종료하는 케이스라 같은 방식으론 못 고침 — 시도한 대안(`widen_policy=widest`, `use_soft_ratio`) 모두 전체 성능과 트레이드오프라 미채택, 미해결로 남음.
 2. CLIP 임베딩 공간이 이 카탈로그(비슷한 소형 조명들) 안에서 압축되어 있음(median 유사도 0.81, max 0.95) — 세밀한 구분이 원래 약함. 이게 낮은 정확도의 근본 원인 중 하나로 추정.
 3. `feature/more-data`의 690개 CSV에도 배지 이미지 버그 66개 재발 — 크롤러 자체 수정 필요.
 4. Selenium 크롤러 미완성 (lazy-load 타이밍).

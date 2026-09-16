@@ -47,6 +47,10 @@ DEFAULT_USE_ENSEMBLE = False  # CLIP+HOG 앙상블 (기본 꺼짐)
 DINO_WEIGHT = 0.3  # CLIP+DINOv2 앙상블 가중치: score = 0.7*CLIP + 0.3*DINOv2
 DEFAULT_USE_DINO_ENSEMBLE = True  # CLIP+DINOv2 앙상블 (기본 켜짐 -- 실측 최고 성능)
 
+RATIO_PENALTY_WEIGHT = 0.15  # use_soft_ratio=True일 때 score에서 빼는 비율 불일치 페널티 가중치
+
+DEFAULT_WIDEN_POLICY = "last_step_exception"  # narrowest 대비 트레이드오프 없이 Top-10 64.7%->70.6% 개선(eval_widen_policy.py)
+
 _dino_model = None
 _dino_processor = None
 
@@ -148,12 +152,33 @@ def _cosine_all(q: np.ndarray, M: np.ndarray) -> np.ndarray:
 
 
 def _filter_with_widening(R: np.ndarray, q_ratio: float, min_candidates: int = MIN_CANDIDATES,
-                           steps=WIDEN_STEPS) -> tuple[np.ndarray, float]:
+                           steps=WIDEN_STEPS, policy: str = "narrowest") -> tuple[np.ndarray, float]:
     """tolerance를 좁게 시작해서, 후보가 min_candidates보다 적으면 단계적으로 완화.
 
     정답이 필터에 통째로 걸러지는 사고(3번 실험에서 10개 중 2개 발생)를 막기 위한 안전장치.
+
+    policy:
+    - "narrowest"(기본, 기존 동작): 조건을 만족하는 첫 tol에서 바로 멈춤.
+      steps 중 마지막 값(가장 넓은 tol)에서 우연히 조건을 만족하면 진짜 무필터 폴백으로
+      못 넘어가는 버그가 있음(진단: diagnose_filter2.py, 상품 153988 사례).
+    - "last_step_exception": 마지막 steps 값은 멈추는 조건으로 인정하지 않고, 그마저
+      부족하면 무필터로 폴백. 153988류(가장 넓은 tol에서도 정답이 창 밖에 있는 경우) 구제.
+    - "widest": 조건을 만족하는 tol 중 가장 넓은 것을 선택. 1964051류(좁은 tol에서
+      우연히 무관한 후보 15개가 먼저 채워져 조기종료하는 경우) 구제 목적이나, 필터 자체가
+      거의 무력화될 위험이 있어 반드시 실측 비교 후 채택 여부 판단할 것(eval_widen_policy.py).
     """
-    for tol in steps:
+    if policy == "widest":
+        best = None
+        for tol in steps:
+            keep = np.where(np.abs(np.log2(R / q_ratio)) <= tol)[0]
+            if len(keep) >= min_candidates:
+                best = (keep, tol)
+        if best is not None:
+            return best
+        return np.arange(len(R)), float("inf")
+
+    stoppable_steps = steps[:-1] if policy == "last_step_exception" else steps
+    for tol in stoppable_steps:
         keep = np.where(np.abs(np.log2(R / q_ratio)) <= tol)[0]
         if len(keep) >= min_candidates:
             return keep, tol
@@ -162,21 +187,29 @@ def _filter_with_widening(R: np.ndarray, q_ratio: float, min_candidates: int = M
 
 def search(df: pd.DataFrame, X: np.ndarray, H: np.ndarray, R: np.ndarray, sketch_image: Image.Image, k: int = 5,
            use_attribute_filter: bool = True, use_ensemble: bool = DEFAULT_USE_ENSEMBLE, clip_weight: float = CLIP_WEIGHT,
-           use_dino_ensemble: bool = DEFAULT_USE_DINO_ENSEMBLE, dino_weight: float = DINO_WEIGHT, D: np.ndarray | None = None):
+           use_dino_ensemble: bool = DEFAULT_USE_DINO_ENSEMBLE, dino_weight: float = DINO_WEIGHT, D: np.ndarray | None = None,
+           use_soft_ratio: bool = False, ratio_penalty_weight: float = RATIO_PENALTY_WEIGHT,
+           widen_policy: str = DEFAULT_WIDEN_POLICY):
     """속성 필터(비율, 부족하면 자동 완화) -> 후보군 좁힘 -> CLIP(+DINOv2/HOG 앙상블)로 재랭킹.
 
     use_dino_ensemble=True(기본값)면 CLIP+DINOv2 앙상블(실제 손그림 17개 기준 최고 성능,
     Top-5 47.1%->58.8%)을 쓴다. D를 안 넘기면 캐시(eda_out/dinov2_features.npy)에서 자동 로드.
     use_ensemble(HOG)와 동시에 켜져 있으면 DINOv2 쪽이 우선하고 HOG는 무시한다
     (실측상 CLIP+DINOv2가 제일 좋았던 조합이라 셋을 한꺼번에 섞는 조합은 검증하지 않았음).
+
+    use_soft_ratio=True면 비율을 하드 필터(탈락시 후보에서 아예 제외) 대신 점수 감점으로 바꾼다.
+    `_filter_with_widening`이 후보수 조건만 보고 조기종료해 정답을 통째로 걸러내는 경우
+    (합성 비교샷처럼 비율이 크게 튀는 상품)를 구제하기 위한 대안 -- 진단: diagnose_filter2.py.
     """
     cleaned = clean_and_crop_sketch(sketch_image)
     cleaned_arr = np.array(cleaned)
     q_clip = clip_embed(cleaned)
     q_ratio = aspect_ratio(cleaned_arr)
 
-    if use_attribute_filter:
-        keep, used_tolerance = _filter_with_widening(R, q_ratio)
+    if use_soft_ratio:
+        keep, used_tolerance = np.arange(len(df)), None
+    elif use_attribute_filter:
+        keep, used_tolerance = _filter_with_widening(R, q_ratio, policy=widen_policy)
     else:
         keep, used_tolerance = np.arange(len(df)), None
 
@@ -196,6 +229,10 @@ def search(df: pd.DataFrame, X: np.ndarray, H: np.ndarray, R: np.ndarray, sketch
         scores = clip_weight * clip_sims + (1 - clip_weight) * hog_sims
     else:
         scores = clip_sims
+
+    if use_soft_ratio:
+        ratio_penalty = np.abs(np.log2(R[keep] / q_ratio))
+        scores = scores - ratio_penalty_weight * ratio_penalty
 
     order = np.argsort(-scores)[:k]
     results = [
