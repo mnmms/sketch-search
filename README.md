@@ -36,7 +36,11 @@ MNIST 손글씨 숫자 인식과 원리(스케치 → CNN)는 비슷하지만, M
 
 ### 오늘의집 상품 데이터 추가 수집
 
-`store.ohou.se`는 자동화된 요청을 차단하므로, `analysis/ohou_browser_collect.js`를 브라우저 콘솔에 붙여넣어 카테고리 페이지를 자동 스크롤하며 상품 목록(JSON)을 수집한다. Claude Code에서 `/ohou-collect` 명령어를 실행하면 이 스크립트 안내와 JSON 처리(중복 제거·이미지 다운로드·CSV 반영) 작업이 한 번에 진행된다.
+`store.ohou.se`는 자동화된 요청을 차단하므로, `analysis/ohou_browser_collect.js`를 브라우저 콘솔에 붙여넣어 카테고리 페이지를 자동 스크롤하며 상품 목록(JSON)을 수집한다.
+
+**사용법**
+1. 오늘의집 카테고리 페이지에서 F12 → Console에 `analysis/ohou_browser_collect.js` 붙여넣기 → 자동 스크롤 후 JSON 다운로드
+2. 다운로드된 JSON 파일을 Claude Code에 첨부 + `/ohou-collect` 명령어를 **같은 메시지로 함께** 전송 → 중복 제거·이미지 다운로드·CSV 반영이 자동 진행
 
 ## 모델 구성
 
