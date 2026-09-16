@@ -1,0 +1,35 @@
+오늘의집 조명 데이터 수집 작업을 진행한다.
+
+## 0. 먼저 현재 상태 확인
+
+다음을 실행해서 현재 수치를 파악한다 (아래 예시 숫자는 참고용, 실제 실행 결과를 써야 함):
+- `data/ohou_lighting_products.csv` 행 수 (헤더 제외)
+- `data/ohou_lighting_images/` 파일 개수
+- 둘이 다르면 orphan row(이미지 없는 CSV 행) 존재 가능성 — 사용자에게 알림
+
+CSV 컬럼: `product_id,name,brand,price,link,image_url,image_path` / CRLF 줄바꿈 / UTF-8 BOM
+
+## 1. 수집 스크립트
+
+`analysis/ohou_browser_collect.js`에 브라우저 콘솔용 자동 수집 스크립트가 있다. 사용자가 스크립트가 필요하다고 하면 이 파일을 읽어서 그대로 보여준다 (오늘의집 카테고리 페이지 콘솔에 붙여넣으면 자동 스크롤하며 상품을 모아 JSON으로 다운로드하는 스크립트, 사용법은 파일 상단 주석 참고).
+
+## 2. JSON 업로드 시 처리 방식
+
+사용자가 그 스크립트로 생성된 `ohou_products_*.json`(배열: product_id/name/brand/price/link/image_url)을 업로드하면 다음을 수행한다:
+
+1. image_url이 있는 항목만 추림 (없는 건 이번엔 제외 — 나중에 사람이 직접 재검토할 보류 항목)
+2. 기존 CSV의 product_id 목록과 대조해서 이미 있는 건 건너뜀 (product_id는 오늘의집 고유 상품번호라 겹치면 100% 같은 상품)
+3. 신규 항목만 node의 https 모듈로 이미지 다운로드 (User-Agent 헤더 필수. 이미지 도메인이 `prs.ohousecdn.com` 또는 `image.ohousecdn.com` 둘 다 있을 수 있으니 JSON에 있는 image_url을 그대로 사용, 도메인을 임의로 재구성하지 말 것)
+4. `data/ohou_lighting_images/{product_id}.jpg`로 저장
+5. CSV에 새 줄 추가 (이름에 쉼표 있으면 큰따옴표로 감싸기, CRLF로)
+6. 배치 끝나면 반드시 검증:
+   - 다운로드한 이미지 파일이 실제로 존재하고 크기가 정상(500바이트 이상)인지
+   - CSV의 product_id 컬럼에 중복이 없는지 (`uniq -d`)
+   - CSV 줄 수 - 1(헤더) == 이미지 파일 개수인지
+7. 결과를 "수집 몇 건 / 중복 제거 후 신규 몇 개 / 이미지 있어서 추가 몇 개 / 이미지 없어서 보류 몇 개"로 요약해서 보고
+
+## 참고
+
+- 여러 JSON 파일이 한 번에 올라오면, 배치 내에서도 product_id로 먼저 합치고(중복이면 이미지 있는 쪽 우선) 그다음 CSV와 대조한다.
+- 이미지 다운로드 개수가 많으면(수백~수천 개) 백그라운드로 실행하고 완료 알림을 기다린다.
+- 대용량 이미지 다운로드는 요청 사이에 약간의 지연(200ms 정도)을 둔다.
