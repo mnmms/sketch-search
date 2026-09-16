@@ -97,6 +97,15 @@ def api_exclude():
     return jsonify({"ok": True, "excluded_count": len(excluded)})
 
 
+@app.post("/api/exclude_batch")
+def api_exclude_batch():
+    ids = [int(pid) for pid in request.get_json()["product_ids"]]
+    excluded = load_excluded()
+    excluded.update(ids)
+    save_excluded(excluded)
+    return jsonify({"ok": True, "excluded_count": len(excluded)})
+
+
 @app.post("/api/save_clean")
 def api_save_clean():
     df = pd.read_csv(CSV_PATH, encoding="utf-8-sig")
@@ -104,6 +113,21 @@ def api_save_clean():
     clean = df[~df["product_id"].isin(excluded)]
     clean.to_csv(CLEAN_CSV_PATH, index=False, encoding="utf-8-sig")
     return jsonify({"ok": True, "kept": len(clean), "excluded": len(excluded), "path": str(CLEAN_CSV_PATH)})
+
+
+@app.get("/api/clean_products")
+def api_clean_products():
+    if not CLEAN_CSV_PATH.exists():
+        return jsonify({"items": [], "total": 0, "exists": False})
+    df = pd.read_csv(CLEAN_CSV_PATH, encoding="utf-8-sig")
+    items = [{
+        "product_id": int(row["product_id"]),
+        "name": row["name"],
+        "brand": row.get("brand", ""),
+        "price": int(row["price"]) if pd.notna(row["price"]) else None,
+        "image_path": row["image_path"],
+    } for _, row in df.iterrows()]
+    return jsonify({"items": items, "total": len(items), "exists": True})
 
 
 PAGE_HTML = """<!doctype html>
@@ -129,12 +153,16 @@ PAGE_HTML = """<!doctype html>
 <body>
 <div id="bar">
   <h1>오늘의집 이미지 검수 (<span id="count"></span>)</h1>
+  <button id="btn-all" onclick="showAll()">전체 보기</button>
+  <button id="btn-clean" onclick="showClean()">정제본 보기</button>
+  <button onclick="excludeDuplicates()">중복 전부 제외</button>
   <button onclick="saveClean()">정제본 저장 (_clean.csv)</button>
   <span id="status"></span>
 </div>
 <div class="grid" id="grid"></div>
 <script>
 let items = [];
+let mode = 'all'; // 'all' | 'clean'
 
 async function load() {
   const res = await fetch('/api/products');
@@ -142,8 +170,25 @@ async function load() {
   items = data.items;
   document.getElementById('count').textContent =
     `전체 ${data.total} / 제외됨 ${data.excluded_count}`;
+  mode = 'all';
   render();
 }
+
+async function loadClean() {
+  const res = await fetch('/api/clean_products');
+  const data = await res.json();
+  if (!data.exists) {
+    document.getElementById('status').textContent = ' -> 아직 정제본 저장 안 함';
+    return;
+  }
+  items = data.items.map(it => ({...it, excluded: false, dup_count: 1}));
+  document.getElementById('count').textContent = `정제본 ${data.total}개`;
+  mode = 'clean';
+  render();
+}
+
+function showAll() { return load(); }
+function showClean() { return loadClean(); }
 
 function render() {
   const grid = document.getElementById('grid');
@@ -151,7 +196,7 @@ function render() {
   for (const it of items) {
     const card = document.createElement('div');
     card.className = 'card' + (it.excluded ? ' excluded' : '');
-    card.onclick = () => toggle(it.product_id);
+    if (mode === 'all') card.onclick = () => toggle(it.product_id);
     card.innerHTML = `
       <img src="/images/${encodeURIComponent(it.image_path.split('/').pop())}" loading="lazy">
       <div class="info">
@@ -175,11 +220,32 @@ async function toggle(pid) {
     `전체 ${items.length} / 제외됨 ${items.filter(x => x.excluded).length}`;
 }
 
+async function excludeDuplicates() {
+  if (mode !== 'all') { await showAll(); }
+  const dupIds = items.filter(x => x.dup_count > 1 && !x.excluded).map(x => x.product_id);
+  if (dupIds.length === 0) {
+    document.getElementById('status').textContent = ' -> 제외할 중복 없음';
+    return;
+  }
+  for (const pid of dupIds) {
+    items.find(x => x.product_id === pid).excluded = true;
+  }
+  render();
+  document.getElementById('count').textContent =
+    `전체 ${items.length} / 제외됨 ${items.filter(x => x.excluded).length}`;
+  await fetch('/api/exclude_batch', {
+    method: 'POST', headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({product_ids: dupIds})
+  });
+  document.getElementById('status').textContent = ` -> 중복 ${dupIds.length}개 제외 처리`;
+}
+
 async function saveClean() {
   const res = await fetch('/api/save_clean', {method: 'POST'});
   const data = await res.json();
   document.getElementById('status').textContent =
     ` -> 저장됨: ${data.kept}개 유지, ${data.excluded}개 제외 (${data.path})`;
+  await loadClean();
 }
 
 load();
