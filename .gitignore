@@ -1,3 +1,4 @@
 analysis/eda_out/*.npy
 analysis/__pycache__/
 **/__pycache__/
+data/ohou_excluded_ids.json

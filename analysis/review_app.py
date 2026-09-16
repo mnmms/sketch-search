@@ -1,0 +1,192 @@
+"""오늘의집 크롤링 이미지 검수 도구.
+
+수집(download_ohou_images.py) -> 이 웹으로 육안 확인/삭제 -> "정제본 저장"으로
+배지·중복 이미지 뺀 _clean.csv 생성, 3단계를 하나로 묶은 로컬 툴.
+
+실행: python review_app.py  ->  http://localhost:5050
+
+MD5가 같은 이미지(같은 배지/버튼이 여러 상품에 재사용된 크롤러 버그)를 자동으로
+묶어서 화면 위쪽에 먼저 보여준다. 정답 확인은 사람 눈으로, 반복 작업(그룹핑)만 자동화.
+"""
+import hashlib
+import json
+from pathlib import Path
+
+import pandas as pd
+from flask import Flask, jsonify, request, send_from_directory
+
+DATA_ROOT = Path(__file__).resolve().parents[1] / "data"
+CSV_PATH = DATA_ROOT / "ohou_lighting_products_final.csv"
+IMAGE_DIR = DATA_ROOT / "ohou_lighting_images"
+EXCLUDED_PATH = DATA_ROOT / "ohou_excluded_ids.json"
+CLEAN_CSV_PATH = DATA_ROOT / "ohou_lighting_products_final_clean.csv"
+
+app = Flask(__name__)
+
+
+def load_excluded() -> set[int]:
+    if EXCLUDED_PATH.exists():
+        return set(json.loads(EXCLUDED_PATH.read_text(encoding="utf-8")))
+    return set()
+
+
+def save_excluded(ids: set[int]) -> None:
+    EXCLUDED_PATH.write_text(json.dumps(sorted(ids)), encoding="utf-8")
+
+
+def md5_of(path: Path) -> str | None:
+    if not path.exists():
+        return None
+    return hashlib.md5(path.read_bytes()).hexdigest()
+
+
+@app.get("/")
+def index():
+    return PAGE_HTML
+
+
+@app.get("/images/<path:filename>")
+def images(filename):
+    return send_from_directory(IMAGE_DIR, filename)
+
+
+@app.get("/api/products")
+def api_products():
+    df = pd.read_csv(CSV_PATH, encoding="utf-8-sig")
+    excluded = load_excluded()
+
+    hashes: dict[int, str | None] = {}
+    hash_counts: dict[str, int] = {}
+    for _, row in df.iterrows():
+        h = md5_of(DATA_ROOT.parent / row["image_path"])
+        hashes[row["product_id"]] = h
+        if h:
+            hash_counts[h] = hash_counts.get(h, 0) + 1
+
+    items = []
+    for _, row in df.iterrows():
+        pid = int(row["product_id"])
+        h = hashes[pid]
+        dup_count = hash_counts.get(h, 1) if h else 1
+        items.append({
+            "product_id": pid,
+            "name": row["name"],
+            "brand": row.get("brand", ""),
+            "price": int(row["price"]) if pd.notna(row["price"]) else None,
+            "image_path": row["image_path"],
+            "md5": h,
+            "dup_count": dup_count,
+            "excluded": pid in excluded,
+        })
+
+    # 중복 그룹(dup_count>1) 먼저, 그 안에서는 해시로 묶어서 정렬
+    items.sort(key=lambda x: (0 if x["dup_count"] > 1 else 1, x["md5"] or "", x["product_id"]))
+    return jsonify({"items": items, "excluded_count": len(excluded), "total": len(items)})
+
+
+@app.post("/api/exclude")
+def api_exclude():
+    data = request.get_json()
+    pid, value = int(data["product_id"]), bool(data["excluded"])
+    excluded = load_excluded()
+    if value:
+        excluded.add(pid)
+    else:
+        excluded.discard(pid)
+    save_excluded(excluded)
+    return jsonify({"ok": True, "excluded_count": len(excluded)})
+
+
+@app.post("/api/save_clean")
+def api_save_clean():
+    df = pd.read_csv(CSV_PATH, encoding="utf-8-sig")
+    excluded = load_excluded()
+    clean = df[~df["product_id"].isin(excluded)]
+    clean.to_csv(CLEAN_CSV_PATH, index=False, encoding="utf-8-sig")
+    return jsonify({"ok": True, "kept": len(clean), "excluded": len(excluded), "path": str(CLEAN_CSV_PATH)})
+
+
+PAGE_HTML = """<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>오늘의집 이미지 검수</title>
+<style>
+  body { font-family: sans-serif; background: #f5f5f5; margin: 0; padding: 16px; }
+  h1 { font-size: 18px; }
+  #bar { position: sticky; top: 0; background: #f5f5f5; padding: 8px 0; z-index: 10; }
+  #bar button { padding: 8px 14px; margin-right: 8px; cursor: pointer; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; margin-top: 10px; }
+  .card { background: #fff; border-radius: 6px; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,.15); cursor: pointer; }
+  .card img { width: 100%; height: 150px; object-fit: cover; display: block; }
+  .card .info { padding: 6px; font-size: 11px; }
+  .card .name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .card.excluded { opacity: 0.3; }
+  .card.excluded img { filter: grayscale(1); }
+  .dup { background: #ffcc00; color: #000; font-size: 10px; padding: 1px 5px; border-radius: 3px; display: inline-block; margin-bottom: 3px; }
+</style>
+</head>
+<body>
+<div id="bar">
+  <h1>오늘의집 이미지 검수 (<span id="count"></span>)</h1>
+  <button onclick="saveClean()">정제본 저장 (_clean.csv)</button>
+  <span id="status"></span>
+</div>
+<div class="grid" id="grid"></div>
+<script>
+let items = [];
+
+async function load() {
+  const res = await fetch('/api/products');
+  const data = await res.json();
+  items = data.items;
+  document.getElementById('count').textContent =
+    `전체 ${data.total} / 제외됨 ${data.excluded_count}`;
+  render();
+}
+
+function render() {
+  const grid = document.getElementById('grid');
+  grid.innerHTML = '';
+  for (const it of items) {
+    const card = document.createElement('div');
+    card.className = 'card' + (it.excluded ? ' excluded' : '');
+    card.onclick = () => toggle(it.product_id);
+    card.innerHTML = `
+      <img src="/images/${encodeURIComponent(it.image_path.split('/').pop())}" loading="lazy">
+      <div class="info">
+        ${it.dup_count > 1 ? `<span class="dup">중복 ${it.dup_count}개</span><br>` : ''}
+        <div class="name">#${it.product_id} ${it.name}</div>
+        <div>${it.price ? it.price.toLocaleString() + '원' : ''}</div>
+      </div>`;
+    grid.appendChild(card);
+  }
+}
+
+async function toggle(pid) {
+  const it = items.find(x => x.product_id === pid);
+  it.excluded = !it.excluded;
+  render();
+  await fetch('/api/exclude', {
+    method: 'POST', headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({product_id: pid, excluded: it.excluded})
+  });
+  document.getElementById('count').textContent =
+    `전체 ${items.length} / 제외됨 ${items.filter(x => x.excluded).length}`;
+}
+
+async function saveClean() {
+  const res = await fetch('/api/save_clean', {method: 'POST'});
+  const data = await res.json();
+  document.getElementById('status').textContent =
+    ` -> 저장됨: ${data.kept}개 유지, ${data.excluded}개 제외 (${data.path})`;
+}
+
+load();
+</script>
+</body>
+</html>"""
+
+
+if __name__ == "__main__":
+    app.run(port=5050, debug=True)

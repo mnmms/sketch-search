@@ -34,6 +34,8 @@ Docker/FastAPI 실제 구현과 발표 슬라이드는 아직 안 함.
 | `clip_similarity_search.py`, `similarity_search.py` | CLIP/HOG 단독 버전 (초기 baseline, 지금은 `pipeline.py`가 이걸 감쌈) |
 | `eda.py` | EDA(카테고리 분포, PCA, 엣지밀도) — `data/ohou_lighting_products_clean.csv` 기준 |
 | `scrape_ohou_category.py` | 오늘의집 카테고리 페이지 Selenium 크롤러 프로토타입 (Akamai 우회 성공, `img.thumbnail-image` 셀렉터 씀). 미완성 — 스크롤 타이밍 이슈로 일부 이미지 lazy-load 놓침 |
+| `download_ohou_images.py` | CSV의 `image_url`로 상품 이미지 일괄 다운로드(재실행 안전, 이미 있는 파일은 건너뜀). Selenium 없이 requests만 사용 |
+| `review_app.py` | 크롤링 이미지 검수 웹 툴(Flask, `python review_app.py` -> localhost:5050). MD5 동일 이미지(배지/버튼 재사용 버그) 자동 그룹핑 후 사람이 육안으로 삭제 체크 -> "정제본 저장"으로 `_clean.csv` 생성 |
 
 ## 4. 데이터 상태
 
@@ -47,7 +49,7 @@ Docker/FastAPI 실제 구현과 발표 슬라이드는 아직 안 함.
 ```bash
 pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
 pip install numpy pillow pandas matplotlib scikit-learn scikit-image opencv-python-headless
-pip install open_clip_torch transformers selenium
+pip install open_clip_torch transformers selenium flask requests
 ```
 
 Python 3.14 기준으로 세팅했음(이 환경에 맞춰 설치됨). PyTorch/torchvision은 CPU 버전만 씀 — GPU 없어도 됨(느리지만 됨).
