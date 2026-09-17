@@ -28,16 +28,19 @@ DATA_ROOT = Path(__file__).resolve().parents[1]
 CSV_PATH = DATA_ROOT / "data" / "ohou_lighting_products_clean.csv"
 FEATURE_CACHE = Path(__file__).resolve().parent / "eda_out" / "clip_features.npy"
 
+DEVICE = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+
 _model, _, _preprocess = open_clip.create_model_and_transforms("ViT-B-32-quickgelu", pretrained="openai")
 _model.eval()
+_model.to(DEVICE)
 
 
 @torch.no_grad()
 def extract_feature(image: Image.Image | np.ndarray) -> np.ndarray:
     if isinstance(image, np.ndarray):
         image = Image.fromarray(image)
-    x = _preprocess(image.convert("RGB")).unsqueeze(0)
-    return _model.encode_image(x)[0].numpy()
+    x = _preprocess(image.convert("RGB")).unsqueeze(0).to(DEVICE)
+    return _model.encode_image(x)[0].cpu().numpy()
 
 
 def build_index(df: pd.DataFrame) -> np.ndarray:

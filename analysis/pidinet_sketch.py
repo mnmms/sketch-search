@@ -33,6 +33,9 @@ TRANSFORM = T.Compose([
 ])
 
 
+DEVICE = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+
+
 def load_pidinet() -> torch.nn.Module:
     args = Namespace(config="carv4", sa=True, dil=True)
     model = pidinet(args)
@@ -40,15 +43,16 @@ def load_pidinet() -> torch.nn.Module:
     state_dict = {k.replace("module.", "", 1): v for k, v in ckpt["state_dict"].items()}
     model.load_state_dict(state_dict)
     model.eval()
+    model.to(DEVICE)
     return model
 
 
 @torch.no_grad()
 def to_sketch(model: torch.nn.Module, image_path: Path) -> np.ndarray:
     img = Image.open(image_path).convert("RGB")
-    x = TRANSFORM(img).unsqueeze(0)
+    x = TRANSFORM(img).unsqueeze(0).to(DEVICE)
     outputs = model(x)
-    edge = outputs[-1][0, 0].numpy()  # 0~1, 1=edge
+    edge = outputs[-1][0, 0].cpu().numpy()  # 0~1, 1=edge
     sketch = ((1 - edge) * 255).astype(np.uint8)  # 흰 배경에 검은 선
     return sketch
 

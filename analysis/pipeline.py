@@ -67,12 +67,16 @@ _dino_model = None
 _dino_processor = None
 
 
+DEVICE = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+
+
 def _load_dinov2():
     global _dino_model, _dino_processor
     if _dino_model is None:
         _dino_processor = AutoImageProcessor.from_pretrained("facebook/dinov2-base")
         _dino_model = AutoModel.from_pretrained("facebook/dinov2-base")
         _dino_model.eval()
+        _dino_model.to(DEVICE)
     return _dino_model, _dino_processor
 
 
@@ -82,8 +86,8 @@ def dinov2_embed(image) -> np.ndarray:
     if isinstance(image, np.ndarray):
         image = Image.fromarray(image)
     model, processor = _load_dinov2()
-    inputs = processor(images=image.convert("RGB"), return_tensors="pt")
-    return model(**inputs).pooler_output[0].numpy()
+    inputs = processor(images=image.convert("RGB"), return_tensors="pt").to(DEVICE)
+    return model(**inputs).pooler_output[0].cpu().numpy()
 
 
 def load_dino_index() -> np.ndarray:
