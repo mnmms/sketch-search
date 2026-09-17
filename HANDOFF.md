@@ -1,22 +1,31 @@
 # FurniSketch 작업 인계 문서
 
-마지막 업데이트: 2026-09-15 · 브랜치: `feature/clip-sketch-pipeline`
+마지막 업데이트: 2026-09-17 · 브랜치: `main` (지금은 모든 작업을 main에 직접 커밋하는 중, feature 브랜치들은 다 머지됨)
 
 발표일: **2026-09-22(화) 오후 2시** — 남은 시간 감안해서 우선순위 판단할 것.
 
+## 0. 다음 세션에서 바로 이어할 일 (HF_TOKEN 세팅 때문에 세션 재시작함)
+
+1. **DINOv3 접근 승인됨, HF_TOKEN만 확인하면 됨**: `echo "HF_TOKEN set: ${HF_TOKEN:+yes}"` 로 잡히는지 먼저 확인.
+   - 잡히면: `facebook/dinov3-vitb16-pretrain-lvd1689m` 받아서 DINOv2 대신 넣어보는 실험(`eval_dinov3.py`, 아직 안 만듦 -- `eval_dinov2.py`/`eval_siglip2.py` 패턴 그대로 따라 만들면 됨) 진행
+   - 안 잡히면: 사용자가 `setx HF_TOKEN`으로 등록했는데 세션 재시작으로도 안 잡힌 것 -- HF 캐시 파일(`C:\Users\user\.cache\huggingface\token`)에 직접 저장하는 대안 다시 안내
+2. **SigLIP2 vs CLIP 비교 실험 아직 실행 안 함**: `analysis/eval_siglip2.py` 코드는 다 준비됨(GPU 연결, 전처리/필터 정책도 현재 파이프라인과 통일 완료) -- `python eval_siglip2.py`만 돌리면 됨. 135개 카탈로그 기준.
+3. 이후 우선순위: DINOv3 결과 나오면 → 기존 DINOv2 자리에 채택할지 판단 → 6074 전체 카탈로그로도 재검증.
+
 ## 1. 지금 상태 한 줄 요약
 
-스케치→상품 검색 파이프라인(PiDiNet+CLIP+DINOv2 앙상블)을 만들고, 실제 손그림 17개로
-정확도를 실측했다. 합성 벤치마크(Top-1 80%)는 과대추정이었고, 실제 정확도는
-**Top-1 29.4% · Top-5 58.8% · Top-10 70.6%** (CLIP+DINOv2 앙상블 + 필터 widen policy 수정 적용 후).
+스케치→상품 검색 파이프라인(PiDiNet+CLIP+DINOv2 앙상블 + 원본사진 20% 혼합)을 만들고,
+GPU(CUDA) 연결도 완료함. 실제 손그림 17~18개, **135개 카탈로그** 기준
+**Top-1 29.4% · Top-5 64.7% · Top-10 64.7%**. 카탈로그를 팀원 데이터까지 합쳐
+**6074개로 확장**했더니(전체 인덱스 빌드 완료) 같은 손그림 기준 **Top-1 16.7% · Top-5 22.2% · Top-10 22.2%**로
+크게 하락함(후보군이 커질수록 어려워지는 게 확인됨, 원본사진 혼합은 아직 6074 규모로 재구축 안 함).
 Docker/FastAPI 실제 구현과 발표 슬라이드는 아직 안 함.
 
 ## 2. 브랜치/문서 구조
 
-- **`main`**: README + 스펙 문서(`docs/superpowers/specs/2026-09-14-inference-architecture-design.md`)만 반영됨. 실험 코드는 없음.
-- **`feature/clip-sketch-pipeline`** (지금 작업 브랜치): 파이프라인 코드 + 데이터 정제 + 모델 실험 전부.
-- **`feature/more-data`** (다른 세션에서 작업, PR #1로 main에 이미 머지됨): 조명 690개로 확장한 `data/ohou_lighting_products_final.csv`. **주의**: 이미지 파일은 아직 200장만 있고, 배지/버튼 이미지 크롤링 버그(66/690, 9.6%)가 재발한 상태 — 아직 정제 안 됨. `feature/clip-sketch-pipeline`과 아직 병합 안 됨.
-- **스펙 문서가 유일한 정식 설계/결과 기록**. 여기부터 읽으면 전체 맥락 파악됨.
+- **`main`**: 이제 전부 여기로 합쳐짐(PR #2, #3 머지 + 이후 직접 커밋). 예전엔 `feature/clip-sketch-pipeline`/`feature/more-data`로 나뉘어 있었는데 지금은 다 통합됨.
+- **스펙 문서**(`docs/superpowers/specs/2026-09-14-inference-architecture-design.md`)가 아키텍처 설계+실험 전체 로그. 이 HANDOFF는 그 요약+인계용.
+- `ARCHITECTURE.md`: 아키텍처 요약(발표/온보딩용, 실험 로그 없이 구조만).
 
 ## 3. 핵심 파일 맵 (`analysis/`)
 
@@ -39,10 +48,12 @@ Docker/FastAPI 실제 구현과 발표 슬라이드는 아직 안 함.
 
 ## 4. 데이터 상태
 
-- `data/ohou_lighting_products.csv`: 원본 200개 (배지 이미지 버그 65개 포함, 그대로 둠 — 원본 기록용)
-- `data/ohou_lighting_products_clean.csv`: **실제로 쓰는 파일.** 65개 제외한 135개
-- `data/hand_sketch_targets/`: 실제 손그림 검증용. 상품 사진 20장 + `sketch_{product_id}.{jpg,png}` 17장 (README.md에 전체 20개 목록 있음). **3개 미완성: `2588932`, `3891708`, `2709933`** — 마저 그려서 채우면 표본 20개로 늘릴 수 있음
-- 새 캐시 파일(`analysis/eda_out/*.npy`)은 `.gitignore`돼 있어서 커밋 안 됨 — **다른 PC에서 처음 실행하면 자동 재생성됨** (`build_index()`, `eval_dinov2.py` 등이 없으면 새로 계산), 단 시간 좀 걸림(PiDiNet 135회 forward pass)
+**주의: 카탈로그 CSV가 2개 있고 용도가 다름.**
+
+- `data/ohou_lighting_products_clean.csv` (135개): `pipeline.py`/`clip_similarity_search.py`의 **기본 CSV_PATH**. 지금까지 나온 대부분의 실측 수치(Top-1 29.4% 등)는 이 135개 기준.
+- `data/ohou_lighting_products_final.csv` (6074개): 팀원 데이터까지 합친 실제 서비스급 카탈로그. 이걸로 평가하려면 `analysis/build_index_6074.py`로 별도 인덱스(`eda_out/idx6074_*.npy`, gitignore됨)를 먼저 만들어야 함(체크포인트 저장하며 진행, 중단돼도 재실행하면 이어서 함). GPU 있으면 ~75분, CPU면 6시간 이상.
+- `data/hand_sketch_targets/`: 실제 손그림 검증용. 상품 사진 20장 + `sketch_{product_id}.{jpg,png}` 18장. **2개 미완성: `2588932`, `3891708`** (`2709933`, `4022051`은 채워짐/추가됨) — 마저 그려서 채우면 표본 20개로 늘릴 수 있음
+- 새 캐시 파일(`analysis/eda_out/*.npy`)은 `.gitignore`돼 있어서 커밋 안 됨 — **다른 PC에서 처음 실행하면 자동 재생성됨**, GPU 있으면 몇 분~십수 분, CPU면 훨씬 오래 걸림
 
 ## 5. 환경 세팅 (다른 PC에서)
 
