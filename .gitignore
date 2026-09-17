@@ -2,10 +2,15 @@ analysis/eda_out/*.npy
 analysis/__pycache__/
 **/__pycache__/
 data/ohou_excluded_ids.json
+**/.DS_Store
 
 # 모델 검증/평가 코드 - 로컬에만 유지 (repo에서 제외)
 analysis/eval_*.py
 analysis/finetune_*.py
 analysis/crop_bg_outline.py
-analysis/eda_out/eval_pipeline_full.csv
-analysis/eda_out/eval_real_sketches.csv
+
+# 3모델 비교(analysis/models/<모델명>/) - eval 스크립트/결과/체크포인트는 로컬 전용,
+# vendor/(공식 repo 코드)는 pidinet/ 관례처럼 커밋함
+analysis/models/*/eval_*.py
+analysis/models/*/results/
+analysis/models/*/checkpoints/
