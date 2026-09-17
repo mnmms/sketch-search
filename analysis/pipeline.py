@@ -32,14 +32,21 @@ from transformers import AutoImageProcessor, AutoModel
 from clip_similarity_search import CSV_PATH, DATA_ROOT, extract_feature as clip_embed, cosine_topk
 from pidinet_sketch import load_pidinet, to_sketch
 from similarity_search import extract_feature as hog_embed
+from sketch_normalize import clean_and_crop_sketch_v2
 
 FEATURE_CACHE = Path(__file__).resolve().parent / "eda_out" / "pipeline_features.npy"
 HOG_CACHE = Path(__file__).resolve().parent / "eda_out" / "pipeline_hog_features.npy"
 RATIO_CACHE = Path(__file__).resolve().parent / "eda_out" / "pipeline_ratios.npy"
 DINO_CACHE = Path(__file__).resolve().parent / "eda_out" / "dinov2_features.npy"
+RAW_CLIP_CACHE = Path(__file__).resolve().parent / "eda_out" / "pipeline_raw_clip.npy"
+RAW_DINO_CACHE = Path(__file__).resolve().parent / "eda_out" / "pipeline_raw_dino.npy"
 
 DEFAULT_RATIO_TOLERANCE = 0.2  # 0.15는 너무 빡빡해서 정답 자체가 필터에 걸리는 경우 있었음(10개 중 2개) -> 완화
-MIN_CANDIDATES = 15  # 필터 통과 후보가 이보다 적으면 tolerance를 넓혀서 재검색
+MIN_CANDIDATES = 15  # 카탈로그가 작을 때의 최소 후보수 하한
+MIN_CANDIDATES_PCT = 0.15  # 카탈로그 크기에 비례한 최소 후보수(전체의 15%). 135개 기준으로 고정값(15)을
+                            # 튜닝했더니 카탈로그가 수천 개로 커지자 너무 좁은 tolerance에서 조기종료해
+                            # 필터탈락이 급증(1/18->10/18)하는 문제 확인 -> 비율 기반으로 전환(eval_filter_scale.py)
+SMALL_CATALOG_THRESHOLD = 200  # 이 이하 규모는 고정값(15)이 최적, 초과하면 퍼센트 기반으로 전환
 WIDEN_STEPS = (0.2, 0.35, 0.6, 1.0)  # 순서대로 시도, 그래도 부족하면 마지막엔 필터 없이 진행
 CLIP_WEIGHT = 1.0  # HOG 앙상블용 가중치(실제 손그림엔 역효과라 DEFAULT_USE_ENSEMBLE=False로 꺼둠)
 DEFAULT_USE_ENSEMBLE = False  # CLIP+HOG 앙상블 (기본 꺼짐)
@@ -50,6 +57,11 @@ DEFAULT_USE_DINO_ENSEMBLE = True  # CLIP+DINOv2 앙상블 (기본 켜짐 -- 실�
 RATIO_PENALTY_WEIGHT = 0.15  # use_soft_ratio=True일 때 score에서 빼는 비율 불일치 페널티 가중치
 
 DEFAULT_WIDEN_POLICY = "last_step_exception"  # narrowest 대비 트레이드오프 없이 Top-10 64.7%->70.6% 개선(eval_widen_policy.py)
+
+RAW_WEIGHT = 0.2  # 상품 원본사진 임베딩을 스케치 임베딩과 섞는 비율. Top-5 기준 트레이드오프 없이
+                  # 개선되는 구간(0.2~0.3)의 보수적인 쪽 채택 -- 0.4 이상은 Top-1은 더 오르지만 Top-5가 하락함
+DEFAULT_USE_RAW_BLEND = True  # 상품 원본사진(스케치화 전) 임베딩도 같이 비교 -- 스케치만 쓸 때보다
+                              # Top-1 23.5%->29.4%, Top-5 58.8%->64.7% 개선(raw_weight=0.2~0.3에서 확인)
 
 _dino_model = None
 _dino_processor = None
@@ -79,6 +91,33 @@ def load_dino_index() -> np.ndarray:
     if not DINO_CACHE.exists():
         raise FileNotFoundError(f"{DINO_CACHE} 없음 -- 먼저 eval_dinov2.py를 한 번 실행해 캐시를 만들어야 함")
     return np.load(DINO_CACHE)
+
+
+def build_raw_index(df: pd.DataFrame) -> tuple[np.ndarray, np.ndarray]:
+    """상품 원본사진(스케치화 전) CLIP+DINOv2 임베딩 인덱스. use_raw_blend용.
+
+    스케치화(PiDiNet)는 손그림과 도메인은 맞춰주지만 원본 사진의 디테일(질감, 색감,
+    실제 형태)을 일부 버린다. 원본사진 임베딩을 스케치 임베딩과 섞으면(raw_weight)
+    그 디테일을 일부 되살려서 Top-1/5가 개선됨(eval_dual_representation 실험).
+    """
+    if RAW_CLIP_CACHE.exists() and RAW_DINO_CACHE.exists():
+        return np.load(RAW_CLIP_CACHE), np.load(RAW_DINO_CACHE)
+    clip_feats, dino_feats = [], []
+    for _, row in df.iterrows():
+        img = Image.open(DATA_ROOT / row["image_path"]).convert("RGB")
+        clip_feats.append(clip_embed(img))
+        dino_feats.append(dinov2_embed(img))
+    RC, RD = np.vstack(clip_feats), np.vstack(dino_feats)
+    RAW_CLIP_CACHE.parent.mkdir(exist_ok=True)
+    np.save(RAW_CLIP_CACHE, RC)
+    np.save(RAW_DINO_CACHE, RD)
+    return RC, RD
+
+
+def load_raw_index() -> tuple[np.ndarray, np.ndarray]:
+    if not (RAW_CLIP_CACHE.exists() and RAW_DINO_CACHE.exists()):
+        raise FileNotFoundError(f"{RAW_CLIP_CACHE} 없음 -- 먼저 build_raw_index(df)를 한 번 실행해 캐시를 만들어야 함")
+    return np.load(RAW_CLIP_CACHE), np.load(RAW_DINO_CACHE)
 
 
 def _content_bbox(binary: np.ndarray, ink_max: int = 200):
@@ -116,9 +155,19 @@ def clean_and_crop_sketch(image: Image.Image, ink_threshold: int = 120, pad_rati
     return Image.fromarray(binary[y0:y1, x0:x1])
 
 
+def _normalize_query_sketch(image: Image.Image) -> Image.Image:
+    """오츠 이진화(고정 임계값보다 스캔 밝기 편차에 강건) + 선굵기 정규화.
+
+    기울기 보정(deskew)은 별도로 실험했으나 조명처럼 비정형 형태에서
+    minAreaRect 각도 추정이 노이즈만 만들어 오히려 성능이 떨어져서 뺐다
+    (sketch_normalize.py 참고, ablation: otsu+thickness가 otsu+deskew보다 우수).
+    """
+    return clean_and_crop_sketch_v2(image, deskew=False, normalize_thickness=True)
+
+
 def embed_user_sketch(image: Image.Image) -> np.ndarray:
     """사용자가 올린 손그림 -> 정제/크롭 -> CLIP 임베딩."""
-    cleaned = clean_and_crop_sketch(image)
+    cleaned = _normalize_query_sketch(image)
     return clip_embed(cleaned)
 
 
@@ -189,7 +238,9 @@ def search(df: pd.DataFrame, X: np.ndarray, H: np.ndarray, R: np.ndarray, sketch
            use_attribute_filter: bool = True, use_ensemble: bool = DEFAULT_USE_ENSEMBLE, clip_weight: float = CLIP_WEIGHT,
            use_dino_ensemble: bool = DEFAULT_USE_DINO_ENSEMBLE, dino_weight: float = DINO_WEIGHT, D: np.ndarray | None = None,
            use_soft_ratio: bool = False, ratio_penalty_weight: float = RATIO_PENALTY_WEIGHT,
-           widen_policy: str = DEFAULT_WIDEN_POLICY):
+           widen_policy: str = DEFAULT_WIDEN_POLICY,
+           use_raw_blend: bool = DEFAULT_USE_RAW_BLEND, raw_weight: float = RAW_WEIGHT,
+           RC: np.ndarray | None = None, RD: np.ndarray | None = None):
     """속성 필터(비율, 부족하면 자동 완화) -> 후보군 좁힘 -> CLIP(+DINOv2/HOG 앙상블)로 재랭킹.
 
     use_dino_ensemble=True(기본값)면 CLIP+DINOv2 앙상블(실제 손그림 17개 기준 최고 성능,
@@ -200,16 +251,27 @@ def search(df: pd.DataFrame, X: np.ndarray, H: np.ndarray, R: np.ndarray, sketch
     use_soft_ratio=True면 비율을 하드 필터(탈락시 후보에서 아예 제외) 대신 점수 감점으로 바꾼다.
     `_filter_with_widening`이 후보수 조건만 보고 조기종료해 정답을 통째로 걸러내는 경우
     (합성 비교샷처럼 비율이 크게 튀는 상품)를 구제하기 위한 대안 -- 진단: diagnose_filter2.py.
+
+    use_raw_blend=True(기본값)면 상품 스케치 임베딩과 원본사진 임베딩을 raw_weight 비율로
+    섞는다(RC/RD 안 넘기면 캐시에서 자동 로드, 없으면 build_raw_index(df)로 먼저 생성해야 함).
     """
-    cleaned = clean_and_crop_sketch(sketch_image)
+    cleaned = _normalize_query_sketch(sketch_image)
     cleaned_arr = np.array(cleaned)
     q_clip = clip_embed(cleaned)
     q_ratio = aspect_ratio(cleaned_arr)
 
+    # 135개 규모(원래 튜닝 기준)에서는 고정값(15)이 최적이고, 퍼센트로 올리면 오히려
+    # 후보군이 넓어져서 회귀함(Top-5 64.7%->52.9%, eval_filter_scale.py 재검증). 카탈로그가
+    # 커질 때만(> SMALL_CATALOG_THRESHOLD) 퍼센트 기반으로 전환.
+    if len(R) <= SMALL_CATALOG_THRESHOLD:
+        min_candidates = MIN_CANDIDATES
+    else:
+        min_candidates = max(MIN_CANDIDATES, int(MIN_CANDIDATES_PCT * len(R)))
+
     if use_soft_ratio:
         keep, used_tolerance = np.arange(len(df)), None
     elif use_attribute_filter:
-        keep, used_tolerance = _filter_with_widening(R, q_ratio, policy=widen_policy)
+        keep, used_tolerance = _filter_with_widening(R, q_ratio, min_candidates=min_candidates, policy=widen_policy)
     else:
         keep, used_tolerance = np.arange(len(df)), None
 
@@ -217,11 +279,18 @@ def search(df: pd.DataFrame, X: np.ndarray, H: np.ndarray, R: np.ndarray, sketch
     dino_sims = np.zeros_like(clip_sims)
     hog_sims = np.zeros_like(clip_sims)
 
+    if use_raw_blend:
+        if RC is None or RD is None:
+            RC, RD = load_raw_index()
+        clip_sims = (1 - raw_weight) * clip_sims + raw_weight * _cosine_all(q_clip, RC[keep])
+
     if use_dino_ensemble:
         if D is None:
             D = load_dino_index()
         q_dino = dinov2_embed(cleaned)
         dino_sims = _cosine_all(q_dino, D[keep])
+        if use_raw_blend:
+            dino_sims = (1 - raw_weight) * dino_sims + raw_weight * _cosine_all(q_dino, RD[keep])
         scores = (1 - dino_weight) * clip_sims + dino_weight * dino_sims
     elif use_ensemble:
         q_hog = hog_embed(cleaned_arr)
