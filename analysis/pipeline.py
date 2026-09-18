@@ -40,6 +40,7 @@ RATIO_CACHE = Path(__file__).resolve().parent / "eda_out" / "pipeline_ratios.npy
 DINO_CACHE = Path(__file__).resolve().parent / "eda_out" / "dinov2_features.npy"
 RAW_CLIP_CACHE = Path(__file__).resolve().parent / "eda_out" / "pipeline_raw_clip.npy"
 RAW_DINO_CACHE = Path(__file__).resolve().parent / "eda_out" / "pipeline_raw_dino.npy"
+DINOV3_RAW_CACHE = Path(__file__).resolve().parent / "eda_out" / "dinov3_raw_features.npy"
 
 DEFAULT_RATIO_TOLERANCE = 0.2  # 0.15는 너무 빡빡해서 정답 자체가 필터에 걸리는 경우 있었음(10개 중 2개) -> 완화
 MIN_CANDIDATES = 15  # 카탈로그가 작을 때의 최소 후보수 하한
@@ -51,8 +52,16 @@ WIDEN_STEPS = (0.2, 0.35, 0.6, 1.0)  # 순서대로 시도, 그래도 부족하�
 CLIP_WEIGHT = 1.0  # HOG 앙상블용 가중치(실제 손그림엔 역효과라 DEFAULT_USE_ENSEMBLE=False로 꺼둠)
 DEFAULT_USE_ENSEMBLE = False  # CLIP+HOG 앙상블 (기본 꺼짐)
 
-DINO_WEIGHT = 0.3  # CLIP+DINOv2 앙상블 가중치: score = 0.7*CLIP + 0.3*DINOv2
-DEFAULT_USE_DINO_ENSEMBLE = True  # CLIP+DINOv2 앙상블 (기본 켜짐 -- 실측 최고 성능)
+DINO_WEIGHT = 0.3  # CLIP+DINOv2 앙상블 가중치(dino_backbone="dinov2"일 때만): score = 0.7*CLIP + 0.3*DINOv2
+DINOV3_WEIGHT = 0.7  # CLIP+DINOv3 앙상블 가중치(기본값): score = 0.3*CLIP + 0.7*DINOv3.
+                      # DINOv3는 DINOv2와 반대로 원본사진(스케치화 안 함)을 쓸 때 더 잘 맞아서
+                      # (135개 카탈로그 20개 표본, search() 기본 설정 기준 CLIP+DINOv2 대비
+                      # Top-1 25.0%->55.0%, Top-5 60.0%->80.0%, Top-10 65.0%->80.0%;
+                      # 6074개 전체 카탈로그 54개 표본에서도 Top-5 11.1%->22.2%로 재현됨,
+                      # eval_dinov3.py/build_index_6074_dinov3.py 관련 실험) 가중치도 그만큼 높게 채택.
+DEFAULT_USE_DINO_ENSEMBLE = True  # CLIP+DINO 앙상블 (기본 켜짐 -- 실측 최고 성능)
+DEFAULT_DINO_BACKBONE = "dinov3"  # DINOv2보다 실측상 확실히 우위(위 DINOV3_WEIGHT 주석 참고).
+                                   # DINOv2는 하위호환용으로 dino_backbone="dinov2"로 남겨둠
 
 RATIO_PENALTY_WEIGHT = 0.15  # use_soft_ratio=True일 때 score에서 빼는 비율 불일치 페널티 가중치
 
@@ -65,6 +74,9 @@ DEFAULT_USE_RAW_BLEND = True  # 상품 원본사진(스케치화 전) 임베딩�
 
 _dino_model = None
 _dino_processor = None
+_dino3_model = None
+_dino3_processor = None
+DINOV3_MODEL_NAME = "facebook/dinov3-vitl16-pretrain-lvd1689m"
 
 
 DEVICE = torch.device("cuda" if torch.cuda.is_available() else "cpu")
@@ -95,6 +107,53 @@ def load_dino_index() -> np.ndarray:
     if not DINO_CACHE.exists():
         raise FileNotFoundError(f"{DINO_CACHE} 없음 -- 먼저 eval_dinov2.py를 한 번 실행해 캐시를 만들어야 함")
     return np.load(DINO_CACHE)
+
+
+def _load_dinov3():
+    global _dino3_model, _dino3_processor
+    if _dino3_model is None:
+        _dino3_processor = AutoImageProcessor.from_pretrained(DINOV3_MODEL_NAME)
+        _dino3_model = AutoModel.from_pretrained(DINOV3_MODEL_NAME)
+        _dino3_model.eval()
+        _dino3_model.to(DEVICE)
+    return _dino3_model, _dino3_processor
+
+
+@torch.no_grad()
+def dinov3_embed(image) -> np.ndarray:
+    """이미지(PIL 또는 numpy) -> DINOv3(ViT-L/16) 임베딩."""
+    if isinstance(image, np.ndarray):
+        image = Image.fromarray(image)
+    model, processor = _load_dinov3()
+    inputs = processor(images=image.convert("RGB"), return_tensors="pt").to(DEVICE)
+    return model(**inputs).pooler_output[0].cpu().numpy()
+
+
+def build_dinov3_raw_index(df: pd.DataFrame) -> np.ndarray:
+    """카탈로그 원본사진(스케치화 안 함)의 DINOv3 임베딩 인덱스.
+
+    DINOv2/CLIP과 반대로 DINOv3는 PiDiNet 스케치화된 이미지보다 원본사진을 그대로
+    넣을 때 훨씬 잘 맞았다(135개 카탈로그 기준 Top-5 45%->70%, eval_dinov3.py 관련
+    실험). 그래서 DINOv2 자리처럼 스케치화 버전을 쓰지 않고 원본사진 전용 인덱스를
+    따로 둔다 -- CLIP은 여전히 스케치화된 카탈로그(X)를 쓰고, DINOv3만 원본사진(이
+    인덱스)을 써서 서로 다른 표현을 앙상블한다(dino_backbone="dinov3").
+    """
+    if DINOV3_RAW_CACHE.exists():
+        return np.load(DINOV3_RAW_CACHE)
+    feats = []
+    for _, row in df.iterrows():
+        img = Image.open(DATA_ROOT / row["image_path"]).convert("RGB")
+        feats.append(dinov3_embed(img))
+    D3 = np.vstack(feats)
+    DINOV3_RAW_CACHE.parent.mkdir(exist_ok=True)
+    np.save(DINOV3_RAW_CACHE, D3)
+    return D3
+
+
+def load_dinov3_raw_index() -> np.ndarray:
+    if not DINOV3_RAW_CACHE.exists():
+        raise FileNotFoundError(f"{DINOV3_RAW_CACHE} 없음 -- 먼저 build_dinov3_raw_index(df)를 한 번 실행해 캐시를 만들어야 함")
+    return np.load(DINOV3_RAW_CACHE)
 
 
 def build_raw_index(df: pd.DataFrame) -> tuple[np.ndarray, np.ndarray]:
@@ -240,12 +299,13 @@ def _filter_with_widening(R: np.ndarray, q_ratio: float, min_candidates: int = M
 
 def search(df: pd.DataFrame, X: np.ndarray, H: np.ndarray, R: np.ndarray, sketch_image: Image.Image, k: int = 5,
            use_attribute_filter: bool = True, use_ensemble: bool = DEFAULT_USE_ENSEMBLE, clip_weight: float = CLIP_WEIGHT,
-           use_dino_ensemble: bool = DEFAULT_USE_DINO_ENSEMBLE, dino_weight: float = DINO_WEIGHT, D: np.ndarray | None = None,
+           use_dino_ensemble: bool = DEFAULT_USE_DINO_ENSEMBLE, dino_weight: float | None = None, D: np.ndarray | None = None,
            use_soft_ratio: bool = False, ratio_penalty_weight: float = RATIO_PENALTY_WEIGHT,
            widen_policy: str = DEFAULT_WIDEN_POLICY,
            use_raw_blend: bool = DEFAULT_USE_RAW_BLEND, raw_weight: float = RAW_WEIGHT,
            RC: np.ndarray | None = None, RD: np.ndarray | None = None,
-           sort_by_price: bool = False, query_type: str = "sketch", pidinet_model: torch.nn.Module | None = None):
+           sort_by_price: bool = False, query_type: str = "sketch", pidinet_model: torch.nn.Module | None = None,
+           dino_backbone: str = DEFAULT_DINO_BACKBONE, D3: np.ndarray | None = None):
     """속성 필터(비율, 부족하면 자동 완화) -> 후보군 좁힘 -> CLIP(+DINOv2/HOG 앙상블)로 재랭킹.
 
     use_dino_ensemble=True(기본값)면 CLIP+DINOv2 앙상블(실제 손그림 17개 기준 최고 성능,
@@ -269,7 +329,21 @@ def search(df: pd.DataFrame, X: np.ndarray, H: np.ndarray, R: np.ndarray, sketch
     손그림이 아닌 입력에서 도메인 갭이 줄어들어 더 잘 맞는다(실측 확인됨). 반대로 진짜
     손그림에 photo 모드를 쓰면 오히려 나빠진다(54개 표본 기준 Top-5 11.1%->5.6%) --
     두 모드를 섞어 쓰지 말 것.
+
+    dino_backbone="dinov3"(기본값)면 DINOv3(ViT-L/16)를 쓰고, 카탈로그 쪽은 스케치화하지
+    않은 원본사진 인덱스(D3, 안 넘기면 build_dinov3_raw_index(df)로 만든 캐시에서 자동
+    로드)를 쓴다 -- DINOv3는 CLIP/DINOv2와 반대로 스케치화된 카탈로그보다 원본사진에서
+    훨씬 잘 맞았다(135개 카탈로그 20개 표본, 이 함수 기본 설정 기준 CLIP+DINOv2 대비
+    Top-1 25.0%->55.0%, Top-5 60.0%->80.0%, Top-10 65.0%->80.0%; 6074개 전체
+    카탈로그 54개 표본에서도 Top-5 11.1%->22.2%로 재현됨, eval_dinov3.py/
+    build_index_6074_dinov3.py 참고). dino_backbone="dinov2"로 넘기면 이전 기본값
+    그대로 쓸 수 있다(하위호환용, D는 dinov2_features 캐시).
+
+    dino_weight를 안 넘기면(None, 기본값) backbone에 맞는 튜닝된 가중치를 자동으로 쓴다
+    (dinov2->0.3, dinov3->0.7). 직접 값을 넘기면 그 값을 그대로 쓴다.
     """
+    if dino_weight is None:
+        dino_weight = DINOV3_WEIGHT if dino_backbone == "dinov3" else DINO_WEIGHT
     if query_type == "photo":
         model = pidinet_model or load_pidinet()
         cleaned_arr = to_sketch(model, sketch_image)
@@ -305,12 +379,18 @@ def search(df: pd.DataFrame, X: np.ndarray, H: np.ndarray, R: np.ndarray, sketch
         clip_sims = (1 - raw_weight) * clip_sims + raw_weight * _cosine_all(q_clip, RC[keep])
 
     if use_dino_ensemble:
-        if D is None:
-            D = load_dino_index()
-        q_dino = dinov2_embed(cleaned)
-        dino_sims = _cosine_all(q_dino, D[keep])
-        if use_raw_blend:
-            dino_sims = (1 - raw_weight) * dino_sims + raw_weight * _cosine_all(q_dino, RD[keep])
+        if dino_backbone == "dinov3":
+            if D3 is None:
+                D3 = load_dinov3_raw_index()
+            q_dino = dinov3_embed(cleaned)
+            dino_sims = _cosine_all(q_dino, D3[keep])
+        else:
+            if D is None:
+                D = load_dino_index()
+            q_dino = dinov2_embed(cleaned)
+            dino_sims = _cosine_all(q_dino, D[keep])
+            if use_raw_blend:
+                dino_sims = (1 - raw_weight) * dino_sims + raw_weight * _cosine_all(q_dino, RD[keep])
         scores = (1 - dino_weight) * clip_sims + dino_weight * dino_sims
     elif use_ensemble:
         q_hog = hog_embed(cleaned_arr)
