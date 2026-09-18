@@ -228,6 +228,49 @@ def _normalize_query_sketch(image: Image.Image) -> Image.Image:
     return clean_and_crop_sketch_v2(image, deskew=False, normalize_thickness=True)
 
 
+CATEGORY_KEYWORDS = {
+    "스탠드": ["장스탠드", "단스탠드", "스탠드"],
+    "벽등": ["벽등", "벽부등", "벽조명", "직부등"],
+    "천장등": ["천장등", "방등"],
+    "펜던트": ["펜던트", "식탁등"],
+    "무드등": ["무드등", "수유등", "취침등"],
+    "야외등": ["정원등", "가로등", "투광기"],
+    "샹들리에": ["샹들리에"],
+}  # 카탈로그 CSV에 카테고리 컬럼이 없어서 상품명 키워드로 대분류 추정(커버리지 87.8%, 6074개 기준)
+
+
+def infer_category(name) -> str | None:
+    """상품명에서 CATEGORY_KEYWORDS 기반 대분류 추정. 못 찾으면 None."""
+    if not isinstance(name, str):
+        return None
+    for category, keywords in CATEGORY_KEYWORDS.items():
+        if any(kw in name for kw in keywords):
+            return category
+    return None
+
+
+def narrow_by_category(df: pd.DataFrame, category: str, X: np.ndarray, R: np.ndarray,
+                        D: np.ndarray | None = None, D3: np.ndarray | None = None):
+    """카테고리로 후보군을 미리 좁힌다(비율 필터보다 앞단, search() 호출 전에 쓰는 헬퍼).
+
+    사용자가 스케치와 함께 카테고리(스탠드/벽등/천장등/펜던트/무드등/야외등/샹들리에)를
+    직접 골랐다는 전제 -- 스케치 형태만으로 카테고리를 자동판별하는 기능은 아직 없음(UI에서
+    선택 단계 추가 필요). 정답 카테고리를 정확히 안다고 가정한 오라클 조건에서 6074개
+    카탈로그 54개 표본 기준 Top-1 9.3%->24.1%, Top-5 22.2%->33.3%, Top-10 24.1%->40.7%로
+    개선됨(카테고리 자동판별기가 없어서 실사용 시엔 사용자가 잘못 고르면 정답이 아예
+    후보에서 빠질 위험 있음 -- 아직 UI 미구현, 실측은 오라클 조건 기준).
+    """
+    if "category" not in df.columns:
+        df = df.assign(category=df["name"].apply(infer_category))
+    keep = df.index[df["category"] == category].to_numpy()
+    sub_df = df.loc[keep].reset_index(drop=True)
+    sub_X = X[keep]
+    sub_R = R[keep]
+    sub_D = D[keep] if D is not None else None
+    sub_D3 = D3[keep] if D3 is not None else None
+    return sub_df, sub_X, sub_R, sub_D, sub_D3
+
+
 def embed_user_sketch(image: Image.Image) -> np.ndarray:
     """사용자가 올린 손그림 -> 정제/크롭 -> CLIP 임베딩."""
     cleaned = _normalize_query_sketch(image)
