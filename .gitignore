@@ -3,6 +3,7 @@ analysis/__pycache__/
 **/__pycache__/
 data/ohou_excluded_ids.json
 **/.DS_Store
+.venv/
 
 # 모델 검증/평가 코드 - 로컬에만 유지 (repo에서 제외)
 analysis/eval_*.py
