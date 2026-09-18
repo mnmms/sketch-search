@@ -69,18 +69,18 @@ FurniSketch는 두 종류의 사용자를 다룬다. **구매자**는 손으로 
 - **Model Loader (시작 시 1회)**:
   1. 로컬 모델 캐시 볼륨(`model-cache`, 모든 워커 replica가 공유하는 named volume)에 필요한 모델 파일이 있는지 확인
   2. 없거나 버전이 다르면 Supabase Storage `models` 버킷에서 다운로드해 캐시 볼륨에 저장
-  3. 캐시된 파일을 메모리에 로드해 상주시킴 (PiDiNet, CLIP, DINOv2 3종. HOG는 학습 불필요해 코드에 내장)
+  3. 캐시된 파일을 메모리에 로드해 상주시킴 (PiDiNet, CLIP, DINOv3 3종. HOG는 학습 불필요해 코드에 내장)
   - 첫 워커가 다운로드를 마치면 이후 replica·재시작은 캐시를 그대로 사용해 재다운로드 없음
   - 여러 replica가 동시에 최초 기동될 때 중복 다운로드 방지: 파일 락(`filelock`)으로 한 replica만 다운로드하고 나머지는 대기 후 캐시 사용
 - 처리 루프: pgmq에서 job dequeue → `job_type`으로 분기
   - **`sketch_search`** (기존): Storage에서 스케치 원본 로드 → 파이프라인 실행:
     1. **스케치 정규화**: 이진화로 스캔 노이즈(줄무늬 등) 제거 + 잉크 영역 기준 크롭. 상품 사진 쪽은 **PiDiNet**(table5_pidinet, ICCV 2021)으로 스케치화해 사용자 손그림과 같은 도메인으로 맞춤
     2. **속성 추출 + 필터링**: MVP는 가로/세로 비율 하나만 하드 필터로 사용(손잡이 유무·서랍 개수 등은 향후 확장). 후보가 15개 미만이면 필터 폭을 단계적으로 완화(자동 widening)해 정답이 필터에 통째로 걸리는 사고를 방지
-    3. **임베딩 재랭킹**: 좁혀진 후보 안에서 **CLIP(ViT-B/32) 임베딩 코사인 유사도(가중치 0.7) + DINOv2(ViT-B/14) 임베딩 코사인 유사도(가중치 0.3)** 앙상블 점수로 최종 순위 산출 — 실제 손그림 17개 평가로 확정한 조합(Top-5 47.1%→58.8%, Top-10 47.1%→64.7% 개선). pgvector에는 CLIP 512차원 + DINOv2 768차원 벡터를 각각 저장
+    3. **임베딩 재랭킹**: 좁혀진 후보 안에서 **CLIP(ViT-B/32) 임베딩 코사인 유사도(가중치 0.3) + DINOv3(ViT-L/16) 임베딩 코사인 유사도(가중치 0.7)** 앙상블 점수로 최종 순위 산출 — 처음엔 DINOv2로 확정했었는데(Top-5 47.1%→58.8% 개선) 이후 DINOv3로 교체 재검증해서 더 개선됨(135개 카탈로그 20개 표본 기준 Top-5 60.0%→80.0%, 6074개 카탈로그 54개 표본 기준 Top-5 11.1%→22.2%, HANDOFF.md §6-2 참고). **주의**: DINOv3 쪽 카탈로그 임베딩은 CLIP과 달리 PiDiNet 스케치화를 거치지 않은 원본사진 그대로 계산해야 함(실측상 스케치화하면 오히려 성능이 떨어짐) — product_ingest 단계(아래)에서도 마찬가지로 원본사진에 바로 DINOv3를 적용. pgvector에는 CLIP 512차원 + DINOv3 1024차원 벡터를 각각 저장
     4. 결과를 `jobs` 테이블에 기록(status=`done`, result에 매칭 상품 id/점수 목록) 후 pgmq ack
   - **`product_ingest`** (신규, 판매자 상품 등록): Storage에서 상품 사진 로드 → 실물 사진이라 PiDiNet 스케치화는 생략
     1. 사진에서 가로/세로 비율 자동 계산
-    2. CLIP·DINOv2 임베딩 계산 (구매자 검색과 동일한 모델을 그대로 재사용 — 별도 모델 로드 없음)
+    2. CLIP·DINOv3 임베딩 계산 (구매자 검색과 동일한 모델을 그대로 재사용 — 별도 모델 로드 없음)
     3. 계산 결과로 해당 `products` row를 UPDATE: 비율, 임베딩 2종 채우고 status=`processing` → `active`
     4. `jobs` 테이블에 기록(status=`done`, result에 `product_id`) 후 pgmq ack
 - 파이프라인 단계 중 예외 발생 시 `jobs.status=failed` + `error_message` 기록. `product_ingest`는 해당 `products.status`도 `failed`로 남겨 판매자가 GET /products에서 실패를 확인 가능.
@@ -90,14 +90,14 @@ FurniSketch는 두 종류의 사용자를 다룬다. **구매자**는 손으로 
 - **Auth**: 사용자 인증, JWT 발급/검증
 - **Postgres**:
   - `jobs`: id, user_id, `job_type`(`sketch_search`|`product_ingest`), sketch_url(sketch_search 전용, nullable), product_id(product_ingest 전용, nullable), status, result(jsonb), error_message, created_at, updated_at
-  - `products`: 기존 오늘의집 조명 상품 데이터 + 구조적 속성 컬럼(MVP는 가로/세로 비율만, 손잡이 유무·서랍/문 개수는 향후 확장) + `embedding vector` 컬럼 2개(pgvector, CLIP 512차원 + DINOv2 768차원) + `seller_id`(FK auth.users, nullable — 기존 시딩 카탈로그는 NULL) + `status`(`processing`|`active`|`suspended`|`failed`, 기본값 `processing`)
+  - `products`: 기존 오늘의집 조명 상품 데이터 + 구조적 속성 컬럼(MVP는 가로/세로 비율만, 손잡이 유무·서랍/문 개수는 향후 확장) + `embedding vector` 컬럼 2개(pgvector, CLIP 512차원 + DINOv3 1024차원) + `seller_id`(FK auth.users, nullable — 기존 시딩 카탈로그는 NULL) + `status`(`processing`|`active`|`suspended`|`failed`, 기본값 `processing`)
   - RLS: `products` UPDATE는 `seller_id = auth.uid()`인 row만 허용하고, 애플리케이션 레벨에서 `status` 필드가 `active`↔`suspended` 전이인 경우만 통과시킴(다른 컬럼 수정이나 `processing`/`failed`발 전이는 차단)
   - pgmq 관련 큐 테이블(확장이 자동 생성)
-  - **pgvector 세팅**: `CREATE EXTENSION IF NOT EXISTS vector;` 활성화 후 `embedding_clip vector(512)`, `embedding_dino vector(768)` 컬럼 추가. 검색은 코사인 거리(`<=>`) 기준이므로 각 컬럼에 `ivfflat (... vector_cosine_ops)` 인덱스 생성(카탈로그 135~690개 규모라 `lists` 파라미터는 기본값 근처로 충분, 수만 건 이상으로 커지면 재튜닝). product_ingest가 embedding을 채우기 전(`status=processing`)에는 인덱스 대상에서 자연히 제외되므로 별도 partial index 불필요.
+  - **pgvector 세팅**: `CREATE EXTENSION IF NOT EXISTS vector;` 활성화 후 `embedding_clip vector(512)`, `embedding_dino vector(1024)` 컬럼 추가. 검색은 코사인 거리(`<=>`) 기준이므로 각 컬럼에 `ivfflat (... vector_cosine_ops)` 인덱스 생성(카탈로그 135~690개 규모라 `lists` 파라미터는 기본값 근처로 충분, 수만 건 이상으로 커지면 재튜닝). product_ingest가 embedding을 채우기 전(`status=processing`)에는 인덱스 대상에서 자연히 제외되므로 별도 partial index 불필요.
 - **Storage**:
   - 사용자 스케치 원본 버킷
   - 상품 이미지 버킷 (`data/ohou_lighting_images`를 여기로 마이그레이션 필요)
-  - `models` 버킷: PiDiNet(table5_pidinet, 사진→스케치화) + CLIP(ViT-B/32) + DINOv2(ViT-B/14) 임베딩 가중치 파일. 버전 관리는 파일명에 버전 태그 포함(예: `clip-vitb32-v1.pt`)하고 워커는 기대 버전을 환경변수로 받음
+  - `models` 버킷: PiDiNet(table5_pidinet, 사진→스케치화) + CLIP(ViT-B/32) + DINOv3(ViT-L/16) 임베딩 가중치 파일. 버전 관리는 파일명에 버전 태그 포함(예: `clip-vitb32-v1.pt`)하고 워커는 기대 버전을 환경변수로 받음
 
 ### 5. 로깅
 
@@ -186,6 +186,68 @@ processing --(워커 처리 실패)--> failed
 - 세 모델이 서로 다른 실패/성공 패턴을 보인다는 것 자체가, 단일 임베딩 모델보다 **상황별 전략(용도에 따라 모델 선택 또는 앙상블)**이 필요할 수 있음을 시사
 - **FG-SBIR 계열 표기에 대한 주의**: 특정 논문의 아키텍처를 재현한 것이 아니라, 스케치-사진 인스턴스 수준 대응관계를 직접 학습한다는 점에서 개념적으로 같은 계열인 간이 구현(대조학습 프로젝션 헤드)이다. 실제 FG-SBIR 논문들은 카테고리 전용 대규모 페어 데이터셋을 전제하며, 우리 데이터(실제 손그림 17개)로는 정식 재현이 불가능하다
 - 재현 스크립트: `analysis/eval_real_sketches.py`(정답 있는 실제 손그림 평가 공통 유틸), `analysis/eval_dinov2.py`, `analysis/finetune_with_real.py`, `analysis/eval_clip_dinov2_ensemble.py`(최종 앙상블 가중치 스윕)
+
+### SigLIP2 비교 (`analysis/eval_siglip2.py`, 135개 카탈로그, 실제 손그림 17개)
+
+| 구성 | Top-1 | Top-5 | Top-10 | 필터탈락 |
+|---|---|---|---|---|
+| SigLIP2 (base-patch16-224) 단독 | **41.2%** | 52.9% | 70.6% | 1/17 |
+| SigLIP2 0.7 : DINOv2 0.3 앙상블 | 29.4% | 58.8% | 70.6% | 1/17 |
+| (참고) CLIP 0.7 : DINOv2 0.3 앙상블(현재 기본값) | 29.4% | 58.8% | 70.6% | 1/17 |
+
+- SigLIP2 단독 Top-1(41.2%)이 CLIP 단독(17.6%)보다 훨씬 높음 — sigmoid loss 기반 대조학습이 이 도메인에서 CLIP보다 "정확히 맞히는" 데 더 강함
+- 하지만 DINOv2와 앙상블하면 기존 CLIP+DINOv2 앙상블과 수치가 완전히 동일(29.4/58.8/70.6) — DINOv2가 이미 형태 축을 보완하고 있어서 SigLIP2로 교체해도 앙상블 전체 성능엔 이득 없음
+- **결론: 교체 근거 부족, 현재 CLIP+DINOv2 앙상블 유지.** 표본 17개로는 차이가 드러나지 않을 수 있어 완전히 배제하진 않되, 재시도 우선순위 낮음
+
+### 6074개 전체 카탈로그 재검증 (`analysis/eval_6074_partial.py`)
+
+135개 카탈로그로 튜닝한 파이프라인이 팀원 데이터까지 합친 실제 서비스급 카탈로그(6074개)에서도 성능을 유지하는지 검증. `use_raw_blend=False`로 호출(원본사진 20% 혼합 캐시가 135 규모라 6074 인덱스와 크기가 안 맞아 그대로 두면 `IndexError` 발생 — 아직 6074 규모로 재구축 안 함, 알려진 제약).
+
+| 손그림 표본 | Top-1 | Top-5 | Top-10 | 필터탈락 |
+|---|---|---|---|---|
+| 기존 18개만 (135개 카탈로그 튜닝 시점 표본) | 16.7% | 22.2% | 22.2% | 6/18 |
+| **손그림 36장 추가한 54개 전체(2026-09-18)** | **7.4%** | **11.1%** | **11.1%** | 16/54 |
+
+- 기존 18개 부분집합 수치는 135→6074 확장 직후 처음 측정했던 값(16.7/22.2/22.2)과 정확히 일치 — `use_raw_blend=False` 조건이 그때와 같은 설정이었음이 재확인됨
+- 신규 36장은 Top-5 히트 2건(5.6%)뿐이고 필터탈락 비율도 더 높음(10/36 vs 6/18) — 후보군이 6074개로 커질수록 성능이 하락한다는 기존 결론이 표본을 늘려도 재확인됨. 신규 표본이 특별히 더 어렵게 그려졌다기보다, 카탈로그 규모 자체가 근본 원인이라는 가설을 뒷받침
+- 신규 손그림은 `data/hand_sketch_targets/sketch_{product_id}.jpg`로 저장, product_id는 사용자가 그린 시트 사진 3장에서 크롭해 `data/ohou_lighting_products_final.csv`와 대조 확인(손글씨 오독 4건 교정: 36370→36330, 36372→36332, 36371→36331, 76335→36335)
+- **위 표는 DINOv2 시절 기록. DINOv3로 교체한 뒤 재측정한 수치는 바로 아래 참고.**
+
+### DINOv2 → DINOv3(원본사진) 교체 (2026-09-18, 현재 프로덕션 기본값)
+
+팀원이 별도로 DINOv3/S3BIR-DINOv2/ZSE-SBIR 3개 모델을 무필터+21개 gallery 조건으로 비교했을 때
+(HANDOFF.md §8) DINOv3가 가장 좋았다는 결과가 나와서, 이 프로젝트의 실제 프로덕션 조건(PiDiNet
+스케치화+속성필터+CLIP 앙상블)에 DINOv3를 직접 넣어 재검증했다.
+
+**핵심 발견**: DINOv3는 CLIP/DINOv2와 반대로 카탈로그를 PiDiNet으로 스케치화하지 않고 **원본사진
+그대로** 넣을 때 압도적으로 더 잘 맞았다(135개 카탈로그 기준 DINOv3 단독 성능이 스케치화 시
+Top-5 45%, 원본사진이면 70~80%). 그래서 CLIP은 기존처럼 스케치화된 카탈로그를 쓰고, DINOv3만
+원본사진 인덱스를 써서 앙상블(0.3:0.7)한다.
+
+| 카탈로그 규모 | 구성 | Top-1 | Top-5 | Top-10 |
+|---|---|---|---|---|
+| 135개(20개 표본, 유효 19) | CLIP+DINOv2(기존, w=0.3) | 25.0% | 60.0% | 65.0% |
+| 135개(20개 표본, 유효 19) | **CLIP+DINOv3(원본사진, w=0.7)** | **55.0%** | **80.0%** | **80.0%** |
+| 6074개 원본(54개 표본, 유효 38) | CLIP+DINOv2(기존, w=0.3) | 7.4% | 11.1% | 11.1% |
+| 6074개 원본(54개 표본, 유효 38) | **CLIP+DINOv3(원본사진, w=0.7)** | **9.3%** | **22.2%** | **24.1%** |
+| 5736개 정제본(53개 표본, 유효 37) | CLIP+DINOv2(기존, w=0.3) | 5.7% | 9.4% | 9.4% |
+| 5736개 정제본(53개 표본, 유효 37) | **CLIP+DINOv3(원본사진, w=0.7)** | **9.4%** | **22.6%** | **24.5%** |
+
+두 카탈로그 규모 모두에서 일관되게 개선됨(우연이 아니라는 근거). 원인 추정: CLIP은 대조학습이라
+사진-스케치가 다른 도메인이라는 걸 명시적으로 안 알려주면 못 맞춰서 PiDiNet으로 도메인을 맞춰줘야
+하는데, DINOv3는 방대한 자기지도학습(1.7B 이미지)으로 이미 도메인 불변적 특징을 학습해서 오히려
+원본사진의 디테일(색감/질감/형태)이 남아있는 게 도움이 됨 -- PiDiNet 스케치화가 오히려 정보를
+깎아내는 손해로 작용.
+
+`pipeline.py`의 `search()` 기본값을 `dino_backbone="dinov3"`로 변경(가중치도 backbone별 자동
+선택: dinov2=0.3, dinov3=0.7). DINOv2는 `dino_backbone="dinov2"`로 넘기면 하위호환으로 그대로
+쓸 수 있음. 재현: `analysis/eval_dinov3.py`(135 규모), `analysis/build_index_6074_dinov3.py` +
+`analysis/eval_6074_partial.py`(정제본 5736개 기준, 스크립트도 이 기본값으로 갱신됨).
+
+**정제본 검증(2026-09-18)**: review_app.py로 6074개 전체를 검수해서 배지/중복 이미지 338장
+제외한 5736개 정제본으로도 재측정 — 원본 6074개와 수치 거의 동일(±0.5%p, 위 표 참고). 정확도가
+낮은 원인이 이미지 품질이 아니라 카탈로그 규모 자체임을 재확인. 헤드라인 수치는 이후 정제본
+기준으로 통일.
 
 ## 테스트 전략
 

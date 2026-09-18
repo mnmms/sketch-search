@@ -24,7 +24,7 @@ Web App ──POST /jobs──▶ FastAPI ──▶ pgmq ──▶ Worker(N개) 
 Web App ──GET /jobs/{id}(polling)──▶ FastAPI ──▶ Supabase
 ```
 
-모델(PiDiNet/CLIP/DINOv2)은 Supabase Storage에서 컨테이너 시작 시 다운로드(filelock으로 동시 다운로드 방지), 워커 캐시 볼륨에 저장.
+모델(PiDiNet/CLIP/DINOv3)은 Supabase Storage에서 컨테이너 시작 시 다운로드(filelock으로 동시 다운로드 방지), 워커 캐시 볼륨에 저장.
 
 ## 컴포넌트
 
@@ -38,9 +38,9 @@ Web App ──GET /jobs/{id}(polling)──▶ FastAPI ──▶ Supabase
 job_type 구분자로 하나의 큐/워커 풀을 두 플로우가 공유.
 
 ### 3. Inference Worker
-- **Model Loader**: PiDiNet + CLIP + DINOv2, filelock으로 동시 다운로드 안전 처리
-- **sketch_search 파이프라인**: 스케치 정규화 → 속성 필터(비율, 자동 완화) → CLIP(0.7) + DINOv2(0.3) 앙상블 재랭킹
-- **product_ingest 파이프라인**: 비율 계산 → CLIP+DINOv2 임베딩 → `products` UPDATE(`status`: processing → active)
+- **Model Loader**: PiDiNet + CLIP + DINOv3, filelock으로 동시 다운로드 안전 처리
+- **sketch_search 파이프라인**: 스케치 정규화 → 속성 필터(비율, 자동 완화) → CLIP(0.3, 스케치화된 카탈로그) + DINOv3(0.7, 원본사진 카탈로그) 앙상블 재랭킹
+- **product_ingest 파이프라인**: 비율 계산 → CLIP+DINOv3 임베딩(DINOv3는 원본사진 그대로 사용) → `products` UPDATE(`status`: processing → active)
 
 ### 4. Supabase 스키마
 
@@ -58,7 +58,7 @@ job_type 구분자로 하나의 큐/워커 풀을 두 플로우가 공유.
 | id, seller_id | RLS로 소유자만 수정 가능 |
 | status | `processing` → `active` ↔ `suspended` / `processing` → `failed` |
 | embedding_clip | vector(512) |
-| embedding_dino | vector(768) |
+| embedding_dino | vector(1024) |
 
 ### 5. 로깅
 구조화 로그만, 별도 모니터링 스택 없음.
@@ -70,7 +70,7 @@ CREATE EXTENSION IF NOT EXISTS vector;
 
 ALTER TABLE products
   ADD COLUMN embedding_clip vector(512),
-  ADD COLUMN embedding_dino vector(768);
+  ADD COLUMN embedding_dino vector(1024);
 
 CREATE INDEX ON products USING ivfflat (embedding_clip vector_cosine_ops);
 CREATE INDEX ON products USING ivfflat (embedding_dino vector_cosine_ops);
@@ -96,19 +96,26 @@ Realtime 없이 클라이언트 폴링(`GET /jobs/{id}`)만 사용.
 |---|---|---|
 | PiDiNet | 상품 사진 → 스케치 도메인 변환 | Su et al., ICCV 2021, [arXiv:2108.07009](https://arxiv.org/abs/2108.07009) |
 | CLIP (ViT-B/32) | 의미 기반 임베딩 | Radford et al., ICML 2021, [arXiv:2103.00020](https://arxiv.org/abs/2103.00020) |
-| DINOv2 | 형태/기하 기반 임베딩 (CLIP 보완) | Oquab et al., 2023, [arXiv:2304.07193](https://arxiv.org/abs/2304.07193) |
+| DINOv3 (ViT-L/16) | 형태/기하 기반 임베딩 (CLIP 보완) | Siméoni et al., Meta AI 2025, [arXiv:2508.10104](https://arxiv.org/abs/2508.10104) |
 
-최종 채택: 속성 필터(비율, 자동 완화) + **CLIP:DINOv2 = 0.7:0.3 앙상블**.
+최종 채택: 속성 필터(비율, 자동 완화) + **CLIP:DINOv3 = 0.3:0.7 앙상블**. DINOv3 쪽 카탈로그
+임베딩은 CLIP과 달리 PiDiNet 스케치화를 거치지 않은 원본사진 그대로 사용(실측상 스케치화하면
+오히려 성능이 떨어짐). 처음엔 DINOv2를 썼었는데(2026-09-17까지) DINOv3로 교체 재검증해서
+Top-5/10이 대략 2배 개선됨(2026-09-18).
 
-**실측 결과 (실제 손그림 17개)**
+**실측 결과**
 
-| 구성 | Top-1 | Top-5 | Top-10 |
-|---|---|---|---|
-| CLIP만 | 17.6% | 47.1% | 47.1% |
-| DINOv2만 | 35.3% | 41.2% | 47.1% |
-| **CLIP+DINOv2 앙상블 + widen policy 수정(현재 기본값)** | **29.4%** | **58.8%** | **70.6%** |
+| 카탈로그 규모 | 구성 | Top-1 | Top-5 | Top-10 |
+|---|---|---|---|---|
+| 135개(20개 표본) | CLIP만 | 17.6%* | 47.1%* | 47.1%* |
+| 135개(20개 표본) | CLIP+DINOv2 앙상블(이전 기본값) | 25.0% | 60.0% | 65.0% |
+| 135개(20개 표본) | **CLIP+DINOv3(원본사진) 앙상블(현재 기본값)** | **55.0%** | **80.0%** | **80.0%** |
+| 5736개 정제본(53개 표본) | CLIP+DINOv2 앙상블(이전 기본값) | 5.7% | 9.4% | 9.4% |
+| 5736개 정제본(53개 표본) | **CLIP+DINOv3(원본사진) 앙상블(현재 기본값)** | **9.4%** | **22.6%** | **24.5%** |
 
-상세 실험 과정·실패 시도·FG-SBIR 비교·필터 실패 원인 분석은 spec 문서와 [`HANDOFF.md`](HANDOFF.md) 참고.
+*CLIP 단독 수치는 DINOv2 시절 손그림 17개 기준(이후 표본이 늘어나면서 재측정 안 함).
+
+상세 실험 과정·실패 시도·FG-SBIR 비교·필터 실패 원인 분석·DINOv2→DINOv3 교체 근거는 spec 문서와 [`HANDOFF.md`](HANDOFF.md) 참고.
 
 ## 알려진 한계
 
@@ -124,7 +131,7 @@ Realtime 없이 클라이언트 폴링(`GET /jobs/{id}`)만 사용.
 
 ## 구현 상태
 
-- [x] 스케치 매칭 파이프라인 (CLIP+PiDiNet+DINOv2 앙상블)
+- [x] 스케치 매칭 파이프라인 (CLIP+PiDiNet+DINOv3 앙상블)
 - [x] 실제 손그림 검증
 - [ ] FastAPI 서버 실제 구현
 - [ ] Docker / docker-compose

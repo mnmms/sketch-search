@@ -48,8 +48,9 @@ def load_pidinet() -> torch.nn.Module:
 
 
 @torch.no_grad()
-def to_sketch(model: torch.nn.Module, image_path: Path) -> np.ndarray:
-    img = Image.open(image_path).convert("RGB")
+def to_sketch(model: torch.nn.Module, image_path: Path | Image.Image) -> np.ndarray:
+    img = image_path if isinstance(image_path, Image.Image) else Image.open(image_path)
+    img = img.convert("RGB")
     x = TRANSFORM(img).unsqueeze(0).to(DEVICE)
     outputs = model(x)
     edge = outputs[-1][0, 0].cpu().numpy()  # 0~1, 1=edge
