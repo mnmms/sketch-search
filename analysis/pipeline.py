@@ -244,7 +244,8 @@ def search(df: pd.DataFrame, X: np.ndarray, H: np.ndarray, R: np.ndarray, sketch
            use_soft_ratio: bool = False, ratio_penalty_weight: float = RATIO_PENALTY_WEIGHT,
            widen_policy: str = DEFAULT_WIDEN_POLICY,
            use_raw_blend: bool = DEFAULT_USE_RAW_BLEND, raw_weight: float = RAW_WEIGHT,
-           RC: np.ndarray | None = None, RD: np.ndarray | None = None):
+           RC: np.ndarray | None = None, RD: np.ndarray | None = None,
+           sort_by_price: bool = False, query_type: str = "sketch", pidinet_model: torch.nn.Module | None = None):
     """속성 필터(비율, 부족하면 자동 완화) -> 후보군 좁힘 -> CLIP(+DINOv2/HOG 앙상블)로 재랭킹.
 
     use_dino_ensemble=True(기본값)면 CLIP+DINOv2 앙상블(실제 손그림 17개 기준 최고 성능,
@@ -258,9 +259,24 @@ def search(df: pd.DataFrame, X: np.ndarray, H: np.ndarray, R: np.ndarray, sketch
 
     use_raw_blend=True(기본값)면 상품 스케치 임베딩과 원본사진 임베딩을 raw_weight 비율로
     섞는다(RC/RD 안 넘기면 캐시에서 자동 로드, 없으면 build_raw_index(df)로 먼저 생성해야 함).
+
+    sort_by_price=True면 유사도로 뽑은 top-k는 그대로 두고 결과 표시 순서만 가격 오름차순으로
+    바꾼다(정확도 지표에는 영향 없음, UX용).
+
+    query_type="sketch"(기본값)면 Otsu 이진화로 쿼리를 정규화한다 -- 종이에 펜으로 그린
+    진짜 손그림에 맞게 튜닝된 방식(eval_real_sketches.py 기준). query_type="photo"면 대신
+    PiDiNet(상품 사진 스케치화에 쓰는 모델)으로 엣지를 뽑는다 -- 스크린샷/아이콘/사진처럼
+    손그림이 아닌 입력에서 도메인 갭이 줄어들어 더 잘 맞는다(실측 확인됨). 반대로 진짜
+    손그림에 photo 모드를 쓰면 오히려 나빠진다(54개 표본 기준 Top-5 11.1%->5.6%) --
+    두 모드를 섞어 쓰지 말 것.
     """
-    cleaned = _normalize_query_sketch(sketch_image)
-    cleaned_arr = np.array(cleaned)
+    if query_type == "photo":
+        model = pidinet_model or load_pidinet()
+        cleaned_arr = to_sketch(model, sketch_image)
+        cleaned = Image.fromarray(cleaned_arr)
+    else:
+        cleaned = _normalize_query_sketch(sketch_image)
+        cleaned_arr = np.array(cleaned)
     q_clip = clip_embed(cleaned)
     q_ratio = aspect_ratio(cleaned_arr)
 
@@ -320,6 +336,8 @@ def search(df: pd.DataFrame, X: np.ndarray, H: np.ndarray, R: np.ndarray, sketch
         }
         for i in order
     ]
+    if sort_by_price:
+        results.sort(key=lambda r: r["price"])
     return results, len(keep), q_ratio, used_tolerance
 
 
