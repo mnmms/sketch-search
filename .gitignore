@@ -10,8 +10,8 @@ analysis/eval_*.py
 analysis/finetune_*.py
 analysis/crop_bg_outline.py
 
-# 3모델 비교(analysis/sketch_retrieval_comparison/<모델명>/) - eval 스크립트/결과/체크포인트는 로컬 전용,
-# vendor/(공식 repo 코드)는 pidinet/ 관례처럼 커밋함
-analysis/sketch_retrieval_comparison/*/eval_*.py
-analysis/sketch_retrieval_comparison/*/results/
-analysis/sketch_retrieval_comparison/*/checkpoints/
+# 단일 모델(앙상블 아님) 비교(analysis/single_model_comparison/<모델명>/) - eval 스크립트/결과/체크포인트는
+# 로컬 전용, vendor/(공식 repo 코드)는 pidinet/ 관례처럼 커밋함
+analysis/single_model_comparison/*/eval_*.py
+analysis/single_model_comparison/*/results/
+analysis/single_model_comparison/*/checkpoints/

@@ -59,6 +59,7 @@ Docker/FastAPI 실제 구현과 발표 슬라이드는 아직 안 함.
 | `scrape_ohou_category.py` | 오늘의집 카테고리 페이지 Selenium 크롤러 프로토타입 (Akamai 우회 성공, `img.thumbnail-image` 셀렉터 씀). 미완성 — 스크롤 타이밍 이슈로 일부 이미지 lazy-load 놓침 |
 | `download_ohou_images.py` | CSV의 `image_url`로 상품 이미지 일괄 다운로드(재실행 안전, 이미 있는 파일은 건너뜀). Selenium 없이 requests만 사용 |
 | `review_app.py` | 크롤링 이미지 검수 웹 툴(Flask, `python review_app.py` -> localhost:5050). MD5 동일 이미지(배지/버튼 재사용 버그) 자동 그룹핑 후 사람이 육안으로 삭제 체크 -> "정제본 저장"으로 `_clean.csv` 생성 |
+| `single_model_comparison/` | DINOv3 / S3BIR-DINOv2 / ZSE-SBIR을 **앙상블 없이 단일 모델로만** 서로 비교하는 별도 트랙(§8). 모델별 폴더(`dinov3/`, `s3bir_dinov2/`, `zse_sbir/`) + 공통 전처리(`_preprocess.py`) + 결과/시각화 노트북(`model-result-1.ipynb`=21장 gallery 첫 실험(3모델), `model-result-2.ipynb`=6074장(전체 카탈로그) 확장판(ZSE-SBIR 제외 2모델)) |
 
 ## 4. 데이터 상태
 
@@ -159,9 +160,9 @@ Python 3.14 기준으로 세팅했음(이 환경에 맞춰 설치됨). `pipeline
 사진 21장, query = 손그림 18개. PiDiNet 스케치화·속성 필터·CLIP 앙상블 등 이 프로젝트만의 파이프라인
 트릭은 전혀 적용하지 않고, 각 모델의 공식 pretrained 가중치로 **재학습 없이** 이미지 임베딩만 뽑아
 코사인 유사도로 랭킹(§4~7의 프로덕션 파이프라인 수치와는 카탈로그 규모가 달라 직접 비교 불가 --
-"이 3개 모델끼리"만 비교하는 용도). 코드는 `analysis/sketch_retrieval_comparison/<모델명>/`에 모델별로
+"이 3개 모델끼리"만 비교하는 용도). 코드는 `analysis/single_model_comparison/<모델명>/`에 모델별로
 정리(스크립트 + 공식 repo vendored 코드 + 체크포인트 + 결과), 시각화 포함 전체 과정은
-`analysis/sketch_retrieval_comparison/model-result.ipynb`.
+`analysis/single_model_comparison/model-result-1.ipynb`(아래 결과 표가 이 버전 기준).
 
 | 모델 | 방식 | 근거 | Top-1 | Top-3 | Top-5 | 평균순위 |
 |---|---|---|---|---|---|---|
@@ -184,6 +185,40 @@ Python 3.14 기준으로 세팅했음(이 환경에 맞춰 설치됨). `pipeline
 **이후 진행**: 이 3개 모델 중 DINOv3를 실제 프로덕션 파이프라인에 넣어보는 실험은 이후 별도로
 진행해서 채택함(§6-2, 2026-09-18) -- 원본사진 그대로 넣어야 한다는 걸 발견한 게 핵심. 나머지
 S3BIR-DINOv2/ZSE-SBIR은 프로덕션 파이프라인엔 아직 안 넣어봄.
+
+**result-2(완료, 2026-09-21)**: ZSE-SBIR은 이후 비교에서 제외(파일은 남겨둠, 삭제 안 함)하고
+DINOv3/S3BIR-DINOv2 둘만 **전체 카탈로그(6074장) 기준, 원본 이미지만으로** 비교함. 애초 계획은
+자동 확장 gallery(76장, 손그림 있는 상품만) 기준 원본 vs `rembg_outline` 전처리 비교도 같이
+보는 것이었는데, 아래 두 가지 이유로 **빠짐**:
+- rembg 전처리가 이미지당 몇 초씩 걸려 전체 표본에 돌리기엔 오래 걸림
+- 76장짜리 gallery는 실제 서비스 규모(6074장)에 비해 표본이 너무 작아 비교로서 의미가 없다고 판단함
+
+데이터/코드도 정리함:
+- `data/hand_sketch_targets/`에 중복으로 있던 원본 상품 사진 41장 삭제(전부 `data/ohou_lighting_images/`
+  전체 카탈로그에도 동일 pid로 있어서 `find_image()`의 카탈로그 폴백으로 대체됨, 손그림은 그새 73개
+  파일로 늘었음 -- 다만 `sketch_48222.jpg`+`.png`처럼 같은 상품을 두 번 그린/스캔한 경우가 있어
+  고유 상품 수 기준으론 72개)
+- `collect_pids()` 버그 수정: **손그림-상품은 1:1이 아님**(같은 상품을 여러 장 그릴 수 있음)이라는
+  전제가 빠져 있었음 -- 예전 코드는 pid로 스케치 파일을 다시 찾는 방식(`find_image(pid, sketch=True)`)
+  이라 같은 pid의 스케치가 여러 장이어도 항상 같은 파일(확장자 우선순위상 `.jpg`)만 평가되고 있었음.
+  스케치 파일 경로를 직접 들고 다니도록 고쳐서 각 스케치 파일이 독립된 쿼리로 평가되게 함(gallery는
+  여전히 상품당 1장). 결과 CSV에 `sketch_file` 컬럼 추가
+
+| 모델 | gallery | query(스케치) | Top-1 | Top-3 | Top-5 | 평균순위 |
+|---|---|---|---|---|---|---|
+| DINOv3 | 6074장(전체 카탈로그, 원본만) | 72개(전체) | 8.3% | 20.8% | 25.0% | 293.3 |
+| S3BIR-DINOv2 | 6074장(전체 카탈로그, 원본만) | 72개(전체) | 9.7% | 16.7% | 22.2% | 333.8 |
+
+전체 결과는 `model-result-2.ipynb` 참고(완성됨, nbconvert로 직접 실행해서 셀 출력도 최신화함).
+이 재실행은 리포에 이미 있는 Windows `.venv`(GPU)로 돌림 -- Mac 전용 venv나 HuggingFace 로그인
+없이도(DINOv3 가중치가 로컬 캐시에 있으면 `HF_HUB_OFFLINE=1`로) 재현 가능.
+
+Top-1은 S3BIR-DINOv2가 근소하게 높지만 Top-3/Top-5/평균순위는 DINOv3가 더 나아서 이 규모에서는
+어느 한쪽이 뚜렷하게 우세하다고 보기 어려움(result-1의 21장 규모에서 DINOv3가 확실히 앞섰던
+것과 다른 양상). gallery를 21→6074장으로 키우면 두 모델 다 Top-1이 한 자릿수%대로 떨어짐 --
+§1의 프로덕션 파이프라인(6074 기준 Top-1 9.3%)과 비슷한 수준까지 내려와서, "gallery가 커질수록
+어려워진다"는 이미 알려진 결론이 이 트랙에서도 재확인됨. 앙상블 없이 단일 모델만으로는 대규모
+카탈로그에서 한계가 뚜렷함.
 
 ## 9. 향후 개선 방향 (논문 근거)
 
@@ -227,24 +262,30 @@ python eval_6074_partial.py    # 정제본 5736개 카탈로그 기준(53개 표
 
 `analysis/eval_dinov3.py`는 135 규모 DINOv2 vs DINOv3 단독/앙상블 비교 실험 스크립트(§6-2 근거),
 `analysis/build_index_6074_dinov3.py`는 6074 규모 DINOv3 원본사진 인덱스 생성용. **주의**: 아래
-§8 팀원 실험에도 같은 이름의 `eval_dinov3.py`가 `analysis/sketch_retrieval_comparison/dinov3/`에 따로
+§8 팀원 실험에도 같은 이름의 `eval_dinov3.py`가 `analysis/single_model_comparison/dinov3/`에 따로
 있는데, 그건 무필터+21개 gallery 비교용으로 완전히 다른 스크립트임(경로로 구분).
 
-§8의 3모델 비교(DINOv3/S3BIR-DINOv2/ZSE-SBIR)는 별도 venv(`.venv/`, torch 2.2.2 고정 -- 이 Mac이
-Intel이라 그 이상 버전이 없음)와 모델별 폴더로 분리돼 있음(폴더명은 `sketch_retrieval_comparison` --
-DINOv3는 SBIR 특화 학습이 없는 범용 백본이라 "SBIR 모델"로 묶을 수 없어서, 대신 "스케치→사진 검색
-과제에 대한 비교"라는 사실 그대로 명명):
+§8의 3모델 비교(DINOv3/S3BIR-DINOv2/ZSE-SBIR)는 모델별 폴더로 분리돼 있음(폴더명은
+`single_model_comparison` -- §1~7의 프로덕션 파이프라인은 CLIP+DINOv3 **앙상블**인 반면, 여기는
+각 모델을 앙상블 없이 단독으로만 비교하는 트랙이라는 뜻으로 명명). 원래(2026-09-17) 팀원이 Mac
+Intel 전용 별도 venv(torch 2.2.2 고정)에서 시작했지만, Mac 전용 제약은 아님 -- 2026-09-21
+result-2 재실행은 리포 루트의 Windows `.venv`(GPU)로 그대로 돌아감(DINOv3는 HuggingFace 게이트
+모델이라 가중치가 로컬 캐시에 없으면 최초 1회 `hf auth login` 필요, 캐시된 뒤로는
+`HF_HUB_OFFLINE=1`로 로그인 없이도 실행 가능). 즉 특정 OS/venv에 종속되지 않고 일반적인 Python
+환경(torch+transformers+rembg)이면 어디서든 재현 가능:
 
 ```bash
 source .venv/bin/activate
-cd analysis/sketch_retrieval_comparison/dinov3        && python eval_dinov3.py         # HF 게이트 모델, hf auth login 필요
+cd analysis/single_model_comparison/dinov3        && python eval_dinov3.py         # HF 게이트 모델, hf auth login 필요
 cd ../s3bir_dinov2 && python eval_s3bir_dinov2.py                 # 체크포인트 없으면 자동 다운로드(339MB)
-cd ../zse_sbir     && python eval_zse_sbir.py                     # 체크포인트는 수동 배치 필요(sketch_retrieval_comparison/zse_sbir/checkpoints/, Google Drive 390MB)
+cd ../zse_sbir     && python eval_zse_sbir.py                     # 체크포인트는 수동 배치 필요(single_model_comparison/zse_sbir/checkpoints/, Google Drive 390MB)
 ```
 
 각 스크립트는 `--preprocess rembg_outline`(배경제거+외곽선) 또는 `--preprocess rembg_crop_outline`
 (+ rembg 알파 마스크 기반 자동 크롭, 하드코딩 좌표 없음)로 gallery 전처리를 켤 수 있음 --
-`analysis/sketch_retrieval_comparison/_preprocess.py` 참고. 세 모델 다 원본보다 개선됐고 크롭 효과는
+`analysis/single_model_comparison/_preprocess.py` 참고. 세 모델 다 원본보다 개선됐고 크롭 효과는
 모델마다 갈림(DINOv3는 크롭까지 하는 게 최선, ZSE-SBIR은 크롭 없이 외곽선만이 최선).
 
-세 결과 비교/시각화는 `analysis/sketch_retrieval_comparison/model-result.ipynb` 참고.
+세 결과 비교/시각화는 `analysis/single_model_comparison/model-result-1.ipynb` 참고(gallery 21장
+기준, 위 결과 표와 동일). 2모델(ZSE-SBIR 제외) 확장판(전체 카탈로그 6074장, 원본만)은
+`model-result-2.ipynb` -- 자세한 내용은 §8의 "result-2" 항목 참고.
