@@ -159,8 +159,9 @@ Python 3.14 기준으로 세팅했음(이 환경에 맞춰 설치됨). `pipeline
 사진 21장, query = 손그림 18개. PiDiNet 스케치화·속성 필터·CLIP 앙상블 등 이 프로젝트만의 파이프라인
 트릭은 전혀 적용하지 않고, 각 모델의 공식 pretrained 가중치로 **재학습 없이** 이미지 임베딩만 뽑아
 코사인 유사도로 랭킹(§4~7의 프로덕션 파이프라인 수치와는 카탈로그 규모가 달라 직접 비교 불가 --
-"이 3개 모델끼리"만 비교하는 용도). 코드는 `analysis/models/<모델명>/`에 모델별로 정리(스크립트 +
-공식 repo vendored 코드 + 체크포인트 + 결과), 시각화 포함 전체 과정은 `analysis/model-result.ipynb`.
+"이 3개 모델끼리"만 비교하는 용도). 코드는 `analysis/sketch_retrieval_comparison/<모델명>/`에 모델별로
+정리(스크립트 + 공식 repo vendored 코드 + 체크포인트 + 결과), 시각화 포함 전체 과정은
+`analysis/sketch_retrieval_comparison/model-result.ipynb`.
 
 | 모델 | 방식 | 근거 | Top-1 | Top-3 | Top-5 | 평균순위 |
 |---|---|---|---|---|---|---|
@@ -226,17 +227,24 @@ python eval_6074_partial.py    # 정제본 5736개 카탈로그 기준(53개 표
 
 `analysis/eval_dinov3.py`는 135 규모 DINOv2 vs DINOv3 단독/앙상블 비교 실험 스크립트(§6-2 근거),
 `analysis/build_index_6074_dinov3.py`는 6074 규모 DINOv3 원본사진 인덱스 생성용. **주의**: 아래
-§8 팀원 실험에도 같은 이름의 `eval_dinov3.py`가 `analysis/models/dinov3/`에 따로 있는데, 그건
-무필터+21개 gallery 비교용으로 완전히 다른 스크립트임(경로로 구분).
+§8 팀원 실험에도 같은 이름의 `eval_dinov3.py`가 `analysis/sketch_retrieval_comparison/dinov3/`에 따로
+있는데, 그건 무필터+21개 gallery 비교용으로 완전히 다른 스크립트임(경로로 구분).
 
 §8의 3모델 비교(DINOv3/S3BIR-DINOv2/ZSE-SBIR)는 별도 venv(`.venv/`, torch 2.2.2 고정 -- 이 Mac이
-Intel이라 그 이상 버전이 없음)와 모델별 폴더로 분리돼 있음:
+Intel이라 그 이상 버전이 없음)와 모델별 폴더로 분리돼 있음(폴더명은 `sketch_retrieval_comparison` --
+DINOv3는 SBIR 특화 학습이 없는 범용 백본이라 "SBIR 모델"로 묶을 수 없어서, 대신 "스케치→사진 검색
+과제에 대한 비교"라는 사실 그대로 명명):
 
 ```bash
 source .venv/bin/activate
-cd analysis/models/dinov3        && python eval_dinov3.py         # HF 게이트 모델, hf auth login 필요
+cd analysis/sketch_retrieval_comparison/dinov3        && python eval_dinov3.py         # HF 게이트 모델, hf auth login 필요
 cd ../s3bir_dinov2 && python eval_s3bir_dinov2.py                 # 체크포인트 없으면 자동 다운로드(339MB)
-cd ../zse_sbir     && python eval_zse_sbir.py                     # 체크포인트는 수동 배치 필요(models/zse_sbir/checkpoints/, Google Drive 390MB)
+cd ../zse_sbir     && python eval_zse_sbir.py                     # 체크포인트는 수동 배치 필요(sketch_retrieval_comparison/zse_sbir/checkpoints/, Google Drive 390MB)
 ```
 
-세 결과 비교/시각화는 `analysis/model-result.ipynb` 참고.
+각 스크립트는 `--preprocess rembg_outline`(배경제거+외곽선) 또는 `--preprocess rembg_crop_outline`
+(+ rembg 알파 마스크 기반 자동 크롭, 하드코딩 좌표 없음)로 gallery 전처리를 켤 수 있음 --
+`analysis/sketch_retrieval_comparison/_preprocess.py` 참고. 세 모델 다 원본보다 개선됐고 크롭 효과는
+모델마다 갈림(DINOv3는 크롭까지 하는 게 최선, ZSE-SBIR은 크롭 없이 외곽선만이 최선).
+
+세 결과 비교/시각화는 `analysis/sketch_retrieval_comparison/model-result.ipynb` 참고.
