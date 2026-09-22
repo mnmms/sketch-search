@@ -1,0 +1,22 @@
+# GPU 없는 배포 기준(CPU). GPU 서버면 베이스 이미지를 nvidia/cuda로 바꾸고
+# torch를 --index-url https://download.pytorch.org/whl/cu128로 설치(HANDOFF.md §5 참고).
+FROM python:3.12-slim
+
+WORKDIR /app
+
+RUN apt-get update && apt-get install -y --no-install-recommends libgl1 libglib2.0-0 && rm -rf /var/lib/apt/lists/*
+
+COPY backend/requirements-worker.txt .
+RUN pip install --no-cache-dir torch torchvision --index-url https://download.pytorch.org/whl/cpu \
+    && pip install --no-cache-dir -r requirements-worker.txt
+
+COPY backend/worker /app/worker
+COPY backend/shared /app/shared
+COPY analysis/pipeline.py analysis/pidinet_sketch.py analysis/clip_similarity_search.py \
+     analysis/similarity_search.py analysis/sketch_normalize.py /app/analysis/
+COPY analysis/pidinet /app/analysis/pidinet
+
+ENV PYTHONPATH=/app
+# HF_HOME/TORCH_HOME은 worker/model_loader.py가 MODEL_CACHE_DIR 기준으로 실행 시점에 설정함
+
+CMD ["python", "-m", "worker.main"]
