@@ -70,6 +70,7 @@ Docker/FastAPI 실제 구현과 발표 슬라이드는 아직 안 함.
 - `data/ohou_lighting_products_clean.csv` (135개): `pipeline.py`/`clip_similarity_search.py`의 **기본 CSV_PATH**. 135개 카탈로그 기준 수치(§6-2의 Top-1 55.0% 등)는 전부 이 파일.
 - `data/ohou_lighting_products_final.csv` (6074개): 팀원 데이터까지 합친 실제 서비스급 카탈로그(원본, 검수 전). 이걸로 평가하려면 `analysis/build_index_6074.py`로 별도 인덱스(`eda_out/idx6074_*.npy`, gitignore됨)를 먼저 만들어야 함(체크포인트 저장하며 진행, 중단돼도 재실행하면 이어서 함). GPU 있으면 ~75분, CPU면 6시간 이상.
 - `data/ohou_lighting_products_final_clean.csv` (5736개, 2026-09-18 전체 재검수): `review_app.py`로 6074개 전체를 검수해서 배지/중복 이미지 338장 제외한 정제본. **6074 규모 헤드라인 수치는 이제 이 파일 기준**(§6-2). `eval_6074_partial.py`가 이 파일을 기본으로 씀(원본 6074 인덱스 캐시에서 이 파일에 남은 ID만 필터링해서 재사용, 재인덱싱 불필요). 정제 전(6074개)과 수치 차이는 거의 없었음(±0.5%p) — 참고로만 알아두면 됨.
+- `data/ohou_pending_review.json`: 수집했지만 `_final.csv`에 그대로 반영하기엔 데이터가 불완전한 상품 보류 목록. 각 항목에 `reason` 필드로 사유 표시 — `no_image_url`(레이지로딩 타이밍 때문에 썸네일 URL을 못 잡아서 카탈로그에서 아예 제외된 항목), `missing_brand`/`missing_price`(다른 값은 다 있어서 `_final.csv`엔 포함됐지만 해당 필드만 원본 사이트에 없었던 항목). 나중에 상품 페이지 재방문해서 값 채워 넣을 때 참고용.
 - `data/hand_sketch_targets/`: 실제 손그림 검증용. `sketch_{product_id}.{jpg,png}` **54장**(기존 18 + 2026-09-18에 신규 36장 추가). **미완성 3개: `2588932`, `3891708`(안 그려짐), `2709933`(그려졌다고 들었으나 파일 확인 안 됨 -- 재확인 필요)**. 신규 36장 중에서도 2개(`135350`, `149133`)는 사진에서 잘려서 못 건짐 -- 다시 찍으면 채울 수 있음
 - 새 캐시 파일(`analysis/eda_out/*.npy`)은 `.gitignore`돼 있어서 커밋 안 됨 — **다른 PC에서 처음 실행하면 자동 재생성됨**, GPU 있으면 몇 분~십수 분, CPU면 훨씬 오래 걸림
 
