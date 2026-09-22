@@ -60,6 +60,8 @@ Docker/FastAPI 실제 구현과 발표 슬라이드는 아직 안 함.
 | `download_ohou_images.py` | CSV의 `image_url`로 상품 이미지 일괄 다운로드(재실행 안전, 이미 있는 파일은 건너뜀). Selenium 없이 requests만 사용 |
 | `review_app.py` | 크롤링 이미지 검수 웹 툴(Flask, `python review_app.py` -> localhost:5050). MD5 동일 이미지(배지/버튼 재사용 버그) 자동 그룹핑 후 사람이 육안으로 삭제 체크 -> "정제본 저장"으로 `_clean.csv` 생성 |
 | `single_model_comparison/` | DINOv3 / S3BIR-DINOv2 / ZSE-SBIR을 **앙상블 없이 단일 모델로만** 서로 비교하는 별도 트랙(§8). 모델별 폴더(`dinov3/`, `s3bir_dinov2/`, `zse_sbir/`) + 공통 전처리(`_preprocess.py`) + 결과/시각화 노트북(`model-result-1.ipynb`=21장 gallery 첫 실험(3모델), `model-result-2.ipynb`=6074장(전체 카탈로그) 확장판(ZSE-SBIR 제외 2모델)) |
+| `ohou_browser_collect/category_collect.js` | 브라우저 콘솔에 붙여넣는 오늘의집 **카테고리 페이지 전용** 자동 수집 스크립트. 붙여넣으면 바로 스크롤+수집 시작, 끝나면 JSON 다운로드. 사용법은 파일 상단 주석 참고 |
+| `ohou_browser_collect/search_collect.js` | 브라우저 콘솔에 붙여넣는 오늘의집 **검색어 기준** 자동 수집 스크립트. 붙여넣은 뒤 `ohouSearchCollect(['키워드1', '키워드2'])`로 여러 키워드를 연속 수집(키워드마다 끝까지 스크롤 후 자동 다음 키워드 이동). 사용법은 파일 상단 주석 참고 |
 
 ## 4. 데이터 상태
 

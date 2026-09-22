@@ -11,7 +11,11 @@ CSV 컬럼: `product_id,name,brand,price,link,image_url,image_path` / CRLF 줄�
 
 ## 1. 수집 스크립트
 
-`analysis/ohou_browser_collect.js`에 브라우저 콘솔용 자동 수집 스크립트가 있다. 사용자가 스크립트가 필요하다고 하면 이 파일을 읽어서 그대로 보여준다 (오늘의집 카테고리 페이지 콘솔에 붙여넣으면 자동 스크롤하며 상품을 모아 JSON으로 다운로드하는 스크립트, 사용법은 파일 상단 주석 참고).
+`analysis/ohou_browser_collect/`에 브라우저 콘솔용 자동 수집 스크립트가 있다. 사용자가 스크립트가 필요하다고 하면 용도에 맞는 파일을 읽어서 그대로 보여준다:
+- `category_collect.js` — 카테고리 페이지 전용 (붙여넣으면 바로 자동 스크롤+수집)
+- `search_collect.js` — 검색어 기준, 여러 키워드 연속 수집 (`ohouSearchCollect([...])` 호출 필요)
+
+사용법은 각 파일 상단 주석 참고.
 
 ## 2. JSON 업로드 시 처리 방식
 
