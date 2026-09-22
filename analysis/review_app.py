@@ -168,6 +168,7 @@ async function load() {
   const res = await fetch('/api/products');
   const data = await res.json();
   items = data.items;
+  items.sort((a, b) => (a.excluded === b.excluded) ? 0 : (a.excluded ? 1 : -1));
   document.getElementById('count').textContent =
     `전체 ${data.total} / 제외됨 ${data.excluded_count}`;
   mode = 'all';
