@@ -21,8 +21,8 @@ CSV 컬럼: `product_id,name,brand,price,link,image_url,image_path` / CRLF 줄�
 
 사용자가 그 스크립트로 생성된 `ohou_products_*.json`(배열: product_id/name/brand/price/link/image_url)을 업로드하면 다음을 수행한다:
 
-1. image_url이 있는 항목만 추림 (없는 건 이번엔 제외 — 나중에 사람이 직접 재검토할 보류 항목)
-2. 기존 CSV의 product_id 목록과 대조해서 이미 있는 건 건너뜀 (product_id는 오늘의집 고유 상품번호라 겹치면 100% 같은 상품)
+1. image_url이 있는 항목만 CSV 반영 대상으로 추림. **없는 항목은 버리지 말고 `data/ohou_pending_review.json`에 추가한다** (배열, 각 항목은 `{product_id, name, brand, price, link, reason, query?}` — `reason`은 `no_image_url`/`missing_price`/`missing_brand` 등, `query`는 검색어 기반 수집(search_collect.js)일 때만 채움). 기존 pending 항목과 product_id 중복 금지.
+2. 기존 CSV의 product_id 목록과 대조해서 이미 있는 건 건너뜀 (product_id는 오늘의집 고유 상품번호라 겹치면 100% 같은 상품). pending 파일에 이미 있는 product_id도 중복 추가하지 않는다.
 3. 신규 항목만 node의 https 모듈로 이미지 다운로드 (User-Agent 헤더 필수. 이미지 도메인이 `prs.ohousecdn.com` 또는 `image.ohousecdn.com` 둘 다 있을 수 있으니 JSON에 있는 image_url을 그대로 사용, 도메인을 임의로 재구성하지 말 것)
 4. `data/ohou_lighting_images/{product_id}.jpg`로 저장
 5. CSV에 새 줄 추가 (이름에 쉼표 있으면 큰따옴표로 감싸기, CRLF로)
@@ -30,7 +30,9 @@ CSV 컬럼: `product_id,name,brand,price,link,image_url,image_path` / CRLF 줄�
    - 다운로드한 이미지 파일이 실제로 존재하고 크기가 정상(500바이트 이상)인지
    - CSV의 product_id 컬럼에 중복이 없는지 (`uniq -d`)
    - CSV 줄 수 - 1(헤더) == 이미지 파일 개수인지
-7. 결과를 "수집 몇 건 / 중복 제거 후 신규 몇 개 / 이미지 있어서 추가 몇 개 / 이미지 없어서 보류 몇 개"로 요약해서 보고
+   - `data/ohou_pending_review.json`도 product_id 중복 없는지 확인
+7. 결과를 "수집 몇 건 / 중복 제거 후 신규 몇 개 / 이미지 있어서 CSV 추가 몇 개 / 이미지 없어서 pending 추가 몇 개"로 요약해서 보고
+8. 작업 끝나면 CSV, 이미지, pending 파일, (수정했다면) 이 스킬 파일까지 커밋한다. 커밋 메시지에 CSV 추가 건수와 pending 추가 건수를 구분해서 적는다.
 
 ## 참고
 
