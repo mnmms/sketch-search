@@ -10,16 +10,22 @@ MD5가 같은 이미지(같은 배지/버튼이 여러 상품에 재사용된 �
 """
 import hashlib
 import json
+import os
 from pathlib import Path
 
 import pandas as pd
 from flask import Flask, jsonify, request, send_from_directory
 
 DATA_ROOT = Path(__file__).resolve().parents[1] / "data"
-CSV_PATH = DATA_ROOT / "ohou_lighting_products_final.csv"
+# OHOU_REVIEW_CSV(파일명만, data/ 기준)로 다른 서브셋(예: 장/단스탠드만 뽑은 CSV)을
+# 검수 대상으로 바꿀 수 있음 -- 예:
+#   OHOU_REVIEW_CSV=ohou_lighting_products_stand_review.csv python review_app.py
+# 정제본 저장 경로는 입력 CSV 이름 기준으로 자동 유도(_clean.csv 접미사) -- 기본 카탈로그의
+# 정제본(ohou_lighting_products_final_clean.csv)을 서브셋 검수가 덮어쓰지 않게 분리.
+CSV_PATH = DATA_ROOT / os.environ.get("OHOU_REVIEW_CSV", "ohou_lighting_products_final.csv")
 IMAGE_DIR = DATA_ROOT / "ohou_lighting_images"
-EXCLUDED_PATH = DATA_ROOT / "ohou_excluded_ids.json"
-CLEAN_CSV_PATH = DATA_ROOT / "ohou_lighting_products_final_clean.csv"
+EXCLUDED_PATH = DATA_ROOT / "ohou_excluded_ids.json"  # product_id 기준이라 어느 CSV로 검수하든 공용
+CLEAN_CSV_PATH = CSV_PATH.with_name(CSV_PATH.stem + "_clean.csv")
 
 app = Flask(__name__)
 
