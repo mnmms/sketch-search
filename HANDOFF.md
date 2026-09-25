@@ -26,7 +26,7 @@
 7. **UI 목업 추가(2026-09-25)**: 오늘의집 홈 + '그림으로 찾기' 모달(직접 그리기/이미지 업로드/결과 카드)을 `ui/`에 정적
    HTML/CSS/JS로 만들어 둠. **서버/아키텍처(FastAPI, Docker, Supabase 등)는 팀원이 세팅하기로 했고, 세팅이 끝나면 그 위에 이 UI를
    입힐 예정** — 그래서 UI 쪽에서 서버·API 경로·응답 스키마를 임의로 정하지 않았음. 연동 방법은 **§3의 `ui/` 행**과
-   `ui/README.md` 참고. 팀원은 API 스펙이 정해지면 알려주고, `ui/app.js`의 목업(`products`)만 실제 응답으로 교체하면 됨.
+   `ui/README.md` 참고. 팀원은 API 스펙이 정해지면 알려주고, `ui/app.js`의 `searchApi()`(지금은 지연을 흉내 내는 목업)만 실제 API 호출로 교체하면 됨. 그리기 → 검색하기 → 로딩/결과/빈 결과/오류 UI, 프리셋(검색 예시) 썸네일은 이미 구현돼 있음.
 
 ## 1. 지금 상태 한 줄 요약
 
@@ -50,7 +50,7 @@ Docker/FastAPI 실제 구현과 발표 슬라이드는 아직 안 함.
 
 | 파일 | 역할 |
 |---|---|
-| `../ui/` (`index.html`, `style.css`, `app.js`) | (analysis 밖) 프런트 UI 목업. 프레임워크/빌드 없는 정적 페이지. 오늘의집 홈 + 서브메뉴 '3D인테리어' 옆 **'그림으로 찾기'** → 모달. 로컬 확인: `python -m http.server 5173 --directory ui` (`.claude/launch.json`에도 등록). **백엔드 미연동 — 상품 카드는 목업 데이터, 이미지는 placeholder.** 연동 지점: `app.js`의 `products` 배열(→ 검색 결과로 교체), 캔버스 `canvas.toDataURL()` / 업로드 `File`(→ 검색 요청 이미지). 데스크톱 전용(min-width 1240px) |
+| `../ui/` (`index.html`, `style.css`, `app.js`, `presets/`) | (analysis 밖) 프런트 UI 목업. 프레임워크/빌드 없는 정적 페이지. 오늘의집 홈 + 서브메뉴 '3D인테리어' 옆 **'그림으로 찾기'** → 모달(직접 그리기/이미지 업로드, 검색하기 버튼, 프리셋 썸네일, 결과 영역). 로컬 확인: `python -m http.server 5173 --directory ui` (`.claude/launch.json`에도 등록). **백엔드 미연동.** 연동 지점: `app.js`의 `searchApi(detail)`(목업 → fetch로 교체; 그리기=캔버스 PNG·`query_type="sketch"`, 업로드=`File`·`"photo"`)와 `renderProducts()`(응답 필드 맞추기). 프리셋은 `presets/presets.js`(현재 장/단스탠드만 활성, 나머지 비활성, 벽등은 주석 처리, SVG는 임시 도형). 상세는 `ui/README.md`. 데스크톱 전용(min-width 1240px) |
 | `pipeline.py` | 최종 파이프라인 본체. `search()`가 메인 진입점. 기본값: 속성필터(비율, 자동완화) + CLIP+DINOv2 앙상블(0.7:0.3) |
 | `eval_real_sketches.py` | `data/hand_sketch_targets/sketch_*.{jpg,png}` 정답 있는 손그림으로 전수 평가. `find_sketches()`는 다른 스크립트들도 공유해서 씀 |
 | `eval_dinov2.py` | DINOv2 단독 성능 측정 + 카탈로그 임베딩 캐시 생성 (`eda_out/dinov2_features.npy`) |

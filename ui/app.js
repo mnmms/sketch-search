@@ -61,6 +61,11 @@
     $("undo").disabled = undoStack.length === 0;
     $("redo").disabled = redoStack.length === 0;
     placeholder.classList.toggle("hidden", undoStack.length > 0 || drawing);
+    updateSearchBtn();
+  }
+  function updateSearchBtn() {
+    const ready = activeTab === "draw" ? undoStack.length > 0 : !preview.hidden;
+    $("searchBtn").disabled = !ready;
   }
 
   const pos = (e) => { const r = canvas.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
@@ -122,6 +127,7 @@
       el.style.visibility = activeTab === "draw" ? "" : "hidden";
     });
     if (activeTab === "draw") resizeCanvas();
+    updateSearchBtn();
   }));
 
   // ---- 이미지 업로드 ----
@@ -133,14 +139,99 @@
   zone.addEventListener("drop", (e) => { const f = e.dataTransfer.files[0]; if (f && f.type.startsWith("image/")) showFile(f); });
   function showFile(f) {
     preview.src = URL.createObjectURL(f);
-    preview.hidden = false; $("uploadEmpty").hidden = true;
+    preview.hidden = false; $("uploadEmpty").hidden = true; updateSearchBtn();
   }
-  function resetUpload() { preview.hidden = true; preview.removeAttribute("src"); $("uploadEmpty").hidden = false; file.value = ""; }
+  function resetUpload() { preview.hidden = true; preview.removeAttribute("src"); $("uploadEmpty").hidden = false; file.value = ""; updateSearchBtn(); }
 
-  // ---- 검색 예시 칩 ----
-  document.querySelectorAll(".chip").forEach((c) => c.addEventListener("click", () => {
-    document.querySelectorAll(".chip").forEach((x) => x.classList.toggle("on", x === c));
-  }));
+  // ---- 검색하기 ----
+  // 그리기=손그림(query_type "sketch"), 업로드=사진/아이콘("photo") — HANDOFF.md §0-5
+  const results = $("results"), grid = $("resultGrid"), msg = $("resultMsg");
+  const btn = $("searchBtn");
+  const btnHTML = btn.innerHTML;
+  let reqId = 0, lastDetail = null;
+
+  /** 결과 영역 상태: idle | loading | done | empty | error */
+  function setState(state, info = {}) {
+    results.dataset.state = state;
+    btn.classList.toggle("loading", state === "loading");
+    if (state === "loading") {
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner"></span>검색 중...';
+      $("resultTitle").textContent = "비슷한 상품을 찾고 있어요";
+      $("resultCount").textContent = "";
+      $("moreLink").hidden = true;
+      grid.innerHTML = Array(6).fill(`<div class="card skeleton"><div class="thumb"></div><i></i><i></i><i></i></div>`).join("");
+      return;
+    }
+    btn.innerHTML = btnHTML; updateSearchBtn();
+    $("moreLink").hidden = !(state === "idle" || state === "done");
+    if (state === "idle") {            // 검색 전: 전체 상품(추천) 목록
+      $("resultTitle").textContent = "이런 상품을 찾을 수 있어요";
+      $("resultCount").textContent = "";
+      renderProducts(MOCK, false);
+    } else if (state === "done") {     // 검색 후: 유사도 순 결과
+      $("resultTitle").textContent = "검색 결과";
+      $("resultCount").textContent = `${info.items.length}개`;
+      renderProducts(info.items, true);
+    } else {
+      $("resultTitle").textContent = state === "empty" ? "검색 결과가 없어요" : "검색에 실패했어요";
+      $("resultCount").textContent = "";
+      msg.innerHTML = {
+        empty: "<b>비슷한 상품을 찾지 못했어요</b>핵심 형태만 더 단순하게 그리거나, 예시 이미지를 참고해 다시 시도해보세요.",
+        error: '<b>일시적인 문제로 검색하지 못했어요</b>잠시 후 다시 시도해주세요.<button id="retryBtn">다시 시도</button>',
+      }[state];
+      const retry = $("retryBtn"); if (retry) retry.addEventListener("click", () => runSearch(lastDetail));
+    }
+  }
+
+  async function runSearch(detail) {
+    const id = ++reqId; lastDetail = detail;
+    setState("loading");
+    results.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    try {
+      const items = await searchApi(detail);
+      if (id !== reqId) return;                 // 더 최신 요청이 있으면 무시
+      setState(items.length ? "done" : "empty", { items });
+    } catch (e) {
+      if (id === reqId) setState("error");
+    }
+  }
+
+  btn.addEventListener("click", () => {
+    const detail = activeTab === "draw"
+      ? { queryType: "sketch", image: canvas.toDataURL("image/png") }
+      : { queryType: "photo", image: file.files[0] || null };
+    document.dispatchEvent(new CustomEvent("sketch:search", { detail })); // 외부 연동용 훅
+    runSearch(detail);
+  });
+
+  // ---- 프리셋(검색 예시 썸네일) ----
+  // presets/presets.js 목록으로 썸네일 표시(enabled:false는 비활성). 클릭 시 예시 스케치를 캔버스에 로드(이어 그리기 가능).
+  // 임시 SVG 사용 중 — 서버 세팅 후 목록/파일 출처를 바꿀 수 있음.
+  const chips = $("chips");
+  function loadPreset(p, chip) {
+    chips.querySelectorAll(".preset").forEach((x) => x.classList.toggle("on", x === chip));
+    document.querySelector('.tab[data-tab="draw"]').click(); // 그리기 탭으로 전환
+    const img = new Image();
+    img.onload = () => {
+      const w = canvas.clientWidth, h = canvas.clientHeight;
+      const s = Math.min(w / img.width, h / img.height) * 0.85;
+      undoStack.push(snap()); redoStack = [];
+      clearCanvas();
+      ctx.globalCompositeOperation = "source-over";
+      ctx.drawImage(img, (w - img.width * s) / 2, (h - img.height * s) / 2, img.width * s, img.height * s);
+      updateUI();
+    };
+    img.src = p.file;
+  }
+  (window.PRESETS || []).forEach((p) => {
+    const b = document.createElement("button");
+    b.className = "preset";
+    b.innerHTML = `<span class="thumb-img"><img src="${p.file}" alt=""></span><span>${p.label}</span>`;
+    if (p.enabled) b.addEventListener("click", () => loadPreset(p, b));
+    else { b.disabled = true; b.title = "준비 중이에요"; }
+    chips.appendChild(b);
+  });
 
   // ---- 결과 카드 (목업 데이터. 추후 검색 API 응답으로 교체) ----
   const lamps = {
@@ -151,21 +242,39 @@
     pleat:   '<svg class="lamp" viewBox="0 0 40 50"><path d="M12 8h16l6 22H6z" fill="#fff"/><path d="M20 30v12M14 44h12" stroke="#fff" stroke-width="2" fill="none"/></svg>',
     bar:     '<svg class="lamp" viewBox="0 0 40 50"><path d="M4 18h32v6H4zM8 0v18M32 0v18" stroke="#fff" stroke-width="1.5" fill="#fff"/></svg>',
   };
-  const products = [
-    ["루이스폴센 팔라딘 조명", "219,000원", "4.8 (1,234)", "#efe8dc", "#d8cbb5", "table"],
-    ["PH5 펜던트 조명", "395,000원", "4.9 (856)", "#e6e1d8", "#bdb3a3", "pendant"],
-    ["플로어 스탠드 조명", "189,000원", "4.7 (432)", "#f0e9dd", "#c9b99c", "floor"],
-    ["LED 벽등 조명", "89,000원", "4.6 (321)", "#e9d9a8", "#c9a75a", "wall"],
-    ["테이블 램프", "129,000원", "4.8 (642)", "#ede6da", "#d3c5ad", "pleat"],
-    ["직사각 펜던트 조명", "249,000원", "4.7 (513)", "#efe9df", "#cbbfa8", "bar"],
-  ];
-  $("resultGrid").innerHTML = products.map(([n, p, r, a, b, k]) => `
+  // 목업 상품(검색 전 전체 목록 + 검색 결과 겸용). 서버 연동 시 searchApi 응답(같은 필드)으로 대체.
+  // 필드: name, price, rating, sim(0~1 유사도), a/b(썸네일 임시 색), kind(임시 아이콘) — 실제로는 image_url 등
+  const MOCK = [
+    ["루이스폴센 팔라딘 조명", "219,000원", "4.8 (1,234)", "#efe8dc", "#d8cbb5", "table", .94],
+    ["PH5 펜던트 조명", "395,000원", "4.9 (856)", "#e6e1d8", "#bdb3a3", "pendant", .91],
+    ["플로어 스탠드 조명", "189,000원", "4.7 (432)", "#f0e9dd", "#c9b99c", "floor", .88],
+    ["LED 벽등 조명", "89,000원", "4.6 (321)", "#e9d9a8", "#c9a75a", "wall", .85],
+    ["테이블 램프", "129,000원", "4.8 (642)", "#ede6da", "#d3c5ad", "pleat", .83],
+    ["직사각 펜던트 조명", "249,000원", "4.7 (513)", "#efe9df", "#cbbfa8", "bar", .80],
+  ].map(([name, price, rating, a, b, kind, sim]) => ({ name, price, rating, a, b, kind, sim }));
+
+  /**
+   * 검색 API 자리. 지금은 지연을 흉내 내는 목업.
+   * 서버 세팅 후 fetch로 교체 (detail = {queryType, image}). 주소에 ?mock=empty / ?mock=error 로 상태 확인 가능.
+   */
+  async function searchApi(detail) {
+    await new Promise((r) => setTimeout(r, 1600));
+    const mode = new URLSearchParams(location.search).get("mock");
+    if (mode === "error") throw new Error("mock error");
+    return mode === "empty" ? [] : MOCK;
+  }
+
+  function renderProducts(items, showSim) {
+    grid.innerHTML = items.map((it) => `
     <a class="card" href="#">
-      <div class="thumb" style="--a:${a};--b:${b}">${lamps[k]}
+      <div class="thumb" style="--a:${it.a};--b:${it.b}">${lamps[it.kind] || ""}
+        ${showSim ? `<span class="sim">유사도 ${Math.round(it.sim * 100)}%</span>` : ""}
         <svg class="heart" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 20s-7-4.4-7-10a4 4 0 017-2.6A4 4 0 0119 10c0 5.600-7 10-7 10z"/></svg>
       </div>
-      <div class="name">${n}</div><div class="price">${p}</div><div class="rate">${r}</div>
+      <div class="name">${it.name}</div><div class="price">${it.price}</div><div class="rate">${it.rating}</div>
     </a>`).join("");
+  }
 
+  setState("idle");
   updateUI();
 })();
