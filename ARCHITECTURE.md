@@ -133,7 +133,7 @@ Top-5/10이 대략 2배 개선됨(2026-09-18).
 
 - [x] 스케치 매칭 파이프라인 (CLIP+PiDiNet+DINOv3 앙상블)
 - [x] 실제 손그림 검증
-- [x] 프런트 UI 목업 (`ui/`, 정적 HTML/CSS/JS, 백엔드 미연동) — 서버 세팅 완료 후 그 위에 적용 예정. 서버/API는 UI 쪽에서 가정하지 않음
+- [x] 프런트 UI 목업 (`ui/`, 정적 HTML/CSS/JS, 백엔드 미연동 — 서버/API가 아직 구현되지 않아 검색은 목업)
 - [ ] FastAPI 서버 실제 구현
 - [ ] Docker / docker-compose
 - [ ] Supabase 실제 셋업
