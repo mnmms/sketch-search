@@ -233,6 +233,22 @@
     chips.appendChild(b);
   });
 
+  // 프리셋 좌우 스크롤 (화살표 + 휠/스와이프)
+  const prev = $("chipsPrev"), next = $("chipsNext");
+  const syncArrows = () => {
+    prev.hidden = chips.scrollLeft < 4;
+    next.hidden = chips.scrollLeft + chips.clientWidth >= chips.scrollWidth - 4;
+  };
+  prev.addEventListener("click", () => chips.scrollBy({ left: -chips.clientWidth * 0.8, behavior: "smooth" }));
+  next.addEventListener("click", () => chips.scrollBy({ left: chips.clientWidth * 0.8, behavior: "smooth" }));
+  chips.addEventListener("scroll", syncArrows);
+  chips.addEventListener("wheel", (e) => {           // 세로 휠을 가로 스크롤로
+    if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) { chips.scrollLeft += e.deltaY; e.preventDefault(); }
+  }, { passive: false });
+  window.addEventListener("resize", syncArrows);
+  new MutationObserver(syncArrows).observe(modal, { attributes: true, attributeFilter: ["hidden"] });
+  syncArrows();
+
   // ---- 결과 카드 (목업 데이터. 추후 검색 API 응답으로 교체) ----
   const lamps = {
     table:   '<svg class="lamp" viewBox="0 0 40 50"><path d="M6 24a14 12 0 0128 0z" fill="#fff"/><path d="M20 24v16M12 42h16" stroke="#fff" stroke-width="2" fill="none"/></svg>',

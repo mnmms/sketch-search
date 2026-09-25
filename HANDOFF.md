@@ -50,7 +50,7 @@ Docker/FastAPI 실제 구현과 발표 슬라이드는 아직 안 함.
 
 | 파일 | 역할 |
 |---|---|
-| `../ui/` (`index.html`, `style.css`, `app.js`, `presets/`) | (analysis 밖) 프런트 UI 목업. 프레임워크/빌드 없는 정적 페이지. 오늘의집 홈 + 서브메뉴 '3D인테리어' 옆 **'그림으로 찾기'** → 모달(직접 그리기/이미지 업로드, 검색하기 버튼, 프리셋 썸네일, 결과 영역). 로컬 확인: `python -m http.server 5173 --directory ui` (`.claude/launch.json`에도 등록). **백엔드 미연동.** 연동 지점: `app.js`의 `searchApi(detail)`(목업 → fetch로 교체; 그리기=캔버스 PNG·`query_type="sketch"`, 업로드=`File`·`"photo"`)와 `renderProducts()`(응답 필드 맞추기). 프리셋은 `presets/presets.js`(현재 장/단스탠드만 활성, 나머지 비활성, 벽등은 주석 처리, SVG는 임시 도형). 상세는 `ui/README.md`. 데스크톱 전용(min-width 1240px) |
+| `../ui/` (`index.html`, `style.css`, `app.js`, `presets/`) | (analysis 밖) 프런트 UI 목업. 프레임워크/빌드 없는 정적 페이지. 오늘의집 홈 + 서브메뉴 '3D인테리어' 옆 **'그림으로 찾기'** → 모달(직접 그리기/이미지 업로드, 검색하기 버튼, 프리셋 썸네일, 결과 영역). 로컬 확인: `python -m http.server 5173 --directory ui` (`.claude/launch.json`에도 등록). **백엔드 미연동.** 연동 지점: `app.js`의 `searchApi(detail)`(목업 → fetch로 교체; 그리기=캔버스 PNG·`query_type="sketch"`, 업로드=`File`·`"photo"`)와 `renderProducts()`(응답 필드 맞추기). 프리셋은 `presets/presets.js`(현재 장/단스탠드만 활성, 나머지 비활성, 벽등 포함 6개, 목록이 넘치면 좌우 스크롤, 프리셋 영역 위 빨간 글씨는 협업자 안내용 임시 표시(`.dev-note`), SVG는 임시 도형). 상세는 `ui/README.md`. 데스크톱 전용(min-width 1240px) |
 | `pipeline.py` | 최종 파이프라인 본체. `search()`가 메인 진입점. 기본값: 속성필터(비율, 자동완화) + CLIP+DINOv2 앙상블(0.7:0.3) |
 | `eval_real_sketches.py` | `data/hand_sketch_targets/sketch_*.{jpg,png}` 정답 있는 손그림으로 전수 평가. `find_sketches()`는 다른 스크립트들도 공유해서 씀 |
 | `eval_dinov2.py` | DINOv2 단독 성능 측정 + 카탈로그 임베딩 캐시 생성 (`eda_out/dinov2_features.npy`) |
