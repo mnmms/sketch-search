@@ -15,3 +15,11 @@ analysis/crop_bg_outline.py
 analysis/single_model_comparison/*/eval_*.py
 analysis/single_model_comparison/*/results/
 analysis/single_model_comparison/*/checkpoints/
+
+# 스탠드 EDA: 임베딩 캐시(build_*_index.py가 재생성)와 이전 결과(n88)
+analysis/eda_out/*.npz
+analysis/eda_out/*.pkl
+analysis/stand_sketch_to_product_search_analysis/out/n88/
+
+# 실행 로그에는 로컬 절대경로가 찍히므로 올리지 않음
+analysis/**/*.log
