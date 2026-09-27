@@ -60,6 +60,9 @@ Docker/FastAPI 실제 구현과 발표 슬라이드는 아직 안 함.
 | `download_ohou_images.py` | CSV의 `image_url`로 상품 이미지 일괄 다운로드(재실행 안전, 이미 있는 파일은 건너뜀). Selenium 없이 requests만 사용 |
 | `review_app.py` | 크롤링 이미지 검수 웹 툴(Flask, `python review_app.py` -> localhost:5050). MD5 동일 이미지(배지/버튼 재사용 버그) 자동 그룹핑 후 사람이 육안으로 삭제 체크 -> "정제본 저장"으로 `_clean.csv` 생성 |
 | `single_model_comparison/` | DINOv3 / S3BIR-DINOv2 / ZSE-SBIR을 **앙상블 없이 단일 모델로만** 서로 비교하는 별도 트랙(§8). 모델별 폴더(`dinov3/`, `s3bir_dinov2/`, `zse_sbir/`) + 공통 전처리(`_preprocess.py`) + 결과/시각화 노트북(`model-result-1.ipynb`=21장 gallery 첫 실험(3모델), `model-result-2.ipynb`=6074장(전체 카탈로그) 확장판(ZSE-SBIR 제외 2모델)) |
+| `stand_sketch_to_product_search_analysis/` | 장/단스탠드 카탈로그(2,375개)에서 손스케치로 정답 상품을 얼마나 찾는지, 실패 원인(허브 상품·배경 제거·비율 필터·CLIP 가중치·도메인 갭·엉뚱한 결과)을 분석한 폴더. 초기 EDA(`eda.py`)와는 별개로, 파이프라인 확정 후 추가로 진행한 분석. 노트북부터 열어보면 되고 자세한 내용은 폴더 안 `README.md` 참고. 이 폴더의 수치는 스탠드 카탈로그 기준이라 이 문서의 135개/6,074개 수치와 직접 비교 불가 |
+| `ohou_browser_collect/category_collect.js` | 브라우저 콘솔에 붙여넣는 오늘의집 **카테고리 페이지 전용** 자동 수집 스크립트. 붙여넣으면 바로 스크롤+수집 시작, 끝나면 JSON 다운로드. 사용법은 파일 상단 주석 참고 |
+| `ohou_browser_collect/search_collect.js` | 브라우저 콘솔에 붙여넣는 오늘의집 **검색어 기준** 자동 수집 스크립트. 붙여넣은 뒤 `ohouSearchCollect(['키워드1', '키워드2'])`로 여러 키워드를 연속 수집(키워드마다 끝까지 스크롤 후 자동 다음 키워드 이동). 사용법은 파일 상단 주석 참고 |
 
 ## 4. 데이터 상태
 
@@ -68,6 +71,7 @@ Docker/FastAPI 실제 구현과 발표 슬라이드는 아직 안 함.
 - `data/ohou_lighting_products_clean.csv` (135개): `pipeline.py`/`clip_similarity_search.py`의 **기본 CSV_PATH**. 135개 카탈로그 기준 수치(§6-2의 Top-1 55.0% 등)는 전부 이 파일.
 - `data/ohou_lighting_products_final.csv` (6074개): 팀원 데이터까지 합친 실제 서비스급 카탈로그(원본, 검수 전). 이걸로 평가하려면 `analysis/build_index_6074.py`로 별도 인덱스(`eda_out/idx6074_*.npy`, gitignore됨)를 먼저 만들어야 함(체크포인트 저장하며 진행, 중단돼도 재실행하면 이어서 함). GPU 있으면 ~75분, CPU면 6시간 이상.
 - `data/ohou_lighting_products_final_clean.csv` (5736개, 2026-09-18 전체 재검수): `review_app.py`로 6074개 전체를 검수해서 배지/중복 이미지 338장 제외한 정제본. **6074 규모 헤드라인 수치는 이제 이 파일 기준**(§6-2). `eval_6074_partial.py`가 이 파일을 기본으로 씀(원본 6074 인덱스 캐시에서 이 파일에 남은 ID만 필터링해서 재사용, 재인덱싱 불필요). 정제 전(6074개)과 수치 차이는 거의 없었음(±0.5%p) — 참고로만 알아두면 됨.
+- `data/ohou_pending_review.json`: 수집했지만 `_final.csv`에 그대로 반영하기엔 데이터가 불완전한 상품 보류 목록. 각 항목에 `reason` 필드로 사유 표시 — `no_image_url`(레이지로딩 타이밍 때문에 썸네일 URL을 못 잡아서 카탈로그에서 아예 제외된 항목), `missing_brand`/`missing_price`(다른 값은 다 있어서 `_final.csv`엔 포함됐지만 해당 필드만 원본 사이트에 없었던 항목). 나중에 상품 페이지 재방문해서 값 채워 넣을 때 참고용.
 - `data/hand_sketch_targets/`: 실제 손그림 검증용. `sketch_{product_id}.{jpg,png}` **54장**(기존 18 + 2026-09-18에 신규 36장 추가). **미완성 3개: `2588932`, `3891708`(안 그려짐), `2709933`(그려졌다고 들었으나 파일 확인 안 됨 -- 재확인 필요)**. 신규 36장 중에서도 2개(`135350`, `149133`)는 사진에서 잘려서 못 건짐 -- 다시 찍으면 채울 수 있음
 - 새 캐시 파일(`analysis/eda_out/*.npy`)은 `.gitignore`돼 있어서 커밋 안 됨 — **다른 PC에서 처음 실행하면 자동 재생성됨**, GPU 있으면 몇 분~십수 분, CPU면 훨씬 오래 걸림
 
