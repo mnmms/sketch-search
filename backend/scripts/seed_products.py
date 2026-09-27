@@ -58,8 +58,8 @@ async def main() -> None:
         raw_image = Image.open(local_path).convert("RGB")
         sketch = to_sketch(pidinet_model, local_path)  # CLIP 카탈로그 임베딩용(PiDiNet 스케치화)
 
-        q_clip = clip_embed(Image.fromarray(sketch)).tolist()
-        q_dino = dinov3_embed(raw_image).tolist()  # DINOv3는 원본사진 그대로
+        q_clip = str(clip_embed(Image.fromarray(sketch)).tolist())  # pgvector 텍스트 형식(asyncpg는 list 거부)
+        q_dino = str(dinov3_embed(raw_image).tolist())  # DINOv3는 원본사진 그대로
         ratio = float(aspect_ratio(sketch))
 
         storage_path = f"seed/{product_id}.jpg"

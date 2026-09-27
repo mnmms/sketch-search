@@ -41,12 +41,12 @@ async def _pick_ratio_band(conn: asyncpg.Connection, q_ratio: float) -> tuple[fl
     return 0.0, 1e9  # 그래도 부족하면 비율 필터 없이 전체 후보
 
 
-async def search(conn: asyncpg.Connection, q_clip: list[float], q_dino: list[float], q_ratio: float, k: int = 10):
+async def search(conn: asyncpg.Connection, q_clip: str, q_dino: str, q_ratio: float, k: int = 10):
     """CLIP+DINOv3 앙상블(0.3:0.7)로 재랭킹된 상위 k개 상품 반환."""
     lo, hi = await _pick_ratio_band(conn, q_ratio)
     rows = await conn.fetch(
         """
-        select id, name, price, storage_path,
+        select id, name, price::float8 as price, storage_path,  -- numeric->Decimal은 json 직렬화 안 됨
                (1 - (embedding_clip <=> $1)) as clip_sim,
                (1 - (embedding_dino <=> $2)) as dino_sim,
                ($3 * (1 - (embedding_clip <=> $1))) + ($4 * (1 - (embedding_dino <=> $2))) as score
@@ -73,7 +73,8 @@ def process_sketch_search(image_bytes: bytes, clip_embed, dinov3_embed):
     q_clip = clip_embed(cleaned)
     q_dino = dinov3_embed(cleaned)
     q_ratio = aspect_ratio(np.array(cleaned))
-    return q_clip.tolist(), q_dino.tolist(), float(q_ratio)
+    # pgvector 텍스트 형식('[0.1, ...]')으로 넘김 -- asyncpg는 vector 타입을 몰라서 list를 거부함
+    return str(q_clip.tolist()), str(q_dino.tolist()), float(q_ratio)
 
 
 def process_product_ingest(image_bytes: bytes, clip_embed, dinov3_embed):
@@ -92,4 +93,5 @@ def process_product_ingest(image_bytes: bytes, clip_embed, dinov3_embed):
     q_clip = clip_embed(image)
     q_dino = dinov3_embed(image)
     q_ratio = aspect_ratio(np.array(image.convert("L")))
-    return q_clip.tolist(), q_dino.tolist(), float(q_ratio)
+    # pgvector 텍스트 형식('[0.1, ...]')으로 넘김 -- asyncpg는 vector 타입을 몰라서 list를 거부함
+    return str(q_clip.tolist()), str(q_dino.tolist()), float(q_ratio)

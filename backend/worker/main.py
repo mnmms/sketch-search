@@ -66,6 +66,9 @@ async def process_one(pool: asyncpg.Pool, settings, msg, clip_embed, dinov3_embe
                 result = await handle_product_ingest(conn, body, clip_embed, dinov3_embed)
             else:
                 raise ValueError(f"모르는 job_type: {job_type}")
+            await conn.execute(
+                "update jobs set status = 'done', result = $1 where id = $2", json.dumps(result), job_id,
+            )
         except Exception as e:  # noqa: BLE001 -- 워커는 뭐가 터지든 job을 failed로 남겨야 함
             log.exception("job %s 처리 실패", job_id)
             await conn.execute(
@@ -78,9 +81,6 @@ async def process_one(pool: asyncpg.Pool, settings, msg, clip_embed, dinov3_embe
             await pgmq.delete(conn, settings.queue_name, msg.msg_id)
             return
 
-        await conn.execute(
-            "update jobs set status = 'done', result = $1 where id = $2", json.dumps(result), job_id,
-        )
         await pgmq.delete(conn, settings.queue_name, msg.msg_id)
     log.info("job %s (%s) 완료", job_id, job_type)
 

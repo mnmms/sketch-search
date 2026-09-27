@@ -142,7 +142,7 @@ async def update_product_status(product_id: int, body: ProductStatusUpdate, user
         row = await conn.fetchrow("select seller_id, status from products where id = $1", product_id)
         if row is None:
             raise HTTPException(status_code=404, detail="상품 없음")
-        if row["seller_id"] != user_id:
+        if str(row["seller_id"]) != user_id:  # asyncpg는 uuid를 UUID 객체로 반환
             raise HTTPException(status_code=403, detail="본인 상품이 아님")
         current = row["status"]
         if (current, body.status) not in _ALLOWED_TRANSITIONS:

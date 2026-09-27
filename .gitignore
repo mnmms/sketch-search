@@ -15,3 +15,4 @@ analysis/crop_bg_outline.py
 analysis/single_model_comparison/*/eval_*.py
 analysis/single_model_comparison/*/results/
 analysis/single_model_comparison/*/checkpoints/
+.env
