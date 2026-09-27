@@ -15,6 +15,7 @@ analysis/crop_bg_outline.py
 analysis/single_model_comparison/*/eval_*.py
 analysis/single_model_comparison/*/results/
 analysis/single_model_comparison/*/checkpoints/
+.env
 
 # 스탠드 EDA: 임베딩 캐시(build_*_index.py가 재생성)와 이전 결과(n88)
 analysis/eda_out/*.npz

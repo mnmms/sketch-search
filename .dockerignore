@@ -1,0 +1,9 @@
+# backend/docker-compose.yml 빌드 컨텍스트가 리포 루트라 필요한 것만 화이트리스트
+*
+!backend/api
+!backend/shared
+!backend/worker
+!backend/requirements-*.txt
+!analysis/*.py
+!analysis/pidinet
+**/__pycache__
