@@ -23,6 +23,11 @@
 6. 남은 작업은 §11 참고 — 발표일(9/22) 감안해 우선순위 판단. 발표 슬라이드/스펙 문서에 남아있는 "DINOv2" 언급은
    이번 교체를 반영해 갱신 필요(스펙 문서는 이미 갱신함, ARCHITECTURE.md는 미확인).
 
+7. **UI 목업 추가(2026-09-25)**: 오늘의집 홈 + '그림으로 찾기' 모달(직접 그리기/이미지 업로드/결과 카드)을 `ui/`에 정적
+   HTML/CSS/JS로 만들어 둠. **서버/아키텍처(FastAPI, Docker, Supabase 등)가 아직 구현되지 않아 백엔드에는 연동돼 있지 않음.**
+   서버·API 경로·응답 스키마는 정해진 게 없어 UI 쪽에서 임의로 정하지 않았음. 연동 방법은 **§3의 `ui/` 행**과
+   `ui/README.md` 참고. API 스펙이 정해지면 `ui/app.js`의 `searchApi()`(지금은 지연을 흉내 내는 목업)만 실제 API 호출로 교체하면 됨. 그리기 → 검색하기 → 로딩/결과/빈 결과/오류 UI, 프리셋(검색 예시) 썸네일은 이미 구현돼 있음.
+
 ## 1. 지금 상태 한 줄 요약
 
 스케치→상품 검색 파이프라인(PiDiNet+CLIP+**DINOv3**(원본사진) 앙상블 + 원본사진 20% 혼합)을 만들고,
@@ -45,6 +50,7 @@ Docker/FastAPI 실제 구현과 발표 슬라이드는 아직 안 함.
 
 | 파일 | 역할 |
 |---|---|
+| `../ui/` (`index.html`, `style.css`, `app.js`, `presets/`) | (analysis 밖) 프런트 UI 목업. 프레임워크/빌드 없는 정적 페이지. 오늘의집 홈 + 서브메뉴 '3D인테리어' 옆 **'그림으로 찾기'** → 모달(직접 그리기/이미지 업로드, 검색하기 버튼, 프리셋 썸네일, 결과 영역). 로컬 확인: `python -m http.server 5173 --directory ui` (`.claude/launch.json`에도 등록). **백엔드 미연동.** 연동 지점: `app.js`의 `searchApi(detail)`(목업 → fetch로 교체; 그리기=캔버스 PNG·`query_type="sketch"`, 업로드=`File`·`"photo"`)와 `renderProducts()`(응답 필드 맞추기). 프리셋은 `presets/presets.js`(현재 장/단스탠드만 활성, 나머지 비활성, 벽등 포함 6개, 목록이 넘치면 좌우 스크롤, 프리셋 영역 위 빨간 글씨는 협업자 안내용 임시 표시(`.dev-note`), SVG는 임시 도형). 상세는 `ui/README.md`. 데스크톱 전용(min-width 1240px) |
 | `pipeline.py` | 최종 파이프라인 본체. `search()`가 메인 진입점. 기본값: 속성필터(비율, 자동완화) + CLIP+DINOv2 앙상블(0.7:0.3) |
 | `eval_real_sketches.py` | `data/hand_sketch_targets/sketch_*.{jpg,png}` 정답 있는 손그림으로 전수 평가. `find_sketches()`는 다른 스크립트들도 공유해서 씀 |
 | `eval_dinov2.py` | DINOv2 단독 성능 측정 + 카탈로그 임베딩 캐시 생성 (`eda_out/dinov2_features.npy`) |
@@ -247,6 +253,8 @@ Top-1은 S3BIR-DINOv2가 근소하게 높지만 Top-3/Top-5/평균순위는 DINO
 
 ## 11. 아직 안 한 것 (남은 작업)
 
+- [x] UI 목업(`ui/`) — 완료(2026-09-25), 백엔드 미연동
+- [ ] UI ↔ 서버 연동 (서버 구현 후: 검색 API 호출 + 결과 카드 교체 + 실제 상품 이미지 반영)
 - [ ] FastAPI 서버 실제 코드 (스펙만 있음)
 - [ ] Docker / docker-compose 파일
 - [ ] Supabase 실제 셋업 (Auth/DB/Storage/pgmq)

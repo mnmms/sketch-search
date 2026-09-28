@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>오늘의집 - 그림으로 찾기</title>
+<link rel="stylesheet" href="style.css?v=7">
+</head>
+<body>
+
+<!-- 상단 프로모션 배너 -->
+<div class="promo" id="promo">
+  <a class="promo-inner" href="#">
+    <span class="promo-coupon">2만원</span>
+    <span>첫 구매라면 누구나 최대 <b>2만원 할인!</b></span>
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5"><path d="M9 5l7 7-7 7"/></svg>
+  </a>
+  <button class="promo-close" id="promoClose" aria-label="배너 닫기">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M4 4l16 16M20 4L4 20"/></svg>
+  </button>
+</div>
+
+<!-- 헤더 -->
+<header class="gnb">
+  <div class="container gnb-inner">
+    <a class="logo" href="#">
+      <svg width="34" height="34" viewBox="0 0 34 34"><path d="M17 3c-1.2 0-2.3.4-3.2 1.1L5.5 10.4C4 11.5 3 13.3 3 15.2V26c0 2.2 1.8 4 4 4h20c2.2 0 4-1.8 4-4V15.2c0-1.9-1-3.7-2.5-4.8l-8.3-6.3C19.3 3.4 18.2 3 17 3z" fill="#5b8def"/></svg>
+      <span>오늘의집</span>
+    </a>
+    <nav class="gnb-menu">
+      <a href="#" class="active">집구경</a>
+      <a href="#">쇼핑</a>
+      <a href="#">인테리어/생활</a>
+    </nav>
+    <label class="search">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#888" stroke-width="2.4"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg>
+      <input type="text" placeholder="통합검색">
+    </label>
+    <a class="cart" href="#" aria-label="장바구니">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#333" stroke-width="1.4"><path d="M2 4h3l2.5 11h11L21 7H6"/><circle cx="9" cy="19.5" r="1.3"/><circle cx="17" cy="19.5" r="1.3"/></svg>
+    </a>
+    <div class="util"><a href="#">로그인</a><a href="#">회원가입</a><a href="#">고객센터</a></div>
+    <button class="write-btn">글쓰기
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4"><path d="M4 8l8 8 8-8"/></svg>
+    </button>
+  </div>
+</header>
+
+<!-- 서브 메뉴 -->
+<div class="subnav">
+  <div class="container subnav-inner">
+    <nav class="subnav-menu">
+      <a href="#" class="active">홈</a>
+      <a href="#">추천</a>
+      <a href="#">집들이</a>
+      <a href="#">집사진</a>
+      <a href="#">커뮤니티</a>
+      <a href="#">3D인테리어</a>
+      <a href="#" class="find-menu" id="openSketch">그림으로 찾기<span class="new-badge">NEW</span></a>
+    </nav>
+    <div class="trend">
+      <b>9</b><em>NEW</em><span>퍼트리수납장</span>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#222" stroke-width="2.2"><path d="M4 8l8 8 8-8"/></svg>
+    </div>
+  </div>
+</div>
+
+<main class="container">
+  <!-- 히어로 -->
+  <section class="hero">
+    <a class="hero-main" href="#">
+      <div class="hero-photo"></div>
+      <div class="hero-text">
+        <h2>알파룸 어떻게 꾸밀까 고민이라면? 알파룸이 포인트인 신혼집</h2>
+        <div class="author"><i></i>채집생활_</div>
+      </div>
+    </a>
+    <a class="hero-side" href="#">
+      <span class="tag">리서치</span>
+      <p class="s1">오늘의집 리서치 참여하고</p>
+      <p class="s2">최대 5만 포인트<br>받아가세요!</p>
+      <div class="point-card"><small>POINT</small>50,000</div>
+      <span class="pager">7/16 +</span>
+    </a>
+  </section>
+
+  <!-- 바로가기 아이콘 -->
+  <section class="shortcuts">
+    <a href="#"><i style="--c:#a56be0">%</i>쇼핑하기</a>
+    <a href="#"><i style="--c:#ee4a44">⚡</i>오늘의딜</a>
+    <a href="#"><i style="--c:#4d8ef0">⌕</i>집들이</a>
+    <a href="#"><i style="--c:#3fb27f">✿</i>행운출첵</a>
+    <a href="#"><i style="--c:#e2557a">▣</i>패키지할인</a>
+    <a href="#"><i style="--c:#333">◉</i>챌린지참여</a>
+    <a href="#"><i style="--c:#f0883c">▤</i>오마트</a>
+    <a href="#"><i style="--c:#3e6fd0">▶</i>원하는날도착</a>
+    <a href="#"><i style="--c:#4d8ef0">✦</i>이사·청소</a>
+    <a href="#"><i style="--c:#ee4a44">◠</i>인터넷신청</a>
+  </section>
+
+  <!-- 추천 -->
+  <section class="recommend">
+    <div class="rec-head">
+      <div><h3>이런 사진 찾고 있나요?</h3><p>좋아하실 만한 인테리어 콘텐츠를 추천해드려요</p></div>
+      <a href="#">더보기</a>
+    </div>
+    <div class="rec-grid">
+      <div style="--g:#dcdcd8,#f4f4f2"></div><div style="--g:#3a3a3a,#8a8580"></div>
+      <div style="--g:#c99a55,#5a3a20"></div><div style="--g:#e6d9c4,#b59e7d"></div>
+      <div style="--g:#f0f0f0,#d8d8d8"></div><div style="--g:#cfc7b8,#4a4a48"></div>
+    </div>
+  </section>
+</main>
+
+<!-- 그림으로 찾기 모달 -->
+<div class="overlay" id="sketchModal" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="sketchTitle">
+    <button class="modal-close" id="closeSketch" aria-label="닫기">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#333" stroke-width="2"><path d="M4 4l16 16M20 4L4 20"/></svg>
+    </button>
+
+    <div class="modal-head">
+      <svg class="head-ico" width="46" height="46" viewBox="0 0 48 48" fill="none" stroke="#3b6fd8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="8" width="34" height="26" rx="3"/><circle cx="17" cy="18" r="3"/><path d="M8 30l9-8 8 7 6-5 9 8M14 40l6-4M26 40l14-10"/></svg>
+      <div>
+        <h2 id="sketchTitle">그림으로 찾기</h2>
+        <p class="lead">원하는 가구나 소품을 손그림으로 그려보세요.</p>
+        <p class="sub">그림을 업로드하거나 직접 그려서 비슷한 상품을 찾아드려요.</p>
+      </div>
+    </div>
+
+    <div class="modal-body">
+      <!-- 왼쪽: 그리기 패널 -->
+      <section class="panel draw-panel">
+        <div class="tabs">
+          <button class="tab active" data-tab="draw">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20l1-4L17 4l3 3L8 19z"/></svg>직접 그리기</button>
+          <button class="tab" data-tab="upload">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg>이미지 업로드</button>
+        </div>
+
+        <div class="stage" id="stage">
+          <canvas id="canvas"></canvas>
+          <div class="placeholder" id="placeholder">
+            <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#8a97ad" stroke-width="1.6"><path d="M4 20l1-4L17 4l3 3L8 19zM14 7l3 3"/></svg>
+            <b>여기에 그림을 그려주세요</b>
+            <span>마우스로 자유롭게 그리거나,<br>아래 예시 이미지를 참고해보세요.</span>
+          </div>
+        </div>
+
+        <div class="upload-zone" id="uploadZone" hidden>
+          <input type="file" id="fileInput" accept="image/*" hidden>
+          <div class="upload-empty" id="uploadEmpty">
+            <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#8a97ad" stroke-width="1.6"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg>
+            <b>이미지를 끌어다 놓거나 클릭해 업로드</b>
+            <span>JPG, PNG 파일을 지원해요.</span>
+          </div>
+          <img id="uploadPreview" alt="업로드한 이미지 미리보기" hidden>
+        </div>
+
+        <div class="toolbar" id="toolbar">
+          <button class="tool" id="undo" title="실행 취소" aria-label="실행 취소"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 010 12h-3"/></svg></button>
+          <button class="tool" id="redo" title="다시 실행" aria-label="다시 실행"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 14l5-5-5-5"/><path d="M20 9H10a6 6 0 000 12h3"/></svg></button>
+          <button class="tool active" id="pen" title="펜" aria-label="펜"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20l1-4L17 4l3 3L8 19z"/></svg></button>
+          <button class="tool" id="eraser" title="지우개" aria-label="지우개"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 20h12M5 15l9-9 5 5-6 6H8z"/></svg></button>
+          <input type="color" id="color" value="#1a1a1a" title="색상" aria-label="색상">
+          <input type="range" id="size" min="1" max="24" value="6" aria-label="굵기">
+          <button class="clear" id="clear"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>지우기</button>
+          <button class="search-btn" id="searchBtn" disabled>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg>검색하기</button>
+        </div>
+      </section>
+
+      <!-- 오른쪽: 가이드 -->
+      <aside class="side">
+        <section class="panel guide">
+          <h4><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#3b6fd8" stroke-width="2"><path d="M9 18h6M10 21h4M12 3a6 6 0 00-4 10.5c.7.7 1 1.500 1 2.500h6c0-1 .3-1.800 1-2.500A6 6 0 0012 3z"/></svg>이렇게 그려보세요!</h4>
+          <p>조금 더 정확한 검색 결과를 위해 아래 예시를 참고해보세요.</p>
+          <div class="examples">
+            <figure><div class="ex"><svg viewBox="0 0 60 60"><path d="M12 30a18 14 0 0136 0z M30 30v14M20 48h20"/></svg></div><figcaption>전체적인 형태</figcaption></figure>
+            <figure><div class="ex"><svg viewBox="0 0 60 60"><path d="M14 18l30 6-8 14zM26 24l-10 20M28 50h14"/></svg></div><figcaption>주요 특징</figcaption></figure>
+            <figure><div class="ex"><svg viewBox="0 0 60 60"><path d="M18 14h22v28H18zM40 20c8 0 8 12 0 12M20 46h18"/></svg></div><figcaption>간단한 선으로</figcaption></figure>
+            <figure><div class="ex"><svg viewBox="0 0 60 60"><path d="M22 10h16l8 28H14zM30 38v10M22 50h16"/></svg></div><figcaption>다양한 각도</figcaption></figure>
+          </div>
+        </section>
+
+        <section class="examples-search">
+          <h4><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#333" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>검색 예시</h4>
+          <p class="dev-note">※ 임시 표시(개발용): 이 영역이 프리셋(검색 예시) 이미지가 들어갈 자리입니다. 좌우로 스크롤됩니다. 프리셋 작업 후 지워주세요!</p>
+          <div class="chips-wrap">
+            <button class="chips-arrow prev" id="chipsPrev" aria-label="이전" hidden>‹</button>
+            <div class="chips" id="chips"></div>
+            <button class="chips-arrow next" id="chipsNext" aria-label="다음">›</button>
+          </div>
+        </section>
+
+        <section class="notice">
+          <h5><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#666" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v.01M12 11v5"/></svg>꼭 확인해주세요!</h5>
+          <ul>
+            <li>선명한 그림일수록 더 정확한 검색이 가능합니다.</li>
+            <li>너무 복잡한 그림보다는 핵심 형태만 간단하게 그려주세요.</li>
+            <li>상품의 색상이나 재질은 이미지로 함께 확인할 수 있어요.</li>
+          </ul>
+        </section>
+      </aside>
+    </div>
+
+    <!-- 결과 -->
+    <section class="results" id="results" data-state="idle">
+      <div class="results-head">
+        <h3 id="resultTitle">이런 상품을 찾을 수 있어요</h3>
+        <span class="result-count" id="resultCount"></span>
+        <a href="#" id="moreLink">더보기 ›</a>
+      </div>
+      <div class="result-grid" id="resultGrid"></div>
+      <div class="result-msg" id="resultMsg"></div>
+    </section>
+  </div>
+</div>
+
+<script src="presets/presets.js?v=7"></script>
+<script src="app.js?v=7"></script>
+</body>
+</html>
