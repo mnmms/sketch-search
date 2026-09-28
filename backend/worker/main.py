@@ -35,9 +35,9 @@ logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(mess
 log = logging.getLogger("worker")
 
 
-async def handle_sketch_search(conn: asyncpg.Connection, body: dict, clip_embed, dinov3_embed) -> dict:
+async def handle_sketch_search(conn: asyncpg.Connection, body: dict, clip_embed_query, dinov3_embed) -> dict:
     image_bytes = download_image(get_client(), body["sketch_path"], bucket="sketch-uploads")
-    q_clip, q_dino, q_ratio = process_sketch_search(image_bytes, clip_embed, dinov3_embed)
+    q_clip, q_dino, q_ratio = process_sketch_search(image_bytes, clip_embed_query, dinov3_embed)
     results = await search(conn, q_clip, q_dino, q_ratio, k=10)
     return {"matches": results}
 
@@ -54,14 +54,14 @@ async def handle_product_ingest(conn: asyncpg.Connection, body: dict, clip_embed
     return {"product_id": body["product_id"]}
 
 
-async def process_one(pool: asyncpg.Pool, settings, msg, clip_embed, dinov3_embed) -> None:
+async def process_one(pool: asyncpg.Pool, settings, msg, clip_embed, dinov3_embed, clip_embed_query) -> None:
     body = msg.body
     job_id, job_type = body["job_id"], body["job_type"]
     async with pool.acquire() as conn:
         await conn.execute("update jobs set status = 'processing' where id = $1", job_id)
         try:
             if job_type == "sketch_search":
-                result = await handle_sketch_search(conn, body, clip_embed, dinov3_embed)
+                result = await handle_sketch_search(conn, body, clip_embed_query, dinov3_embed)
             elif job_type == "product_ingest":
                 result = await handle_product_ingest(conn, body, clip_embed, dinov3_embed)
             else:
@@ -89,7 +89,7 @@ async def run() -> None:
     settings = load_settings()
     configure_cache_dirs(settings)
     log.info("모델 로딩 중...")
-    _pidinet_model, clip_embed, dinov3_embed = load_models(settings)
+    _pidinet_model, clip_embed, dinov3_embed, clip_embed_query = load_models(settings)
     log.info("모델 로딩 완료, 큐 폴링 시작")
 
     pool = await asyncpg.create_pool(settings.database_url, min_size=1, max_size=5)
@@ -101,7 +101,7 @@ async def run() -> None:
                 await asyncio.sleep(settings.poll_interval_seconds)
                 continue
             for msg in messages:
-                await process_one(pool, settings, msg, clip_embed, dinov3_embed)
+                await process_one(pool, settings, msg, clip_embed, dinov3_embed, clip_embed_query)
     finally:
         await pool.close()
 
