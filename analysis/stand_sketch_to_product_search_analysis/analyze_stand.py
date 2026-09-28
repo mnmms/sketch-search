@@ -22,6 +22,7 @@ from PIL import Image
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
+from matplotlib.ticker import PercentFormatter  # noqa: E402
 
 ANALYSIS = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ANALYSIS))
@@ -46,6 +47,12 @@ CONFIGS = {
     "앙상블(0.3:0.7)": "ens",
     "앙상블+가로세로필터": "ens_filter",
 }
+UNUSED = {"앙상블+가로세로필터"}   # 채택하지 않는 구성: 그림에서 흑백(회색)으로만 표시
+GRAYS = ["#374151", "#6b7280", "#9ca3af", "#d1d5db"]
+# 주의: 마지막 구간의 상한이 10**9라서 rank=np.inf(정답이 가로세로 필터에 걸려 후보에서 탈락한 스케치)는
+# 어느 구간에도 들어가지 않는다. 그래서 "앙상블+가로세로필터" 막대는 합이 100%가 아니라 92%다(나머지 8%=탈락).
+# 필터 없는 구성은 후보 전체를 비교하므로 rank가 항상 유한해 합이 100%다. 의도적으로 np.inf로 바꾸지 않았고,
+# 탈락 비율은 ② 그림에 "필터에서 탈락 N%"로 직접 표시한다. Top-k 곡선/표는 탈락을 실패로 세므로 별도 보정이 필요 없다.
 BUCKETS = [("1등", 1, 1), ("2~10등", 2, 10), ("11~100등", 11, 100), ("101등 이하", 101, 10**9)]
 
 
@@ -157,9 +164,14 @@ def main():
     fig, axes = plt.subplots(1, len(CONFIGS), figsize=(4 * len(CONFIGS), 3.6), sharey=False)
     for ax, name in zip(axes, CONFIGS):
         w = np.concatenate(wrong_scores[name])
-        ax.hist(w, bins=50, density=True, alpha=0.6, color="#94a3b8", label="오답 상품")
-        ax.hist(correct_scores[name], bins=25, density=True, alpha=0.75, color="#dc2626", label="정답 상품")
-        ax.set_title(name, fontsize=10)
+        gray = name in UNUSED
+        c_wrong, c_right = ("#d1d5db", "#4b5563") if gray else ("#94a3b8", "#dc2626")
+        ax.hist(w, bins=50, density=True, alpha=0.6, color=c_wrong, label="오답 상품")
+        ax.hist(correct_scores[name], bins=25, density=True, alpha=0.75, color=c_right, label="정답 상품")
+        mc, mw = float(np.mean(correct_scores[name])), float(w.mean())
+        ax.axvline(mc, color=c_right, ls="--", lw=1); ax.axvline(mw, color="#6b7280" if gray else "#64748b", ls="--", lw=1)
+        ax.set_title(f"{name}\n정답 평균 {mc:.3f} · 오답 평균 {mw:.3f} (차이 {mc - mw:+.3f})", fontsize=9,
+                     color="#6b7280" if gray else "black")
         ax.set_xlabel("유사도")
     axes[0].legend(fontsize=8)
     fig.suptitle("① 정답 vs 오답 유사도 분포 (겹칠수록 구분이 어려움)")
@@ -171,17 +183,38 @@ def main():
     fig, axes = plt.subplots(1, 2, figsize=(13, 4.2))
     x = np.arange(len(CONFIGS)); bottom = np.zeros(len(CONFIGS))
     colors = ["#16a34a", "#84cc16", "#f59e0b", "#dc2626"]
-    for (lbl, lo, hi), c in zip(BUCKETS, colors):
+    is_gray = [n in UNUSED for n in CONFIGS]
+    for b, ((lbl, lo, hi), c) in enumerate(zip(BUCKETS, colors)):
         frac = np.array([((res[n] >= lo) & (res[n] <= hi)).mean() for n in CONFIGS])
-        axes[0].bar(x, frac, bottom=bottom, color=c, label=lbl)
+        bar_colors = [GRAYS[b] if g else c for g in is_gray]
+        bars = axes[0].bar(x, frac, bottom=bottom, color=bar_colors, label=lbl)
+        for bar, v, g in zip(bars, frac, is_gray):
+            if v >= 0.06:
+                dark = b < 2 if g else c in ("#16a34a", "#dc2626")
+                axes[0].text(bar.get_x() + bar.get_width() / 2, bar.get_y() + v / 2, f"{v:.0%}",
+                             ha="center", va="center", fontsize=8, color="white" if dark else "black")
         bottom += frac
+    for i, n in enumerate(CONFIGS):     # 필터 탈락(rank=inf)은 어느 구간에도 없어 막대가 100%보다 짧다 (BUCKETS 주석 참고)
+        excl = float(np.isinf(res[n]).mean())
+        if excl > 0:
+            axes[0].text(x[i], bottom[i] + 0.01, f"필터에서 탈락 {excl:.0%}\n(순위 없음)", ha="center", va="bottom",
+                         fontsize=7, color="#6b7280")
     axes[0].set_xticks(x); axes[0].set_xticklabels(list(CONFIGS), rotation=20, fontsize=8)
-    axes[0].set_ylabel("스케치 비율"); axes[0].legend(fontsize=8); axes[0].set_title("정답 순위 구간별 비율")
+    for t in axes[0].get_xticklabels():
+        if t.get_text() in UNUSED:
+            t.set_color("#6b7280")
+    axes[0].yaxis.set_major_formatter(PercentFormatter(1.0, decimals=0))
+    axes[0].set_ylim(0, 1.2); axes[0].set_yticks(np.linspace(0, 1, 6))
+    axes[0].set_ylabel("스케치 비율"); axes[0].legend(fontsize=8, ncol=4, loc="upper center"); axes[0].set_title("정답 순위 구간별 비율")
     ks = np.arange(1, 101)
     for name in CONFIGS:
-        axes[1].plot(ks, [(res[name] <= k).mean() for k in ks], label=name)
+        top = {k: (res[name] <= k).mean() for k in (1, 10, 100)}
+        axes[1].plot(ks, [(res[name] <= k).mean() for k in ks],
+                     **({"color": "#9ca3af", "ls": "--"} if name in UNUSED else {}),
+                     label=f"{name} (Top-1 {top[1]:.1%} / Top-10 {top[10]:.1%} / Top-100 {top[100]:.1%})")
     axes[1].set_xscale("log"); axes[1].set_xlabel("k"); axes[1].set_ylabel("Top-k 정확도")
-    axes[1].set_title("Top-k 누적 곡선"); axes[1].legend(fontsize=8)
+    axes[1].yaxis.set_major_formatter(PercentFormatter(1.0, decimals=0))
+    axes[1].set_title("Top-k 누적 곡선"); axes[1].legend(fontsize=7, loc="upper left")
     fig.suptitle("② 정답이 몇 등에 나오나")
     fig.tight_layout()
     fig.savefig(OUT_DIR / "2_rank_distribution.png", dpi=150)
@@ -193,8 +226,17 @@ def main():
     for j, (lab, col) in enumerate([("장스탠드", "#4338ca"), ("단스탠드", "#d97706")]):
         sub = res[res.label == lab]
         vals = [(sub[n] <= 10).mean() for n in CONFIGS]
-        ax.bar(np.arange(len(CONFIGS)) + (j - 0.5) * w, vals, w, color=col, label=f"{lab} (n={len(sub)})")
+        bars = ax.bar(np.arange(len(CONFIGS)) + (j - 0.5) * w, vals, w, color=col, label=f"{lab} (n={len(sub)})")
+        for bar, n in zip(bars, CONFIGS):
+            if n in UNUSED:
+                bar.set_color(GRAYS[1 + 2 * j])     # 장: 진한 회색, 단: 연한 회색
+        ax.bar_label(bars, labels=[f"{v:.1%}" for v in vals], padding=2, fontsize=8)
+    ax.set_ylim(0, ax.get_ylim()[1] * 1.08)
+    ax.yaxis.set_major_formatter(PercentFormatter(1.0, decimals=0))
     ax.set_xticks(np.arange(len(CONFIGS))); ax.set_xticklabels(list(CONFIGS), rotation=20, fontsize=8)
+    for t in ax.get_xticklabels():
+        if t.get_text() in UNUSED:
+            t.set_color("#6b7280")
     ax.set_ylabel("Top-10 정확도"); ax.legend(); ax.set_title("③ 장/단스탠드별 Top-10")
     fig.tight_layout()
     fig.savefig(OUT_DIR / "3_label_comparison.png", dpi=150)
