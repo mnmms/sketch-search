@@ -278,6 +278,20 @@
   const btnHTML = btn.innerHTML;
   let reqId = 0, lastDetail = null;
 
+  // 처음엔 VISIBLE_INITIAL개만, "더보기" 누르면 전부(서버 검색은 k=10개 반환)
+  const VISIBLE_INITIAL = 6;
+  let shown = { items: [], showSim: false };
+  function showItems(items, showSim) {
+    shown = { items, showSim };
+    renderProducts(items.slice(0, VISIBLE_INITIAL), showSim);
+    $("moreLink").hidden = items.length <= VISIBLE_INITIAL;
+  }
+  $("moreLink").addEventListener("click", (e) => {
+    e.preventDefault();
+    renderProducts(shown.items, shown.showSim);
+    $("moreLink").hidden = true;
+  });
+
   /** 결과 영역 상태: idle | loading | done | empty | error */
   function setState(state, info = {}) {
     results.dataset.state = state;
@@ -292,15 +306,15 @@
       return;
     }
     btn.innerHTML = btnHTML; updateSearchBtn();
-    $("moreLink").hidden = !(state === "idle" || state === "done");
+    $("moreLink").hidden = true;
     if (state === "idle") {            // 검색 전: 전체 상품(추천) 목록
       $("resultTitle").textContent = "이런 상품을 찾을 수 있어요";
       $("resultCount").textContent = "";
-      renderProducts(MOCK, false);
+      showItems(MOCK, false);
     } else if (state === "done") {     // 검색 후: 유사도 순 결과
       $("resultTitle").textContent = "검색 결과";
       $("resultCount").textContent = `${info.items.length}개`;
-      renderProducts(info.items, true);
+      showItems(info.items, true);
     } else {
       $("resultTitle").textContent = state === "empty" ? "검색 결과가 없어요" : "검색에 실패했어요";
       $("resultCount").textContent = "";
@@ -420,6 +434,8 @@
     ["테이블 램프", 129000, "#ede6da", "#d3c5ad", "pleat", .83],
     ["직사각 펜던트 조명", 249000, "#efe9df", "#cbbfa8", "bar", .80],
   ].map(([name, price, a, b, kind, score]) => ({ name, price, a, b, kind, score }));
+  // 서버 k=10에 맞춰 앞 4개를 반복해 10개로 채움(더보기 확인용)
+  MOCK.push(...MOCK.slice(0, 4).map((it) => ({ ...it, name: `${it.name} 2`, score: it.score - 0.2 })));
 
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
