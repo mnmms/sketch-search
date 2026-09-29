@@ -1,0 +1,499 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>추론 서버 대시보드</title>
+<style>
+  :root{
+    --bg:#f5f1e8; --surface:#ffffff; --surface-2:#faf7f0; --line:#e4ddcd;
+    --ink:#221f1a; --muted:#75705f; --faint:#a9a390;
+    --accent:#2f4468; --accent-soft:#e3e9f4;
+    --good:#1f8f56; --good-soft:#e3f4ea;
+    --warn:#b8790a; --warn-soft:#faf0dd;
+    --crit:#c93a3a; --crit-soft:#fbe6e6;
+  }
+  :root:not([data-theme="light"]){
+    @media (prefers-color-scheme: dark){
+      --bg:#16181b; --surface:#1e2126; --surface-2:#24272d; --line:#33373f;
+      --ink:#eae7de; --muted:#9a9fa8; --faint:#5f636c;
+      --accent:#8faedb; --accent-soft:#26324a;
+      --good:#4fce8f; --good-soft:#153524;
+      --warn:#e0a83f; --warn-soft:#3a2c10;
+      --crit:#ef6a6a; --crit-soft:#3d1c1c;
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#16181b; --surface:#1e2126; --surface-2:#24272d; --line:#33373f;
+    --ink:#eae7de; --muted:#9a9fa8; --faint:#5f636c;
+    --accent:#8faedb; --accent-soft:#26324a;
+    --good:#4fce8f; --good-soft:#153524;
+    --warn:#e0a83f; --warn-soft:#3a2c10;
+    --crit:#ef6a6a; --crit-soft:#3d1c1c;
+  }
+
+  *{box-sizing:border-box;}
+  body{
+    background:var(--bg); color:var(--ink);
+    font-family:'Manrope',-apple-system,sans-serif;
+    margin:0; padding:0 16px; padding-block:16px 40px; max-width:1180px; margin-inline:auto;
+  }
+  h1,h2,h3{font-family:'Manrope',-apple-system,sans-serif; font-weight:700; letter-spacing:-.01em; text-wrap:balance; margin:0;}
+  .mono{font-family:'JetBrains Mono',ui-monospace,monospace; font-variant-numeric:tabular-nums;}
+
+  a{color:inherit;}
+
+  /* ---- alert bar ---- */
+  #alertbar{
+    position:sticky; top:env(safe-area-inset-top,0px); z-index:20;
+    margin:0 0 16px; padding:10px 16px; border-radius:10px;
+    background:var(--good-soft); color:var(--good);
+    border:1px solid color-mix(in srgb, var(--good) 35%, transparent);
+    display:flex; align-items:center; gap:10px; font-size:13.5px; font-weight:600;
+    transition:background .4s, color .4s, border-color .4s;
+  }
+  #alertbar.warn{background:var(--warn-soft); color:var(--warn); border-color:color-mix(in srgb, var(--warn) 35%, transparent);}
+  #alertbar.crit{background:var(--crit-soft); color:var(--crit); border-color:color-mix(in srgb, var(--crit) 40%, transparent); animation:pulse 1.4s ease-in-out infinite;}
+  @keyframes pulse{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb, var(--crit) 35%, transparent);} 50%{box-shadow:0 0 0 6px transparent;}}
+  #alertbar .dot{width:8px;height:8px;border-radius:50%;background:currentColor;flex:none;}
+  #alertbar .sp{flex:1;}
+  #alertbar .ts{font-family:'JetBrains Mono',monospace; font-size:11.5px; opacity:.75; font-weight:500;}
+
+  /* ---- header ---- */
+  header{display:flex; align-items:baseline; justify-content:space-between; gap:16px; flex-wrap:wrap; margin-bottom:18px;}
+  header .title{font-size:26px; font-weight:600;}
+  header .sub{color:var(--muted); font-size:13px; margin-top:4px; font-family:'Manrope',sans-serif;}
+  header .clock{font-family:'JetBrains Mono',monospace; font-size:13px; color:var(--muted); text-align:right;}
+  header .clock b{color:var(--ink); font-size:15px; display:block;}
+
+  /* ---- grid ---- */
+  .grid{display:grid; grid-template-columns:repeat(12,1fr); gap:14px;}
+  .card{
+    background:var(--surface); border:1px solid var(--line); border-radius:14px;
+    padding:16px 18px; display:flex; flex-direction:column; gap:10px; min-width:0;
+  }
+  .card h3{font-size:14.5px; font-weight:600; color:var(--ink);}
+  .card .hint{font-size:11.5px; color:var(--faint); font-family:'Manrope',sans-serif; margin-top:-6px;}
+
+  .c-inflow{grid-column:span 8;}
+  .c-rating{grid-column:span 4;}
+  .c-latency{grid-column:span 4;}
+  .c-infer{grid-column:span 5;}
+  .c-workers{grid-column:span 3;}
+  .c-log{grid-column:span 12;}
+  @media (max-width:760px){
+    .c-inflow,.c-rating,.c-latency,.c-infer,.c-workers,.c-log{grid-column:span 12;}
+  }
+
+  /* stat row */
+  .stat-row{display:flex; align-items:flex-end; gap:10px;}
+  .stat-num{font-family:'JetBrains Mono',monospace; font-size:32px; font-weight:600; line-height:1;}
+  .stat-delta{font-size:12.5px; font-weight:600; padding:2px 7px; border-radius:20px; margin-bottom:4px;}
+  .stat-delta.up{color:var(--good); background:var(--good-soft);}
+  .stat-delta.down{color:var(--crit); background:var(--crit-soft);}
+
+  /* inflow chart */
+  #inflow-svg{width:100%; height:150px; display:block;}
+  .legend{display:flex; gap:16px; font-size:11.5px; color:var(--muted); font-family:'Manrope',sans-serif;}
+  .legend span{display:inline-flex; align-items:center; gap:5px;}
+  .legend i{width:9px;height:9px;border-radius:2px;display:inline-block;}
+
+  /* rating */
+  .rating-num{font-family:'JetBrains Mono',monospace; font-size:40px; font-weight:600;}
+  .stars{color:var(--warn); font-size:18px; letter-spacing:2px;}
+  .rating-bars{display:flex; flex-direction:column; gap:4px; margin-top:4px;}
+  .rating-bars .row{display:grid; grid-template-columns:14px 1fr 28px; align-items:center; gap:8px; font-size:11px; color:var(--muted); font-family:'JetBrains Mono',monospace;}
+  .rating-bars .track{height:6px; background:var(--surface-2); border-radius:4px; overflow:hidden;}
+  .rating-bars .fill{height:100%; background:var(--warn); border-radius:4px;}
+
+  /* latency gauge */
+  .gauge-wrap{display:flex; align-items:center; gap:16px;}
+  #gauge-svg{width:120px; height:120px; flex:none;}
+  .gauge-read{font-family:'JetBrains Mono',monospace;}
+  .gauge-read .big{font-size:26px; font-weight:600;}
+  .gauge-read .unit{font-size:12px; color:var(--muted);}
+  .gauge-legend{font-size:11px; color:var(--muted); margin-top:6px; font-family:'Manrope',sans-serif;}
+
+  /* inference bars */
+  .bar-item{display:grid; grid-template-columns:100px 1fr 56px; align-items:center; gap:10px; font-size:12.5px;}
+  .bar-item .lbl{color:var(--muted); font-family:'Manrope',sans-serif;}
+  .bar-track{height:16px; background:var(--surface-2); border-radius:6px; overflow:hidden; position:relative;}
+  .bar-fill{height:100%; border-radius:6px; background:var(--accent); transition:width .6s ease;}
+  .bar-item .val{font-family:'JetBrains Mono',monospace; text-align:right;}
+  .bar-item.hot .bar-fill{background:var(--crit);}
+  .bar-item.hot .val{color:var(--crit); font-weight:600;}
+  .threshold-note{font-size:11px; color:var(--faint); font-family:'Manrope',sans-serif; border-top:1px dashed var(--line); padding-top:8px; margin-top:2px;}
+
+  /* workers */
+  .worker-grid{display:grid; grid-template-columns:1fr 1fr; gap:8px;}
+  .worker{
+    border:1px solid var(--line); border-radius:9px; padding:8px 10px;
+    display:flex; flex-direction:column; gap:3px; background:var(--surface-2);
+  }
+  .worker .name{font-family:'JetBrains Mono',monospace; font-size:11.5px; color:var(--muted); display:flex; justify-content:space-between; align-items:center;}
+  .worker .pill{font-size:9.5px; font-weight:700; padding:1px 6px; border-radius:20px; letter-spacing:.02em;}
+  .worker.busy .pill{color:var(--accent); background:var(--accent-soft);}
+  .worker.idle .pill{color:var(--good); background:var(--good-soft);}
+  .worker .job{font-size:10.5px; color:var(--faint); font-family:'JetBrains Mono',monospace; min-height:13px;}
+  .worker-summary{font-size:11px; color:var(--muted); font-family:'Manrope',sans-serif;}
+
+  /* log table */
+  table{width:100%; border-collapse:collapse; font-size:12.5px;}
+  thead th{
+    text-align:left; font-size:10.5px; letter-spacing:.04em; text-transform:uppercase;
+    color:var(--faint); font-weight:600; padding:0 10px 8px; font-family:'Manrope',sans-serif;
+    border-bottom:1px solid var(--line);
+  }
+  tbody td{padding:8px 10px; border-bottom:1px solid var(--line); font-family:'JetBrains Mono',monospace; white-space:nowrap;}
+  tbody tr:last-child td{border-bottom:none;}
+  .badge{font-size:10.5px; font-weight:700; padding:2px 8px; border-radius:20px; font-family:'Manrope',sans-serif;}
+  .badge.done{color:var(--good); background:var(--good-soft);}
+  .badge.failed{color:var(--crit); background:var(--crit-soft);}
+  .badge.processing{color:var(--accent); background:var(--accent-soft);}
+  .tbl-scroll{overflow-x:auto;}
+  .name-cell{font-family:'Manrope',sans-serif; color:var(--muted); font-size:11.5px;}
+
+  footer{margin-top:22px; font-size:11px; color:var(--faint); font-family:'Manrope',sans-serif; text-align:center;}
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap">
+</head>
+<body>
+<div id="alertbar">
+  <span class="dot"></span>
+  <span id="alert-text">모든 시스템 정상 — 추론 지연 임계값(3,000ms) 이하 유지 중</span>
+  <span class="sp"></span>
+  <span class="ts" id="alert-ts">--:--:--</span>
+</div>
+
+<header>
+  <div>
+    <div class="title">FurniSketch 추론 서버</div>
+    <div class="sub">sketch_search · product_ingest — pgmq 기반 워커 풀 실시간 상태(모의 데이터)</div>
+  </div>
+  <div class="clock"><b id="clock-time">--:--:--</b><span id="clock-date">----.--.--</span></div>
+</header>
+
+<div class="grid">
+
+  <!-- 사용자 유입 -->
+  <div class="card c-inflow">
+    <h3>사용자 유입</h3>
+    <div class="stat-row">
+      <div class="stat-num" id="inflow-total">—</div>
+      <div class="stat-delta up" id="inflow-delta">+0%</div>
+      <div class="hint" style="margin:0 0 4px auto;">최근 24시간, 시간당 요청 수</div>
+    </div>
+    <svg id="inflow-svg" viewBox="0 0 640 150" preserveAspectRatio="none"></svg>
+    <div class="legend">
+      <span><i style="background:var(--accent)"></i>sketch_search</span>
+      <span><i style="background:var(--faint)"></i>product_ingest</span>
+    </div>
+  </div>
+
+  <!-- 평점 -->
+  <div class="card c-rating">
+    <h3>사용자 평점</h3>
+    <div class="stat-row">
+      <div class="rating-num" id="rating-avg">4.3</div>
+      <div style="margin-bottom:6px;">
+        <div class="stars">★★★★☆</div>
+        <div class="hint" style="margin:2px 0 0;">최근 500건 검색결과 만족도</div>
+      </div>
+    </div>
+    <div class="rating-bars" id="rating-bars"></div>
+  </div>
+
+  <!-- 딜레이 -->
+  <div class="card c-latency">
+    <h3>딜레이 (API 응답)</h3>
+    <div class="gauge-wrap">
+      <svg id="gauge-svg" viewBox="0 0 120 120"></svg>
+      <div class="gauge-read">
+        <div class="big" id="gauge-num">—</div>
+        <div class="unit">ms · p95 큐 대기+응답</div>
+      </div>
+    </div>
+    <div class="gauge-legend">정상 &lt;800ms · 주의 800–2000ms · 위험 &gt;2000ms</div>
+  </div>
+
+  <!-- 평균 추론 시간 -->
+  <div class="card c-infer">
+    <h3>평균 추론 시간</h3>
+    <div class="hint">파이프라인 단계별 · job_type별 (PiDiNet → CLIP+DINOv3 앙상블)</div>
+    <div id="infer-bars" style="display:flex; flex-direction:column; gap:8px;"></div>
+    <div class="threshold-note">경고 임계값 3,000ms 초과 시 상단 알림바 전환</div>
+  </div>
+
+  <!-- 워커 상태 -->
+  <div class="card c-workers">
+    <h3>워커 상태</h3>
+    <div class="worker-grid" id="worker-grid"></div>
+    <div class="worker-summary" id="worker-summary">—</div>
+  </div>
+
+  <!-- 최근 job 로그 -->
+  <div class="card c-log">
+    <h3>최근 job</h3>
+    <div class="tbl-scroll">
+      <table>
+        <thead><tr><th>시각</th><th>job_type</th><th>대상</th><th>상태</th><th>추론시간</th><th>워커</th></tr></thead>
+        <tbody id="log-body"></tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+
+<footer>흉내용 모의 대시보드 · 실데이터 연동 전(backend/worker 실측치로 교체 예정)</footer>
+
+<script>
+(function(){
+  'use strict';
+
+  function css(name){ return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
+  function fmtClock(d){
+    var p = function(n){ return String(n).padStart(2,'0'); };
+    return p(d.getHours())+':'+p(d.getMinutes())+':'+p(d.getSeconds());
+  }
+  function fmtDate(d){
+    return d.getFullYear()+'.'+String(d.getMonth()+1).padStart(2,'0')+'.'+String(d.getDate()).padStart(2,'0');
+  }
+
+  // ---------- clock ----------
+  function tickClock(){
+    var now = new Date();
+    document.getElementById('clock-time').textContent = fmtClock(now);
+    document.getElementById('clock-date').textContent = fmtDate(now);
+    document.getElementById('alert-ts').textContent = fmtClock(now);
+  }
+  tickClock();
+  setInterval(tickClock, 1000);
+
+  // ---------- inflow chart (24h, sketch_search vs product_ingest) ----------
+  var HOURS = 24;
+  function baseInflow(hour, kind){
+    // rough daytime bump curve
+    var wave = Math.sin(((hour - 9) / 24) * Math.PI * 2) * 0.5 + 0.6;
+    var base = kind === 'search' ? 40 : 10;
+    return Math.max(2, Math.round(base * wave + (kind==='search'?12:3)));
+  }
+  var searchSeries = [], ingestSeries = [];
+  for (var h = 0; h < HOURS; h++){
+    searchSeries.push(baseInflow(h,'search'));
+    ingestSeries.push(baseInflow(h,'ingest'));
+  }
+
+  function pathFromSeries(series, w, h, maxV){
+    var n = series.length;
+    var pts = series.map(function(v,i){
+      var x = (i/(n-1))*w;
+      var y = h - (v/maxV)*h;
+      return [x,y];
+    });
+    var d = 'M ' + pts[0][0] + ' ' + pts[0][1];
+    for (var i=1;i<pts.length;i++){ d += ' L ' + pts[i][0] + ' ' + pts[i][1]; }
+    return {line:d, pts:pts};
+  }
+
+  function renderInflow(){
+    var svg = document.getElementById('inflow-svg');
+    var W=640,H=150;
+    var maxV = Math.max.apply(null, searchSeries.concat(ingestSeries)) * 1.15;
+    var s = pathFromSeries(searchSeries,W,H,maxV);
+    var g = pathFromSeries(ingestSeries,W,H,maxV);
+    var areaS = s.line + ' L ' + W + ' ' + H + ' L 0 ' + H + ' Z';
+
+    var accent = css('--accent'), faint = css('--faint'), line = css('--line');
+    svg.innerHTML =
+      '<defs><linearGradient id="ig" x1="0" y1="0" x2="0" y2="1">' +
+        '<stop offset="0%" stop-color="'+accent+'" stop-opacity="0.28"/>' +
+        '<stop offset="100%" stop-color="'+accent+'" stop-opacity="0"/>' +
+      '</linearGradient></defs>' +
+      [0,0.25,0.5,0.75,1].map(function(f){
+        var y = H*f;
+        return '<line x1="0" y1="'+y+'" x2="'+W+'" y2="'+y+'" stroke="'+line+'" stroke-width="1"/>';
+      }).join('') +
+      '<path d="'+areaS+'" fill="url(#ig)" stroke="none"/>' +
+      '<path d="'+s.line+'" fill="none" stroke="'+accent+'" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>' +
+      '<path d="'+g.line+'" fill="none" stroke="'+faint+'" stroke-width="2" stroke-dasharray="3 3" stroke-linejoin="round" stroke-linecap="round"/>' +
+      '<circle cx="'+s.pts[s.pts.length-1][0]+'" cy="'+s.pts[s.pts.length-1][1]+'" r="3.5" fill="'+accent+'"/>';
+
+    var total = searchSeries.reduce(function(a,b){return a+b;},0) + ingestSeries.reduce(function(a,b){return a+b;},0);
+    document.getElementById('inflow-total').textContent = total.toLocaleString('ko-KR') + '건';
+  }
+
+  // ---------- rating ----------
+  function renderRating(){
+    var dist = [ ['5점',58], ['4점',26], ['3점',10], ['2점',4], ['1점',2] ];
+    var el = document.getElementById('rating-bars');
+    el.innerHTML = dist.map(function(d){
+      return '<div class="row"><span>'+d[0][0]+'</span>' +
+        '<span class="track"><span class="fill" style="width:'+d[1]+'%"></span></span>' +
+        '<span>'+d[1]+'%</span></div>';
+    }).join('');
+  }
+
+  // ---------- gauge (latency) ----------
+  function renderGauge(ms){
+    var svg = document.getElementById('gauge-svg');
+    var cx=60,cy=60,r=48;
+    var max=2400; // gauge caps display at 2400ms visually
+    var pct = Math.min(ms,max)/max;
+    var startAngle = -220, sweep = 260; // degrees
+    function polar(cx,cy,r,angDeg){
+      var a = (angDeg-90) * Math.PI/180;
+      return [cx + r*Math.cos(a), cy + r*Math.sin(a)];
+    }
+    function arcPath(cx,cy,r,a0,a1){
+      var p0=polar(cx,cy,r,a0), p1=polar(cx,cy,r,a1);
+      var large = (a1-a0) > 180 ? 1 : 0;
+      return 'M '+p0[0]+' '+p0[1]+' A '+r+' '+r+' 0 '+large+' 1 '+p1[0]+' '+p1[1];
+    }
+    var trackPath = arcPath(cx,cy,r,startAngle,startAngle+sweep);
+    var valPath = arcPath(cx,cy,r,startAngle,startAngle+sweep*pct);
+    var color = ms < 800 ? css('--good') : (ms < 2000 ? css('--warn') : css('--crit'));
+    svg.innerHTML =
+      '<path d="'+trackPath+'" fill="none" stroke="'+css('--surface-2')+'" stroke-width="10" stroke-linecap="round"/>' +
+      '<path d="'+valPath+'" fill="none" stroke="'+color+'" stroke-width="10" stroke-linecap="round"/>';
+    document.getElementById('gauge-num').textContent = Math.round(ms).toLocaleString('ko-KR');
+    document.getElementById('gauge-num').style.color = color;
+  }
+
+  // ---------- inference bars ----------
+  var INFER_THRESHOLD = 3000;
+  var inferBase = [
+    {label:'sketch_search', ms: 1450},
+    {label:'product_ingest', ms: 980}
+  ];
+  function renderInfer(current){
+    var el = document.getElementById('infer-bars');
+    var maxMs = 4000;
+    el.innerHTML = current.map(function(d){
+      var hot = d.ms > INFER_THRESHOLD;
+      var w = Math.min(100, (d.ms/maxMs)*100);
+      return '<div class="bar-item'+(hot?' hot':'')+'">' +
+        '<span class="lbl">'+d.label+'</span>' +
+        '<span class="bar-track"><span class="bar-fill" style="width:'+w+'%"></span></span>' +
+        '<span class="val">'+Math.round(d.ms).toLocaleString('ko-KR')+'ms</span>' +
+        '</div>';
+    }).join('');
+  }
+
+  // ---------- workers ----------
+  var WORKER_COUNT = 4;
+  var jobNames = ['#4210243','#2946473','#1109631','#3466219','#4016373','#1176844'];
+  function randomWorkerState(){
+    var states = [];
+    for (var i=0;i<WORKER_COUNT;i++){
+      var busy = Math.random() < 0.55;
+      states.push({
+        name: 'worker-'+(i+1),
+        busy: busy,
+        job: busy ? (Math.random()<0.5?'sketch_search ':'product_ingest ') + jobNames[Math.floor(Math.random()*jobNames.length)] : ''
+      });
+    }
+    return states;
+  }
+  function renderWorkers(states){
+    var el = document.getElementById('worker-grid');
+    el.innerHTML = states.map(function(w){
+      return '<div class="worker '+(w.busy?'busy':'idle')+'">' +
+        '<div class="name">'+w.name+'<span class="pill">'+(w.busy?'BUSY':'IDLE')+'</span></div>' +
+        '<div class="job">'+(w.job||'대기 중')+'</div>' +
+        '</div>';
+    }).join('');
+    var busyCount = states.filter(function(w){return w.busy;}).length;
+    document.getElementById('worker-summary').textContent =
+      busyCount+'/'+states.length+'개 가동 중 · model-cache 볼륨 공유';
+  }
+
+  // ---------- log ----------
+  var jobTypes = ['sketch_search','product_ingest'];
+  var statuses = ['done','done','done','processing','failed'];
+  var products = ['머쉬룸 무드등 #2946473','스토리 플로어스탠드 #1109631','베일 테이블조명 #3466219','코스탄자 플로어램프 #4016373','판매자 업로드 상품'];
+  function randomLogRows(n){
+    var rows = [];
+    var now = Date.now();
+    for (var i=0;i<n;i++){
+      var t = new Date(now - i*47000);
+      var jt = jobTypes[Math.floor(Math.random()*jobTypes.length)];
+      var st = statuses[Math.floor(Math.random()*statuses.length)];
+      var ms = Math.round(600 + Math.random()*(st==='failed'?3600:2200));
+      rows.push({
+        time: fmtClock(t),
+        jobType: jt,
+        target: products[Math.floor(Math.random()*products.length)],
+        status: st,
+        ms: ms,
+        worker: 'worker-'+(1+Math.floor(Math.random()*WORKER_COUNT))
+      });
+    }
+    return rows;
+  }
+  function renderLog(rows){
+    var el = document.getElementById('log-body');
+    el.innerHTML = rows.map(function(r){
+      return '<tr>' +
+        '<td>'+r.time+'</td>' +
+        '<td>'+r.jobType+'</td>' +
+        '<td class="name-cell">'+r.target+'</td>' +
+        '<td><span class="badge '+r.status+'">'+r.status+'</span></td>' +
+        '<td>'+(r.status==='processing' ? '…' : r.ms.toLocaleString('ko-KR')+'ms')+'</td>' +
+        '<td>'+r.worker+'</td>' +
+        '</tr>';
+    }).join('');
+  }
+
+  // ---------- alert bar ----------
+  function updateAlert(maxInferMs){
+    var bar = document.getElementById('alertbar');
+    var text = document.getElementById('alert-text');
+    bar.classList.remove('warn','crit');
+    if (maxInferMs > INFER_THRESHOLD){
+      bar.classList.add('crit');
+      text.textContent = '추론 지연 경고 — 평균 추론 시간이 임계값(3,000ms)을 초과했습니다 (현재 ' + Math.round(maxInferMs).toLocaleString('ko-KR') + 'ms)';
+    } else if (maxInferMs > INFER_THRESHOLD*0.75){
+      bar.classList.add('warn');
+      text.textContent = '주의 — 추론 시간이 임계값에 근접하고 있습니다 (현재 ' + Math.round(maxInferMs).toLocaleString('ko-KR') + 'ms)';
+    } else {
+      text.textContent = '모든 시스템 정상 — 추론 지연 임계값(3,000ms) 이하 유지 중';
+    }
+  }
+
+  // ---------- live tick (simulated) ----------
+  function tick(){
+    // inflow: nudge last hour
+    searchSeries.push(searchSeries.shift());
+    ingestSeries.push(ingestSeries.shift());
+    renderInflow();
+
+    // latency gauge: wander
+    var latency = 300 + Math.random()*600 + (Math.random()<0.08 ? Math.random()*1600 : 0);
+    renderGauge(latency);
+
+    // inference bars: occasionally spike sketch_search past threshold
+    var spike = Math.random() < 0.12;
+    var current = inferBase.map(function(d,i){
+      var jitter = (Math.random()-0.5) * 400;
+      var ms = d.ms + jitter + (spike && i===0 ? 1800 + Math.random()*900 : 0);
+      return {label:d.label, ms: Math.max(400,ms)};
+    });
+    renderInfer(current);
+    updateAlert(Math.max.apply(null, current.map(function(d){return d.ms;})));
+
+    renderWorkers(randomWorkerState());
+  }
+
+  renderInflow();
+  renderRating();
+  renderGauge(620);
+  renderInfer(inferBase);
+  renderWorkers(randomWorkerState());
+  renderLog(randomLogRows(8));
+  updateAlert(inferBase[0].ms);
+
+  setInterval(tick, 4000);
+})();
+</script>
+</body>
+</html>
