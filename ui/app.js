@@ -14,7 +14,20 @@
   const close = () => {
     modal.hidden = true;
     document.body.classList.remove("modal-open");
+    reset();
   };
+  // 닫으면 처음 상태로: 그림/업로드/탭/도구/카테고리/예시 선택/결과. 굵기·격자 표시는 사용자 설정이라 유지
+  function reset() {
+    reqId++;                                    // 진행 중인 검색 결과는 무시
+    clearCanvas(); undoStack = []; redoStack = [];
+    resetUpload();
+    document.querySelector('.tab[data-tab="draw"]').click();
+    setTool("pen"); if (closeOpenFlyout) closeOpenFlyout();
+    $("category").value = "";
+    chips.querySelectorAll(".preset.on").forEach((x) => x.classList.remove("on"));
+    setState("idle");
+    updateUI();
+  }
   $("openSketch").addEventListener("click", (e) => { e.preventDefault(); open(); });
   $("closeSketch").addEventListener("click", close);
   modal.addEventListener("mousedown", (e) => { if (e.target === modal) close(); });
@@ -483,8 +496,8 @@
   function renderProducts(items, showSim) {
     grid.innerHTML = items.map((it) => `
     <a class="card" href="#">
-      <div class="thumb" style="--a:${it.a || "#eceef2"};--b:${it.b || "#dfe3ea"}">${it.image_url
-        ? `<img src="${esc(it.image_url)}" alt="" style="width:100%;height:100%;object-fit:contain;background:#fff">`
+      <div class="thumb${it.image_url ? " photo" : ""}" style="--a:${it.a || "#eceef2"};--b:${it.b || "#dfe3ea"}">${it.image_url
+        ? `<img src="${esc(it.image_url)}" alt="" style="width:100%;height:100%;object-fit:contain">`
         : lamps[it.kind] || ""}
         ${showSim ? `<span class="sim">유사도 ${Math.round(it.score * 100)}%</span>` : ""}
         <svg class="heart" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 20s-7-4.4-7-10a4 4 0 017-2.6A4 4 0 0119 10c0 5.600-7 10-7 10z"/></svg>
