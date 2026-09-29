@@ -14,7 +14,20 @@
   const close = () => {
     modal.hidden = true;
     document.body.classList.remove("modal-open");
+    reset();
   };
+  // 닫으면 처음 상태로: 그림/업로드/탭/도구/카테고리/예시 선택/결과. 굵기·격자 표시는 사용자 설정이라 유지
+  function reset() {
+    reqId++;                                    // 진행 중인 검색 결과는 무시
+    clearCanvas(); undoStack = []; redoStack = [];
+    resetUpload();
+    document.querySelector('.tab[data-tab="draw"]').click();
+    setTool("pen"); if (closeOpenFlyout) closeOpenFlyout();
+    $("category").value = "";
+    chips.querySelectorAll(".preset.on").forEach((x) => x.classList.remove("on"));
+    setState("idle");
+    updateUI();
+  }
   $("openSketch").addEventListener("click", (e) => { e.preventDefault(); open(); });
   $("closeSketch").addEventListener("click", close);
   modal.addEventListener("mousedown", (e) => { if (e.target === modal) close(); });
@@ -278,6 +291,20 @@
   const btnHTML = btn.innerHTML;
   let reqId = 0, lastDetail = null;
 
+  // 처음엔 VISIBLE_INITIAL개만, "더보기" 누르면 전부(서버 검색은 k=10개 반환)
+  const VISIBLE_INITIAL = 6;
+  let shown = { items: [], showSim: false };
+  function showItems(items, showSim) {
+    shown = { items, showSim };
+    renderProducts(items.slice(0, VISIBLE_INITIAL), showSim);
+    $("moreLink").hidden = items.length <= VISIBLE_INITIAL;
+  }
+  $("moreLink").addEventListener("click", (e) => {
+    e.preventDefault();
+    renderProducts(shown.items, shown.showSim);
+    $("moreLink").hidden = true;
+  });
+
   /** 결과 영역 상태: idle | loading | done | empty | error */
   function setState(state, info = {}) {
     results.dataset.state = state;
@@ -292,15 +319,15 @@
       return;
     }
     btn.innerHTML = btnHTML; updateSearchBtn();
-    $("moreLink").hidden = !(state === "idle" || state === "done");
+    $("moreLink").hidden = true;
     if (state === "idle") {            // 검색 전: 전체 상품(추천) 목록
       $("resultTitle").textContent = "이런 상품을 찾을 수 있어요";
       $("resultCount").textContent = "";
-      renderProducts(MOCK, false);
+      showItems(MOCK, false);
     } else if (state === "done") {     // 검색 후: 유사도 순 결과
       $("resultTitle").textContent = "검색 결과";
       $("resultCount").textContent = `${info.items.length}개`;
-      renderProducts(info.items, true);
+      showItems(info.items, true);
     } else {
       $("resultTitle").textContent = state === "empty" ? "검색 결과가 없어요" : "검색에 실패했어요";
       $("resultCount").textContent = "";
@@ -337,7 +364,7 @@
   }
 
   btn.addEventListener("click", async () => {
-    const detail = { image: activeTab === "draw" ? await sketchBlob() : uploadFile };
+    const detail = { image: activeTab === "draw" ? await sketchBlob() : uploadFile, category: $("category").value };
     document.dispatchEvent(new CustomEvent("sketch:search", { detail })); // 외부 연동용 훅
     runSearch(detail);
   });
@@ -379,6 +406,9 @@
       if (p.enabled) b.addEventListener("click", () => loadPreset(p, b));
       else { b.disabled = true; b.title = "준비 중이에요"; }
       chips.appendChild(b);
+      const opt = new Option(p.enabled ? p.label : `${p.label} (준비 중)`, p.id); // 값(id)은 backend/shared/categories.py 키와 같음
+      opt.disabled = !p.enabled;                                                  // 검색 예시와 같이 비활성
+      $("category").add(opt);
     });
     syncArrows();
   }
@@ -420,6 +450,8 @@
     ["테이블 램프", 129000, "#ede6da", "#d3c5ad", "pleat", .83],
     ["직사각 펜던트 조명", 249000, "#efe9df", "#cbbfa8", "bar", .80],
   ].map(([name, price, a, b, kind, score]) => ({ name, price, a, b, kind, score }));
+  // 서버 k=10에 맞춰 앞 4개를 반복해 10개로 채움(더보기 확인용)
+  MOCK.push(...MOCK.slice(0, 4).map((it) => ({ ...it, name: `${it.name} 2`, score: it.score - 0.2 })));
 
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -439,7 +471,9 @@
 
     const form = new FormData();
     form.append("file", detail.image, detail.image.name || "sketch.png");
-    const res = await fetch(`${API_BASE}/jobs?job_type=sketch_search`, { method: "POST", body: form });
+    const q = new URLSearchParams({ job_type: "sketch_search" });
+    if (detail.category) q.set("category", detail.category);   // 빈 값 = 전체 카테고리
+    const res = await fetch(`${API_BASE}/jobs?${q}`, { method: "POST", body: form });
     if (!res.ok) throw new Error(`POST /jobs ${res.status}: ${await res.text()}`);
     const { job_id } = await res.json();
 
@@ -462,8 +496,8 @@
   function renderProducts(items, showSim) {
     grid.innerHTML = items.map((it) => `
     <a class="card" href="#">
-      <div class="thumb" style="--a:${it.a || "#eceef2"};--b:${it.b || "#dfe3ea"}">${it.image_url
-        ? `<img src="${esc(it.image_url)}" alt="" style="width:100%;height:100%;object-fit:contain;background:#fff">`
+      <div class="thumb${it.image_url ? " photo" : ""}" style="--a:${it.a || "#eceef2"};--b:${it.b || "#dfe3ea"}">${it.image_url
+        ? `<img src="${esc(it.image_url)}" alt="" style="width:100%;height:100%;object-fit:contain">`
         : lamps[it.kind] || ""}
         ${showSim ? `<span class="sim">유사도 ${Math.round(it.score * 100)}%</span>` : ""}
         <svg class="heart" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 20s-7-4.4-7-10a4 4 0 017-2.6A4 4 0 0119 10c0 5.600-7 10-7 10z"/></svg>

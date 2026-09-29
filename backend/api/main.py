@@ -21,6 +21,7 @@ from api import db, storage
 from api.auth import get_current_user_id, get_optional_user_id
 from api.schemas import JobCreateResponse, JobStatusResponse, ProductOut, ProductStatusUpdate
 from shared import pgmq
+from shared.categories import CATEGORY_KEYWORDS
 from shared.config import load_settings
 
 settings = load_settings()
@@ -64,8 +65,11 @@ async def create_job(
     request: Request,
     job_type: str,
     file: UploadFile,
+    category: str | None = None,  # sketch_search 전용, 없으면 전체 카테고리
     user_id: str | None = Depends(get_optional_user_id),
 ):
+    if category and category not in CATEGORY_KEYWORDS:
+        raise HTTPException(status_code=400, detail=f"category는 {', '.join(CATEGORY_KEYWORDS)} 중 하나만 허용")
     if job_type not in ("sketch_search", "product_ingest"):
         raise HTTPException(status_code=400, detail="job_type은 sketch_search 또는 product_ingest만 허용")
     if job_type == "product_ingest" and user_id is None:  # 검색은 로그인 없이 허용, 판매자 등록은 소유자 필요
@@ -85,6 +89,7 @@ async def create_job(
             job_id = job_row["id"]
             await pgmq.send(conn, settings.queue_name, {
                 "job_id": str(job_id), "job_type": "sketch_search", "sketch_path": path,
+                "category": category or None,
             })
         return JobCreateResponse(job_id=str(job_id))
 

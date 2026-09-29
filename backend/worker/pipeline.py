@@ -19,15 +19,19 @@ CLIP_WEIGHT = 0.3
 DINO_WEIGHT = 0.7
 
 
-async def _count_candidates(conn: asyncpg.Connection, q_ratio: float, tol: float) -> int:
+async def _count_candidates(conn: asyncpg.Connection, q_ratio: float, tol: float, patterns) -> int:
     lo, hi = q_ratio / (2 ** tol) if tol != float("inf") else 0, q_ratio * (2 ** tol) if tol != float("inf") else 1e9
     row = await conn.fetchrow(
-        "select count(*) from products where status = 'active' and ratio between $1 and $2", lo, hi,
+        # patterns(카테고리 키워드, shared/categories.py)가 null이면 전체, 아니면 상품명에 키워드 포함
+        """select count(*) from products
+           where status = 'active' and ratio between $1 and $2
+             and ($3::text[] is null or name like any($3::text[]))""",
+        lo, hi, patterns,
     )
     return row[0]
 
 
-async def _pick_ratio_band(conn: asyncpg.Connection, q_ratio: float) -> tuple[float, float]:
+async def _pick_ratio_band(conn: asyncpg.Connection, q_ratio: float, patterns=None) -> tuple[float, float]:
     """analysis/pipeline.py의 _filter_with_widening(policy='last_step_exception') 이식.
 
     마지막 widen 단계는 멈춤 조건으로 인정하지 않고, 그래도 부족하면 필터 자체를 없앤다
@@ -35,15 +39,16 @@ async def _pick_ratio_band(conn: asyncpg.Connection, q_ratio: float) -> tuple[fl
     """
     for tol in WIDEN_STEPS[:-1]:
         lo, hi = q_ratio / (2 ** tol), q_ratio * (2 ** tol)
-        n = await _count_candidates(conn, q_ratio, tol)
+        n = await _count_candidates(conn, q_ratio, tol, patterns)
         if n >= MIN_CANDIDATES:
             return lo, hi
     return 0.0, 1e9  # 그래도 부족하면 비율 필터 없이 전체 후보
 
 
-async def search(conn: asyncpg.Connection, q_clip: str, q_dino: str, q_ratio: float, k: int = 10):
-    """CLIP+DINOv3 앙상블(0.3:0.7)로 재랭킹된 상위 k개 상품 반환."""
-    lo, hi = await _pick_ratio_band(conn, q_ratio)
+async def search(conn: asyncpg.Connection, q_clip: str, q_dino: str, q_ratio: float, k: int = 10,
+                 patterns: list[str] | None = None):
+    """CLIP+DINOv3 앙상블(0.3:0.7)로 재랭킹된 상위 k개 상품 반환. patterns 주면 그 카테고리 안에서만."""
+    lo, hi = await _pick_ratio_band(conn, q_ratio, patterns)
     rows = await conn.fetch(
         """
         select id, name, price::float8 as price, storage_path,  -- numeric->Decimal은 json 직렬화 안 됨
@@ -52,10 +57,11 @@ async def search(conn: asyncpg.Connection, q_clip: str, q_dino: str, q_ratio: fl
                ($3 * (1 - (embedding_clip <=> $1))) + ($4 * (1 - (embedding_dino <=> $2))) as score
         from products
         where status = 'active' and ratio between $5 and $6
+          and ($8::text[] is null or name like any($8::text[]))
         order by score desc
         limit $7
         """,
-        q_clip, q_dino, CLIP_WEIGHT, DINO_WEIGHT, lo, hi, k,
+        q_clip, q_dino, CLIP_WEIGHT, DINO_WEIGHT, lo, hi, k, patterns,
     )
     return [dict(r) for r in rows]
 

@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>오늘의집 - 그림으로 찾기</title>
-<link rel="stylesheet" href="style.css?v=14">
+<link rel="stylesheet" href="style.css?v=22">
 </head>
 <body>
 
@@ -191,9 +191,15 @@
             <input type="color" id="color" value="#1a1a1a" aria-label="색상 (준비 중)" aria-disabled="true" tabindex="-1">
           </span>
           <input type="range" id="size" min="1" max="24" value="6" aria-label="굵기">
-          <button class="clear" id="clear"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>지우기</button>
+          <div class="toolbar-end"> <!-- 지우기/카테고리/검색을 한 묶음으로 오른쪽 끝에 -->
+          <button class="clear" id="clear"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>전체</button>
+          <!-- 옵션은 presets/presets.js(검색 예시)로 채움 — app.js loadPresets() -->
+          <select class="category" id="category" aria-label="카테고리">
+            <option value="">전체 카테고리</option>
+          </select>
           <button class="search-btn" id="searchBtn" disabled>
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg>검색하기</button>
+          </div>
         </div>
       </section>
 
@@ -244,6 +250,6 @@
   </div>
 </div>
 
-<script src="app.js?v=14"></script>
+<script src="app.js?v=22"></script>
 </body>
 </html>
