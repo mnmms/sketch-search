@@ -6,4 +6,5 @@
 !backend/requirements-*.txt
 !analysis/*.py
 !analysis/pidinet
+!analysis/checkpoints
 **/__pycache__
