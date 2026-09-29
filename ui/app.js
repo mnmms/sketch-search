@@ -149,6 +149,7 @@
   const btn = $("searchBtn");
   const btnHTML = btn.innerHTML;
   let reqId = 0, lastDetail = null;
+  let currentFullItems = [], currentShowSim = false;
 
   /** 결과 영역 상태: idle | loading | done | empty | error */
   function setState(state, info = {}) {
@@ -168,11 +169,15 @@
     if (state === "idle") {            // 검색 전: 전체 상품(추천) 목록
       $("resultTitle").textContent = "이런 상품을 찾을 수 있어요";
       $("resultCount").textContent = "";
-      renderProducts(MOCK, false);
+      currentFullItems = MOCK_MORE; currentShowSim = false;
+      renderProducts(currentFullItems.slice(0, VISIBLE_INITIAL), currentShowSim);
+      $("moreLink").hidden = false;
     } else if (state === "done") {     // 검색 후: 유사도 순 결과
       $("resultTitle").textContent = "검색 결과";
       $("resultCount").textContent = `${info.items.length}개`;
-      renderProducts(info.items, true);
+      currentFullItems = info.items; currentShowSim = true;
+      renderProducts(currentFullItems.slice(0, VISIBLE_INITIAL), currentShowSim);
+      $("moreLink").hidden = currentFullItems.length <= VISIBLE_INITIAL;
     } else {
       $("resultTitle").textContent = state === "empty" ? "검색 결과가 없어요" : "검색에 실패했어요";
       $("resultCount").textContent = "";
@@ -269,25 +274,79 @@
     ["직사각 펜던트 조명", "249,000원", "4.7 (513)", "#efe9df", "#cbbfa8", "bar", .80],
   ].map(([name, price, rating, a, b, kind, sim]) => ({ name, price, rating, a, b, kind, sim }));
 
+  // "더보기" 누르면 20개까지 보여주기 위한 확장 목업(실서비스면 검색 API가 더 많이 반환).
+  // MOCK 6개를 순환시키면서 가격/평점/유사도만 살짝 바꿔 20개를 채운다.
+  const VISIBLE_INITIAL = 6, VISIBLE_MORE = 20;
+  function expandMock(base, n) {
+    return Array.from({ length: n }, (_, i) => {
+      const src = base[i % base.length];
+      const variant = Math.floor(i / base.length);
+      return {
+        ...src,
+        name: variant ? `${src.name} ${variant + 1}` : src.name,
+        sim: Math.max(0.5, src.sim - variant * 0.05 - (i % base.length) * 0.002),
+      };
+    });
+  }
+  const MOCK_MORE = expandMock(MOCK, VISIBLE_MORE);
+
   /**
-   * 검색 API 자리. 지금은 지연을 흉내 내는 목업.
-   * 서버 세팅 후 fetch로 교체 (detail = {queryType, image}). 주소에 ?mock=empty / ?mock=error 로 상태 확인 가능.
+   * 검색 API. backend(POST /jobs -> GET /jobs/{id} 폴링) 호출, 로그인 없음.
+   * API 주소는 ?api= 로 바꿀 수 있음(기본 docker compose의 127.0.0.1:8010).
+   * 목업으로 상태 확인: ?mock=done / ?mock=empty / ?mock=error
    */
-  async function searchApi(detail) {
-    await new Promise((r) => setTimeout(r, 1600));
-    const mode = new URLSearchParams(location.search).get("mock");
-    if (mode === "error") throw new Error("mock error");
-    return mode === "empty" ? [] : MOCK;
+  const params = new URLSearchParams(location.search);
+  const API_BASE = params.get("api") || "http://127.0.0.1:8010";
+
+  async function realSearchApi(detail) {
+    const blob = typeof detail.image === "string" ? await (await fetch(detail.image)).blob() : detail.image;
+    const form = new FormData();
+    form.append("file", blob, blob.name || "sketch.png");
+    const res = await fetch(`${API_BASE}/jobs?job_type=sketch_search`, { method: "POST", body: form });
+    if (!res.ok) throw new Error(`POST /jobs ${res.status}`);
+    const { job_id } = await res.json();
+    for (let i = 0; i < 90; i++) {                 // 1초 간격, 최대 90초(워커 콜드스타트 고려)
+      await new Promise((r) => setTimeout(r, 1000));
+      const job = await (await fetch(`${API_BASE}/jobs/${job_id}`)).json();
+      if (job.status === "failed") throw new Error(job.error_message);
+      if (job.status === "done") {
+        return job.result.matches.map((m) => ({
+          name: m.name || `상품 #${m.id}`,
+          price: m.price != null ? `${Math.round(m.price).toLocaleString()}원` : "",
+          rating: "",
+          sim: m.score,
+          image_url: m.image_url,
+        }));
+      }
+    }
+    throw new Error("검색 시간 초과");
   }
 
+  async function searchApi(detail) {
+    const mode = params.get("mock");
+    if (!mode) return realSearchApi(detail);
+    await new Promise((r) => setTimeout(r, 1600));
+    if (mode === "error") throw new Error("mock error");
+    return mode === "empty" ? [] : MOCK_MORE;
+  }
+
+  $("moreLink").addEventListener("click", (e) => {
+    e.preventDefault();
+    renderProducts(currentFullItems, currentShowSim);
+    $("moreLink").hidden = true;
+  });
+
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`); // 상품명은 판매자 입력이라 이스케이프
   function renderProducts(items, showSim) {
     grid.innerHTML = items.map((it) => `
     <a class="card" href="#">
-      <div class="thumb" style="--a:${it.a};--b:${it.b}">${lamps[it.kind] || ""}
+      <div class="thumb" style="--a:${it.a};--b:${it.b}">${it.image_url
+        ? `<img src="${esc(it.image_url)}" alt="" style="width:100%;height:100%;object-fit:contain;background:#fff">`
+        : lamps[it.kind] || ""}
         ${showSim ? `<span class="sim">유사도 ${Math.round(it.sim * 100)}%</span>` : ""}
         <svg class="heart" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 20s-7-4.4-7-10a4 4 0 017-2.6A4 4 0 0119 10c0 5.600-7 10-7 10z"/></svg>
       </div>
-      <div class="name">${it.name}</div><div class="price">${it.price}</div><div class="rate">${it.rating}</div>
+      <div class="name">${esc(it.name)}</div><div class="price">${esc(it.price)}</div><div class="rate">${esc(it.rating)}</div>
     </a>`).join("");
   }
 
