@@ -83,39 +83,87 @@ body.modal-open { overflow: hidden; }
 /* modal */
 .overlay { position: fixed; inset: 0; background: rgba(40,44,52,.45); z-index: 100; display: flex; align-items: flex-start; justify-content: center; overflow-y: auto; padding: 40px 20px; }
 .overlay[hidden] { display: none; }
-.modal { position: relative; width: 1100px; max-width: 100%; background: #fff; border-radius: 18px; padding: 26px 26px 24px; box-shadow: 0 20px 60px rgba(0,0,0,.25); }
-.modal-close { position: absolute; top: 26px; right: 26px; width: 30px; height: 30px; display: flex; align-items: center; justify-content: center; }
-.modal-head { display: flex; gap: 16px; align-items: flex-start; }
-.head-ico { margin-top: 4px; }
-.modal-head h2 { font-size: 24px; font-weight: 700; line-height: 1.2; }
-.lead { font-size: 15px; font-weight: 600; margin-top: 4px; }
-.sub { font-size: 12.5px; color: var(--gray); margin-top: 3px; }
+.modal { position: relative; width: 1300px; max-width: 100%; background: #fff; border-radius: 18px; overflow: hidden; box-shadow: 0 20px 60px rgba(0,0,0,.25); }
+.modal-head { display: flex; gap: 14px; align-items: center; padding: 20px 26px; background: linear-gradient(180deg, #f2f6ff, #eaf1ff); border-bottom: 1px solid #e0e9fb; }
+.head-badge { flex-shrink: 0; width: 46px; height: 46px; border-radius: 13px; background: linear-gradient(155deg, var(--blue), var(--blue-dark)); display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 10px rgba(59,111,216,.25); }
+.head-text { min-width: 0; }
+.modal-head h2 { font-size: 21px; font-weight: 800; line-height: 1.25; letter-spacing: -.2px; }
+.modal-head .sub { font-size: 15px; color: #5c6272; margin-top: 3px; }
+.modal-close { flex-shrink: 0; margin-left: auto; width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: rgba(255,255,255,.6); }
+.modal-close:hover { background: #fff; }
 
-.modal-body { display: grid; grid-template-columns: 1fr 432px; gap: 16px; margin-top: 18px; }
+.modal-content { padding: 20px 26px 24px; }
+.modal-body { display: grid; grid-template-columns: 1fr 432px; gap: 16px; }
 .panel { border: 1px solid #e8ebf0; border-radius: 12px; padding: 12px; background: #fff; }
 .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; background: #f1f2f4; border-radius: 10px; padding: 0; }
 .tab { height: 40px; border-radius: 10px; font-size: 14px; display: flex; align-items: center; justify-content: center; gap: 8px; color: #666; border: 1px solid transparent; }
 .tab.active { background: #fff; border-color: var(--blue); color: var(--blue-dark); font-weight: 600; }
 
-.stage { position: relative; margin-top: 12px; height: 268px; border: 1.5px dashed #cfd6e3; border-radius: 10px; background: #fff; overflow: hidden; }
+.stage { position: relative; margin-top: 12px; height: 350px; border: 1.5px dashed #cfd6e3; border-radius: 10px; background: #fff; overflow: hidden; }
+/* 격자: 그리기 가이드용 시각 안내선일 뿐, 캔버스 픽셀에는 그려지지 않아 검색 이미지에 섞이지 않는다 */
+.stage.grid-on { background-image: linear-gradient(#e4e8f0 1px, transparent 1px), linear-gradient(90deg, #e4e8f0 1px, transparent 1px); background-size: 24px 24px; }
 .stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: crosshair; }
 .placeholder { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; pointer-events: none; text-align: center; }
 .placeholder b { font-size: 14px; margin-top: 4px; }
 .placeholder span { font-size: 12px; color: #9098a5; line-height: 1.5; }
 .placeholder.hidden { display: none; }
 
-.upload-zone { margin-top: 12px; height: 268px; border: 1.5px dashed #cfd6e3; border-radius: 10px; display: flex; align-items: center; justify-content: center; cursor: pointer; overflow: hidden; }
+.upload-zone { margin-top: 12px; height: 350px; border: 1.5px dashed #cfd6e3; border-radius: 10px; display: flex; align-items: center; justify-content: center; cursor: pointer; overflow: hidden; }
 .upload-zone[hidden] { display: none; }
 .upload-zone.drag { background: #f3f7ff; border-color: var(--blue); }
 .upload-empty { display: flex; flex-direction: column; align-items: center; gap: 6px; }
 .upload-empty b { font-size: 14px; } .upload-empty span { font-size: 12px; color: #9098a5; }
 .upload-zone img { max-width: 100%; max-height: 100%; object-fit: contain; }
 
+/* 커스텀 툴팁: 시스템 기본 title 툴팁 대신 이 UI 톤에 맞춘 말풍선. data-tooltip 속성만 달면 적용됨.
+   버튼 아래쪽에 띄운다 — 위쪽엔 도형/지우개 플라이아웃 팝업이 뜨는 자리라 겹치면 가려짐. */
+[data-tooltip] { position: relative; }
+[data-tooltip]::after {
+  content: attr(data-tooltip);
+  position: absolute; left: 50%; top: calc(100% + 10px); transform: translate(-50%, -4px);
+  width: max-content; max-width: 200px;
+  background: #24272e; color: #fff; font-size: 11.5px; font-weight: 500; line-height: 1.45; text-align: center;
+  padding: 7px 10px; border-radius: 7px; box-shadow: 0 6px 16px rgba(0,0,0,.2);
+  opacity: 0; pointer-events: none; transition: opacity .15s ease, transform .15s ease; z-index: 30;
+}
+[data-tooltip]::before {
+  content: ""; position: absolute; left: 50%; top: calc(100% + 4px); transform: translate(-50%, -4px);
+  border: 5px solid transparent; border-bottom-color: #24272e;
+  opacity: 0; pointer-events: none; transition: opacity .15s ease; z-index: 30;
+}
+[data-tooltip]:hover::after, [data-tooltip]:hover::before,
+[data-tooltip]:focus-visible::after, [data-tooltip]:focus-visible::before { opacity: 1; transform: translate(-50%, 0); }
+
 .toolbar { display: flex; align-items: center; gap: 8px; margin-top: 12px; }
 .tool { width: 36px; height: 36px; border: 1px solid #e3e6ec; border-radius: 8px; display: flex; align-items: center; justify-content: center; color: #555; background: #fff; }
 .tool.active { border-color: var(--blue); color: var(--blue-dark); background: #eef4ff; }
 .tool:disabled { opacity: .4; cursor: default; }
-#color { -webkit-appearance: none; appearance: none; width: 30px; height: 30px; border: 0; border-radius: 50%; padding: 0; margin: 0 6px; background: none; cursor: pointer; }
+
+/* 도구 플라이아웃: 지우개/도형처럼 한 아이콘에 여러 방식이 묶여 있을 때.
+   메인 버튼을 누르면 마지막(또는 기본) 방식이 바로 적용되고, 위에 선택 팝업이 뜬다. */
+.tool-flyout { position: relative; }
+.tool-flyout .tool { position: relative; }
+/* 모서리 삼각 배지: "여기 더 고를 게 있어요" 표시(화살표 대신 접힌 모서리 느낌).
+   실제 엘리먼트(.corner-badge)로 만든다 — 이 버튼엔 data-tooltip도 있어서 ::after/::before를
+   쓰면 툴팁 말풍선·화살표와 가상요소가 겹쳐 깨진다(버그로 확인됨). */
+.corner-badge {
+  position: absolute; right: 0; bottom: 0; width: 0; height: 0; pointer-events: none;
+  border-style: solid; border-width: 0 0 7px 7px; border-color: transparent transparent #a7afbd transparent;
+  border-bottom-right-radius: 7px;
+}
+.tool-flyout .tool.active .corner-badge { border-bottom-color: var(--blue-dark); }
+.tool-popover {
+  position: absolute; left: 50%; bottom: calc(100% + 9px); transform: translateX(-50%);
+  display: flex; gap: 6px; background: #fff; border: 1px solid #e3e6ec; border-radius: 11px;
+  padding: 6px; box-shadow: 0 10px 24px rgba(20,30,50,.16); z-index: 25;
+}
+.tool-popover::after { /* 말풍선 꼬리 */
+  content: ""; position: absolute; left: 50%; top: 100%; transform: translateX(-50%);
+  border: 6px solid transparent; border-top-color: #fff; filter: drop-shadow(0 2px 1px rgba(20,30,50,.06));
+}
+.tool-popover .tool-option { width: 32px; height: 32px; }
+.color-wrap { display: inline-flex; margin: 0 6px; cursor: not-allowed; } /* 팔레트(다른 색상)는 준비 중 — 검정만 지원. 회색 처리 대신 커서+툴팁으로만 안내 */
+#color { -webkit-appearance: none; appearance: none; width: 30px; height: 30px; border: 0; border-radius: 50%; padding: 0; background: none; cursor: pointer; pointer-events: none; } /* 실제 클릭은 막고(색은 그대로 검게 보임) 호버는 .color-wrap이 받는다 */
 #color::-webkit-color-swatch-wrapper { padding: 0; } #color::-webkit-color-swatch { border: 0; border-radius: 50%; }
 #color::-moz-color-swatch { border: 0; border-radius: 50%; }
 #size { width: 120px; accent-color: var(--blue); }
@@ -136,7 +184,7 @@ body.modal-open { overflow: hidden; }
 .ex svg { width: 56px; height: 56px; fill: none; stroke: #444; stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round; }
 figcaption { font-size: 11px; margin-top: 6px; color: #444; }
 .examples-search { padding: 4px 2px 0; }
-.dev-note { margin-top: 8px; color: #e02020; font-size: 12px; font-weight: 700; line-height: 1.4; } /* 임시: 협업자 안내용, 확정 후 삭제 */
+.dev-note { color: #ccc; font-size: 12px; font-weight: 400; }
 .chips-wrap { position: relative; margin-top: 10px; }
 .chips { display: flex; gap: 8px; overflow-x: auto; scroll-snap-type: x proximity; padding: 2px 2px 8px; scrollbar-width: thin; }
 .chips::-webkit-scrollbar { height: 6px; } .chips::-webkit-scrollbar-thumb { background: #cfd5e0; border-radius: 3px; }
@@ -170,8 +218,6 @@ figcaption { font-size: 11px; margin-top: 6px; color: #444; }
 .card .heart { position: absolute; top: 8px; right: 8px; color: #fff; opacity: .9; }
 .card .name { font-size: 12px; margin-top: 8px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .card .price { font-size: 13px; font-weight: 700; margin-top: 4px; }
-.card .rate { font-size: 11px; color: #888; margin-top: 3px; }
-.card .rate::before { content: "★ "; color: #ffb400; }
 
 .result-count { margin-left: 8px; font-size: 13px; color: var(--gray); margin-right: auto; }
 .results-head h3 { flex-shrink: 0; }

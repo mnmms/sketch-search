@@ -24,3 +24,10 @@ def upload_image(bucket: str, content: bytes, content_type: str, prefix: str = "
     path = f"{prefix}{uuid.uuid4().hex}.{ext}"
     get_client().storage.from_(bucket).upload(path, content, {"content-type": content_type})
     return path
+
+
+def signed_urls(bucket: str, paths: list[str], expires_in: int = 3600) -> list[str]:
+    """private 버킷 경로들 -> 브라우저에서 바로 열 수 있는 signed URL(입력 순서 유지)."""
+    if not paths:
+        return []
+    return [item["signedURL"] for item in get_client().storage.from_(bucket).create_signed_urls(paths, expires_in)]
