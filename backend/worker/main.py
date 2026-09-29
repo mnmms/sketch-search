@@ -26,6 +26,7 @@ else:
     raise RuntimeError("analysis/ 디렉터리를 못 찾음 (pipeline.py 등 필요)")
 
 from shared import pgmq
+from shared.categories import name_patterns
 from shared.config import load_settings
 from worker.model_loader import configure_cache_dirs, load_models
 from worker.pipeline import process_product_ingest, process_sketch_search, search
@@ -38,7 +39,7 @@ log = logging.getLogger("worker")
 async def handle_sketch_search(conn: asyncpg.Connection, body: dict, clip_embed_query, dinov3_embed) -> dict:
     image_bytes = download_image(get_client(), body["sketch_path"], bucket="sketch-uploads")
     q_clip, q_dino, q_ratio = process_sketch_search(image_bytes, clip_embed_query, dinov3_embed)
-    results = await search(conn, q_clip, q_dino, q_ratio, k=10)
+    results = await search(conn, q_clip, q_dino, q_ratio, k=10, patterns=name_patterns(body.get("category")))
     return {"matches": results}
 
 

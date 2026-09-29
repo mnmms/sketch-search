@@ -351,7 +351,7 @@
   }
 
   btn.addEventListener("click", async () => {
-    const detail = { image: activeTab === "draw" ? await sketchBlob() : uploadFile };
+    const detail = { image: activeTab === "draw" ? await sketchBlob() : uploadFile, category: $("category").value };
     document.dispatchEvent(new CustomEvent("sketch:search", { detail })); // 외부 연동용 훅
     runSearch(detail);
   });
@@ -393,6 +393,9 @@
       if (p.enabled) b.addEventListener("click", () => loadPreset(p, b));
       else { b.disabled = true; b.title = "준비 중이에요"; }
       chips.appendChild(b);
+      const opt = new Option(p.enabled ? p.label : `${p.label} (준비 중)`, p.id); // 값(id)은 backend/shared/categories.py 키와 같음
+      opt.disabled = !p.enabled;                                                  // 검색 예시와 같이 비활성
+      $("category").add(opt);
     });
     syncArrows();
   }
@@ -455,7 +458,9 @@
 
     const form = new FormData();
     form.append("file", detail.image, detail.image.name || "sketch.png");
-    const res = await fetch(`${API_BASE}/jobs?job_type=sketch_search`, { method: "POST", body: form });
+    const q = new URLSearchParams({ job_type: "sketch_search" });
+    if (detail.category) q.set("category", detail.category);   // 빈 값 = 전체 카테고리
+    const res = await fetch(`${API_BASE}/jobs?${q}`, { method: "POST", body: form });
     if (!res.ok) throw new Error(`POST /jobs ${res.status}: ${await res.text()}`);
     const { job_id } = await res.json();
 

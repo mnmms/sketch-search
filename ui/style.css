@@ -134,7 +134,7 @@ body.modal-open { overflow: hidden; }
 [data-tooltip]:hover::after, [data-tooltip]:hover::before,
 [data-tooltip]:focus-visible::after, [data-tooltip]:focus-visible::before { opacity: 1; transform: translate(-50%, 0); }
 
-.toolbar { display: flex; align-items: center; gap: 8px; margin-top: 12px; }
+.toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; } /* 좁으면 지우기/카테고리/검색이 다음 줄로 */
 .tool { width: 36px; height: 36px; border: 1px solid #e3e6ec; border-radius: 8px; display: flex; align-items: center; justify-content: center; color: #555; background: #fff; }
 .tool.active { border-color: var(--blue); color: var(--blue-dark); background: #eef4ff; }
 .tool:disabled { opacity: .4; cursor: default; }
@@ -167,8 +167,10 @@ body.modal-open { overflow: hidden; }
 #color::-webkit-color-swatch-wrapper { padding: 0; } #color::-webkit-color-swatch { border: 0; border-radius: 50%; }
 #color::-moz-color-swatch { border: 0; border-radius: 50%; }
 #size { width: 120px; accent-color: var(--blue); }
-.clear { margin-left: auto; height: 36px; padding: 0 16px; border: 1px solid #e3e6ec; border-radius: 8px; display: flex; align-items: center; gap: 6px; font-size: 13px; color: #444; }
-.search-btn { height: 36px; padding: 0 16px; border: 1px solid transparent; border-radius: 8px; flex-shrink: 0; background: var(--blue); color: #fff; font-size: 13px; font-weight: 700; display: flex; align-items: center; gap: 6px; }
+.toolbar-end { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+.clear { height: 36px; padding: 0 16px; border: 1px solid #e3e6ec; border-radius: 8px; display: flex; align-items: center; gap: 6px; font-size: 13px; color: #444; flex-shrink: 0; white-space: nowrap; }
+.category { height: 36px; padding: 0 10px; border: 1px solid #e3e6ec; border-radius: 8px; background: #fff; font-size: 13px; color: #444; flex-shrink: 0; }
+.search-btn { height: 36px; padding: 0 16px; border: 1px solid transparent; border-radius: 8px; flex-shrink: 0; white-space: nowrap; background: var(--blue); color: #fff; font-size: 13px; font-weight: 700; display: flex; align-items: center; gap: 6px; }
 .search-btn:hover:not(:disabled) { background: var(--blue-dark); }
 .search-btn:disabled { background: #c9d6f2; cursor: default; }
 .toolbar.disabled { opacity: .35; pointer-events: none; }

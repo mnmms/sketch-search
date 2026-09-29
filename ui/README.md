@@ -64,5 +64,5 @@ python -m http.server 5173 --directory ui
 피드백("모달이어도 제목 형태가 딱 들어갔으면")에 따라 헤더를 분리된 바(band)로 구성했다: 옅은 파란 배경 + 하단 구분선(`.modal-head`), 원형 색 배지 아이콘(`.head-badge`), 제목(굵게)+통합 부제 한 줄, 닫기 버튼은 헤더 세로 중앙 정렬. 본문(`.modal-body`, 결과 영역)은 `.modal-content`로 감싸 헤더와 분리했다.
 
 ## 파일
-- `index.html` 마크업 / `style.css` 스타일 / `app.js` 모달·캔버스(펜·지우개·색·굵기·undo/redo·지우기)·업로드·결과 카드
+- `index.html` 마크업 / `style.css` 스타일 / `app.js` 모달·캔버스(펜·지우개·색·굵기·undo/redo·전체)·업로드·결과 카드
 - `../.claude/launch.json`의 `ui` 항목은 미리보기 서버용(다른 서버 설정과 충돌하면 삭제해도 됨)
