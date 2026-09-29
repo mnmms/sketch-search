@@ -49,6 +49,15 @@ MIN_CANDIDATES_PCT = 0.15  # 카탈로그 크기에 비례한 최소 후보수(�
                             # 필터탈락이 급증(1/18->10/18)하는 문제 확인 -> 비율 기반으로 전환(eval_filter_scale.py)
 SMALL_CATALOG_THRESHOLD = 200  # 이 이하 규모는 고정값(15)이 최적, 초과하면 퍼센트 기반으로 전환
 WIDEN_STEPS = (0.2, 0.35, 0.6, 1.0)  # 순서대로 시도, 그래도 부족하면 마지막엔 필터 없이 진행
+
+# 단스탠드는 손그림이 실물보다 세로로 좁게(비율<1) 그려지는 경향이 강해서(실측: 상품은 비율>1인데
+# 쿼리는 0.67~0.92) 기본 WIDEN_STEPS(최대 2배)로는 필터탈락이 잦았다(820개 카탈로그 112개 표본
+# 기준 14/112). tol 상한을 4배(2.0)까지 늘리고 policy="widest"(조건을 만족하는 가장 넓은 tol
+# 선택)로 이 카테고리만 바꾸면 필터탈락 0건, Top-5 34.8%->42.0%로 오히려 개선됨(다른 카테고리는
+# 안 건드리므로 회귀 없음). last_step_exception은 스텝이 늘어나면 반대로 나빠짐 -- "마지막 스텝은
+# 멈추는 조건으로 안 침" 특성상 스텝 추가가 무필터 폴백 대신 진짜 필터링을 발동시켜버림.
+WIDE_TOL_STEPS = (0.2, 0.35, 0.6, 1.0, 1.5, 2.0)
+WIDE_TOL_CATEGORIES = {"단스탠드"}
 CLIP_WEIGHT = 1.0  # HOG 앙상블용 가중치(실제 손그림엔 역효과라 DEFAULT_USE_ENSEMBLE=False로 꺼둠)
 DEFAULT_USE_ENSEMBLE = False  # CLIP+HOG 앙상블 (기본 꺼짐)
 
@@ -348,7 +357,8 @@ def search(df: pd.DataFrame, X: np.ndarray, H: np.ndarray, R: np.ndarray, sketch
            use_raw_blend: bool = DEFAULT_USE_RAW_BLEND, raw_weight: float = RAW_WEIGHT,
            RC: np.ndarray | None = None, RD: np.ndarray | None = None,
            sort_by_price: bool = False, query_type: str = "sketch", pidinet_model: torch.nn.Module | None = None,
-           dino_backbone: str = DEFAULT_DINO_BACKBONE, D3: np.ndarray | None = None):
+           dino_backbone: str = DEFAULT_DINO_BACKBONE, D3: np.ndarray | None = None,
+           category: str | None = None):
     """속성 필터(비율, 부족하면 자동 완화) -> 후보군 좁힘 -> CLIP(+DINOv2/HOG 앙상블)로 재랭킹.
 
     use_dino_ensemble=True(기본값)면 CLIP+DINOv2 앙상블(실제 손그림 17개 기준 최고 성능,
@@ -384,6 +394,10 @@ def search(df: pd.DataFrame, X: np.ndarray, H: np.ndarray, R: np.ndarray, sketch
 
     dino_weight를 안 넘기면(None, 기본값) backbone에 맞는 튜닝된 가중치를 자동으로 쓴다
     (dinov2->0.3, dinov3->0.7). 직접 값을 넘기면 그 값을 그대로 쓴다.
+
+    category를 넘기면(예: narrow_by_category로 카탈로그를 좁힐 때 쓴 카테고리명) WIDE_TOL_CATEGORIES에
+    속하는 경우 속성 필터의 widen_policy/steps를 그 카테고리에 맞게 자동으로 바꾼다(현재는 "단스탠드"만
+    해당, widen_policy 인자로 넘긴 값을 덮어씀 -- 위 WIDE_TOL_STEPS 주석 참고).
     """
     if dino_weight is None:
         dino_weight = DINOV3_WEIGHT if dino_backbone == "dinov3" else DINO_WEIGHT
@@ -405,10 +419,17 @@ def search(df: pd.DataFrame, X: np.ndarray, H: np.ndarray, R: np.ndarray, sketch
     else:
         min_candidates = max(MIN_CANDIDATES, int(MIN_CANDIDATES_PCT * len(R)))
 
+    if category in WIDE_TOL_CATEGORIES:
+        widen_policy = "widest"
+        widen_steps = WIDE_TOL_STEPS
+    else:
+        widen_steps = WIDEN_STEPS
+
     if use_soft_ratio:
         keep, used_tolerance = np.arange(len(df)), None
     elif use_attribute_filter:
-        keep, used_tolerance = _filter_with_widening(R, q_ratio, min_candidates=min_candidates, policy=widen_policy)
+        keep, used_tolerance = _filter_with_widening(R, q_ratio, min_candidates=min_candidates,
+                                                       steps=widen_steps, policy=widen_policy)
     else:
         keep, used_tolerance = np.arange(len(df)), None
 

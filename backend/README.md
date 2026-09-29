@@ -74,6 +74,15 @@ replica끼리 공유되고, 첫 워커가 다운로드하면 나머지는 filelo
     쿼리 정규화는 Otsu, product_ingest는 스케치화 생략)에서 PiDiNet을 호출하는 지점이 없음 --
     오프라인 실험(`analysis/`)에서 카탈로그 인덱스를 미리 만들 때만 쓰던 게 남아있는 것으로 보임.
     안 쓸 거면 Model Loader에서 빼서 워커 시작 시간을 줄이는 게 맞음(모델 확정 후 재확인)
+- **CLIP 쿼리 어댑터(ProjectionHead)가 카테고리 구분 없이 모든 손그림 검색에 적용됨** --
+  `worker/model_loader.py`가 `analysis/checkpoints/projection_head_stand.pt`(장/단스탠드
+  손그림 233개 + 합성데이터로 학습, `analysis/train_adapter_stand.py`)를 로드해서 CLIP 쿼리
+  임베딩에만 씀(카탈로그 임베딩은 원본 그대로 -- 비대칭 설계). 장/단스탠드 카탈로그로만 학습됐고
+  다른 카테고리(펜던트/벽등 등) 쿼리에서는 효과 검증 안 됨 -- 지금은 요청에 카테고리 정보가 없어서
+  분기를 못 걸어놓은 상태. 체크포인트 없으면 자동으로 원본 CLIP으로 폴백함(`_load_clip_adapter`가
+  None 반환). val 46개 기준 검증 수치는 `EXPERIMENTS.md`(평균순위 687->395, Top-5/10 6.5%->8.7%,
+  Top-1은 오히려 소폭 하락) -- 표본이 작아 신뢰구간이 넓음, 카테고리 필터링 가능해지면 스탠드
+  쿼리에만 적용하도록 좁히는 게 맞음
 - pgvector `ivfflat` 인덱스는 현재 **검색 쿼리에서 안 쓰임** -- `search()`가 CLIP/DINOv3 가중합
   점수로 정렬해서 단일 `<=>` 정렬이 아니므로 순차 스캔. 게다가 빈 테이블에서 생성돼 centroid도
   무의미(`lists=100`은 임의값). 규모 커지면 쿼리 구조부터 재검토 필요

@@ -7,16 +7,18 @@
 """
 
 import json
+import os
 from contextlib import asynccontextmanager
 
 from fastapi import Depends, FastAPI, HTTPException, UploadFile
+from fastapi.middleware.cors import CORSMiddleware
 from slowapi import Limiter, _rate_limit_exceeded_handler
 from slowapi.errors import RateLimitExceeded
 from slowapi.util import get_remote_address
 from starlette.requests import Request
 
 from api import db, storage
-from api.auth import get_current_user_id
+from api.auth import get_current_user_id, get_optional_user_id
 from api.schemas import JobCreateResponse, JobStatusResponse, ProductOut, ProductStatusUpdate
 from shared import pgmq
 from shared.config import load_settings
@@ -38,6 +40,13 @@ async def lifespan(app: FastAPI):
 app = FastAPI(title="FurniSketch API", lifespan=lifespan)
 app.state.limiter = limiter
 app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
+# ui/ 정적 페이지(python -m http.server 5173)에서 직접 호출할 수 있게 허용. 배포 시 CORS_ORIGINS로 교체.
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=os.environ.get("CORS_ORIGINS", "http://localhost:5173,http://127.0.0.1:5173").split(","),
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 
 async def _read_validated_image(file: UploadFile) -> tuple[bytes, str]:
@@ -55,10 +64,12 @@ async def create_job(
     request: Request,
     job_type: str,
     file: UploadFile,
-    user_id: str = Depends(get_current_user_id),
+    user_id: str | None = Depends(get_optional_user_id),
 ):
     if job_type not in ("sketch_search", "product_ingest"):
         raise HTTPException(status_code=400, detail="job_type은 sketch_search 또는 product_ingest만 허용")
+    if job_type == "product_ingest" and user_id is None:  # 검색은 로그인 없이 허용, 판매자 등록은 소유자 필요
+        raise HTTPException(status_code=401, detail="product_ingest는 로그인 필요")
 
     content, content_type = await _read_validated_image(file)
     pool = db.get_pool()
@@ -101,20 +112,29 @@ async def create_job(
 
 
 @app.get("/jobs/{job_id}", response_model=JobStatusResponse)
-async def get_job(job_id: str, user_id: str = Depends(get_current_user_id)):
+async def get_job(job_id: str, user_id: str | None = Depends(get_optional_user_id)):
     pool = db.get_pool()
     async with pool.acquire() as conn:
+        # sketch_search 결과는 추측 불가한 job id(UUID)만 알면 조회 가능(상품 목록뿐이라 민감정보 없음)
         row = await conn.fetchrow(
-            "select id, job_type, status, result, error_message from jobs where id = $1 and user_id = $2",
+            """select id, job_type, status, result, error_message from jobs
+               where id = $1 and (job_type = 'sketch_search' or user_id = $2)""",
             job_id, user_id,
         )
     if row is None:
         raise HTTPException(status_code=404, detail="job 없음")
+    result = json.loads(row["result"]) if row["result"] else None
+    if result and "matches" in result:
+        # 상품 이미지는 private 버킷이라 조회 시점에 signed URL을 붙여줌(결과에 저장하면 만료됨)
+        matches = result["matches"]
+        urls = storage.signed_urls(settings.product_bucket, [m["storage_path"] for m in matches])
+        for m, url in zip(matches, urls):
+            m["image_url"] = url
     return JobStatusResponse(
         job_id=str(row["id"]),
         job_type=row["job_type"],
         status=row["status"],
-        result=json.loads(row["result"]) if row["result"] else None,
+        result=result,
         error_message=row["error_message"],
     )
 

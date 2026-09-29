@@ -5,9 +5,9 @@
 
 ## 상태
 - 검색은 `backend/` API(FastAPI + pgmq 워커)에 연동돼 있다. 흐름은 아래 "서버 연동" 참고.
-- **인증은 임시 처리**다. 로그인 UI가 없어서 Supabase access token을 localStorage에 직접 넣어 쓴다(로그인은 추후 구현).
+- **구매자 검색은 로그인 없음**. API가 `sketch_search`를 인증 없이 받는다(판매자 API만 인증 필요).
 - 검색 전 상품 목록은 여전히 목업이다. 서버에 공개 상품 목록 API가 없고, `GET /products`는 판매자 본인 상품 전용이다.
-- 상품 이미지는 placeholder(그라데이션·아이콘)다. 검색 결과에는 private 버킷 경로(`storage_path`)만 있고, 브라우저에서 바로 쓸 수 있는 이미지 URL은 없다.
+- 검색 결과 카드는 실제 상품 사진을 보여준다(API가 `image_url`에 private 버킷 signed URL(1시간)을 붙여줌). 검색 전 목업 카드는 placeholder(그라데이션·아이콘).
 
 ## 로컬 확인
 ```bash
@@ -16,16 +16,13 @@ python -m http.server 5173 --directory ui
 → http://127.0.0.1:5173 (데스크톱 전용, min-width 1240px)
 
 - 서버 없이 UI만 볼 때: 주소 뒤에 `?mock=done` / `?mock=empty` / `?mock=error`
-- 실제 서버로 검색할 때: `backend/`를 띄운 뒤(`backend/README.md`) 브라우저 콘솔에서 토큰을 넣는다.
-  ```js
-  localStorage.setItem("furnisketch_token", "<Supabase access_token>")
-  ```
-  서버 주소는 `app.js`의 `API_BASE`(기본값 `http://127.0.0.1:8000`)에서 바꾼다.
+- 실제 서버로 검색할 때: `backend/`를 띄우면 바로 된다(`backend/README.md`). API가 5173 origin을 CORS 허용한다.
+  서버 주소 기본값은 `http://127.0.0.1:8000`, 다른 포트면 주소 뒤에 `?api=http://127.0.0.1:8010`.
 
 ## 서버 연동 (`app.js`의 `searchApi`)
-1. `POST /jobs?job_type=sketch_search`: multipart `file`, `Authorization: Bearer <token>` → `{job_id}`
+1. `POST /jobs?job_type=sketch_search`: multipart `file`(인증 헤더 없음) → `{job_id}`
 2. `GET /jobs/{job_id}`를 1초 간격으로 폴링(최대 60초) → `status`: `pending` → `processing` → `done` | `failed`
-3. `done`이면 `result.matches[]`(`id, name, price, storage_path, clip_sim, dino_sim, score`)를 카드로 렌더링한다. `failed`나 시간 초과면 오류 상태가 된다.
+3. `done`이면 `result.matches[]`(`id, name, price, storage_path, image_url, clip_sim, dino_sim, score`)를 카드로 렌더링한다. `failed`나 시간 초과면 오류 상태가 된다.
 
 - 그리기 탭은 캔버스를 **흰 배경에 합성한 PNG**로 보낸다. 캔버스 배경이 투명이라 그대로 보내면, 서버 정규화(흑백 변환 → Otsu)에서 배경이 검정으로 바뀐다.
 - 업로드 탭은 선택한 파일을 그대로 보낸다. 서버는 jpeg/png/webp와 10MB 이하만 받는다.
@@ -36,7 +33,7 @@ python -m http.server 5173 --directory ui
 "검색하기" 클릭 → 결과 영역 `data-state`가 아래 순서로 바뀐다 (`setState()`).
 `idle`(**검색 전: 전체 상품 목록**, 유사도 없음) → `loading`(버튼 "검색 중..."+스피너, 스켈레톤 카드 6개, job 폴링 중) → `done`(**검색 결과** 카드+개수+유사도 배지) / `empty`(결과 없음 안내) / `error`(실패 안내+다시 시도).
 - 중복 클릭은 버튼 비활성으로 막는다. 이전 요청은 응답을 무시하고 폴링도 멈춘다(`reqId`).
-- 실패 원인(401, CORS, 시간 초과 등)은 화면에는 안 나오고 브라우저 콘솔(`검색 실패:`)에 찍힌다.
+- 실패 원인(CORS, 429 rate limit, 시간 초과 등)은 화면에는 안 나오고 브라우저 콘솔(`검색 실패:`)에 찍힌다.
 - CSS/JS 수정 시 `index.html`의 `?v=` 숫자를 올려 캐시를 우회한다.
 
 ## 프리셋

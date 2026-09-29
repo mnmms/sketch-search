@@ -27,3 +27,8 @@ async def get_current_user_id(authorization: str = Header(...)) -> str:
     except jwt.PyJWTError as e:
         raise HTTPException(status_code=401, detail=f"토큰 검증 실패: {e}")
     return payload["sub"]
+
+
+async def get_optional_user_id(authorization: str | None = Header(None)) -> str | None:
+    """로그인 없는 요청(구매자 검색)은 None. 헤더가 있으면 get_current_user_id와 똑같이 검증."""
+    return None if authorization is None else await get_current_user_id(authorization)

@@ -268,11 +268,9 @@
 
   // ---- 서버 연동 설정 (backend/api/main.py, backend/README.md) ----
   // Windows 로컬은 localhost 대신 127.0.0.1 (backend/README.md "Windows 로컬 주의")
-  const API_BASE = "http://127.0.0.1:8000";
+  // 구매자 검색은 로그인 없음(sketch_search는 API가 인증 없이 허용). 주소에 ?api= 로 서버 주소 변경 가능
+  const API_BASE = new URLSearchParams(location.search).get("api") || "http://127.0.0.1:8000";
   const POLL_MS = 1000, POLL_TIMEOUT_MS = 60000;
-  // 임시 인증: 로그인 UI가 아직 없어서 Supabase access token을 localStorage에 직접 넣어 쓴다. 로그인 구현 시 교체.
-  //   브라우저 콘솔에서: localStorage.setItem("furnisketch_token", "<Supabase access_token>")
-  const getToken = () => { try { return localStorage.getItem("furnisketch_token") || ""; } catch { return ""; } };
 
   // ---- 검색하기 ----
   const results = $("results"), grid = $("resultGrid"), msg = $("resultMsg");
@@ -413,7 +411,7 @@
   };
   // 목업 상품: 검색 전 목록(서버에 공개 상품 목록 API가 없음) + ?mock= 검색 결과.
   // 필드는 서버 검색 결과(result.matches[])와 맞춤: name, price(숫자|null), score(0~1 앙상블 점수)
-  // a/b(썸네일 임시 색), kind(임시 아이콘)는 목업 전용 — 서버 결과엔 공개 이미지 URL이 없어 placeholder로 표시
+  // a/b(썸네일 임시 색), kind(임시 아이콘)는 목업 전용 — 서버 결과는 image_url(signed URL, 1시간)로 실제 사진 표시
   const MOCK = [
     ["루이스폴센 팔라딘 조명", 219000, "#efe8dc", "#d8cbb5", "table", .94],
     ["PH5 펜던트 조명", 395000, "#e6e1d8", "#bdb3a3", "pendant", .91],
@@ -439,10 +437,9 @@
       return mode === "empty" ? [] : MOCK;
     }
 
-    const headers = { Authorization: `Bearer ${getToken()}` };
     const form = new FormData();
     form.append("file", detail.image, detail.image.name || "sketch.png");
-    const res = await fetch(`${API_BASE}/jobs?job_type=sketch_search`, { method: "POST", headers, body: form });
+    const res = await fetch(`${API_BASE}/jobs?job_type=sketch_search`, { method: "POST", body: form });
     if (!res.ok) throw new Error(`POST /jobs ${res.status}: ${await res.text()}`);
     const { job_id } = await res.json();
 
@@ -450,7 +447,7 @@
     while (Date.now() < deadline) {
       await sleep(POLL_MS);
       if (isStale()) return [];
-      const r = await fetch(`${API_BASE}/jobs/${job_id}`, { headers });
+      const r = await fetch(`${API_BASE}/jobs/${job_id}`);
       if (!r.ok) throw new Error(`GET /jobs/${job_id} ${r.status}: ${await r.text()}`);
       const job = await r.json();
       if (job.status === "done") return job.result?.matches || [];
@@ -465,7 +462,9 @@
   function renderProducts(items, showSim) {
     grid.innerHTML = items.map((it) => `
     <a class="card" href="#">
-      <div class="thumb" style="--a:${it.a || "#eceef2"};--b:${it.b || "#dfe3ea"}">${lamps[it.kind] || ""}
+      <div class="thumb" style="--a:${it.a || "#eceef2"};--b:${it.b || "#dfe3ea"}">${it.image_url
+        ? `<img src="${esc(it.image_url)}" alt="" style="width:100%;height:100%;object-fit:contain;background:#fff">`
+        : lamps[it.kind] || ""}
         ${showSim ? `<span class="sim">유사도 ${Math.round(it.score * 100)}%</span>` : ""}
         <svg class="heart" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 20s-7-4.4-7-10a4 4 0 017-2.6A4 4 0 0119 10c0 5.600-7 10-7 10z"/></svg>
       </div>
