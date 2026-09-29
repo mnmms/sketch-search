@@ -137,14 +137,23 @@
   ["dragenter", "dragover"].forEach((ev) => zone.addEventListener(ev, (e) => { e.preventDefault(); zone.classList.add("drag"); }));
   ["dragleave", "drop"].forEach((ev) => zone.addEventListener(ev, (e) => { e.preventDefault(); zone.classList.remove("drag"); }));
   zone.addEventListener("drop", (e) => { const f = e.dataTransfer.files[0]; if (f && f.type.startsWith("image/")) showFile(f); });
+  let uploadFile = null;  // 드롭한 파일은 file.files에 안 들어가므로 따로 보관
   function showFile(f) {
+    uploadFile = f;
     preview.src = URL.createObjectURL(f);
     preview.hidden = false; $("uploadEmpty").hidden = true; updateSearchBtn();
   }
-  function resetUpload() { preview.hidden = true; preview.removeAttribute("src"); $("uploadEmpty").hidden = false; file.value = ""; updateSearchBtn(); }
+  function resetUpload() { uploadFile = null; preview.hidden = true; preview.removeAttribute("src"); $("uploadEmpty").hidden = false; file.value = ""; updateSearchBtn(); }
+
+  // ---- 서버 연동 설정 (backend/api/main.py, backend/README.md) ----
+  // Windows 로컬은 localhost 대신 127.0.0.1 (backend/README.md "Windows 로컬 주의")
+  const API_BASE = "http://127.0.0.1:8000";
+  const POLL_MS = 1000, POLL_TIMEOUT_MS = 60000;
+  // 임시 인증: 로그인 UI가 아직 없어서 Supabase access token을 localStorage에 직접 넣어 쓴다. 로그인 구현 시 교체.
+  //   브라우저 콘솔에서: localStorage.setItem("furnisketch_token", "<Supabase access_token>")
+  const getToken = () => { try { return localStorage.getItem("furnisketch_token") || ""; } catch { return ""; } };
 
   // ---- 검색하기 ----
-  // 그리기=손그림(query_type "sketch"), 업로드=사진/아이콘("photo") — HANDOFF.md §0-5
   const results = $("results"), grid = $("resultGrid"), msg = $("resultMsg");
   const btn = $("searchBtn");
   const btnHTML = btn.innerHTML;
@@ -189,18 +198,27 @@
     setState("loading");
     results.scrollIntoView({ behavior: "smooth", block: "nearest" });
     try {
-      const items = await searchApi(detail);
+      const items = await searchApi(detail, () => id !== reqId);
       if (id !== reqId) return;                 // 더 최신 요청이 있으면 무시
       setState(items.length ? "done" : "empty", { items });
     } catch (e) {
+      console.error("검색 실패:", e);
       if (id === reqId) setState("error");
     }
   }
 
-  btn.addEventListener("click", () => {
-    const detail = activeTab === "draw"
-      ? { queryType: "sketch", image: canvas.toDataURL("image/png") }
-      : { queryType: "photo", image: file.files[0] || null };
+  // 캔버스는 배경이 투명이라 그대로 보내면 서버 정규화(convert("L") → Otsu)에서 배경이 검정이 된다 → 흰 배경에 합성
+  function sketchBlob() {
+    const out = document.createElement("canvas");
+    out.width = canvas.width; out.height = canvas.height;
+    const o = out.getContext("2d");
+    o.fillStyle = "#fff"; o.fillRect(0, 0, out.width, out.height);
+    o.drawImage(canvas, 0, 0);
+    return new Promise((res) => out.toBlob(res, "image/png"));
+  }
+
+  btn.addEventListener("click", async () => {
+    const detail = { image: activeTab === "draw" ? await sketchBlob() : uploadFile };
     document.dispatchEvent(new CustomEvent("sketch:search", { detail })); // 외부 연동용 훅
     runSearch(detail);
   });
@@ -249,7 +267,7 @@
   new MutationObserver(syncArrows).observe(modal, { attributes: true, attributeFilter: ["hidden"] });
   syncArrows();
 
-  // ---- 결과 카드 (목업 데이터. 추후 검색 API 응답으로 교체) ----
+  // ---- 결과 카드 ----
   const lamps = {
     table:   '<svg class="lamp" viewBox="0 0 40 50"><path d="M6 24a14 12 0 0128 0z" fill="#fff"/><path d="M20 24v16M12 42h16" stroke="#fff" stroke-width="2" fill="none"/></svg>',
     pendant: '<svg class="lamp" viewBox="0 0 40 50"><path d="M20 0v14M6 26l14-12 14 12zM10 32h20" stroke="#fff" stroke-width="2" fill="#fff"/></svg>',
@@ -258,36 +276,65 @@
     pleat:   '<svg class="lamp" viewBox="0 0 40 50"><path d="M12 8h16l6 22H6z" fill="#fff"/><path d="M20 30v12M14 44h12" stroke="#fff" stroke-width="2" fill="none"/></svg>',
     bar:     '<svg class="lamp" viewBox="0 0 40 50"><path d="M4 18h32v6H4zM8 0v18M32 0v18" stroke="#fff" stroke-width="1.5" fill="#fff"/></svg>',
   };
-  // 목업 상품(검색 전 전체 목록 + 검색 결과 겸용). 서버 연동 시 searchApi 응답(같은 필드)으로 대체.
-  // 필드: name, price, rating, sim(0~1 유사도), a/b(썸네일 임시 색), kind(임시 아이콘) — 실제로는 image_url 등
+  // 목업 상품: 검색 전 목록(서버에 공개 상품 목록 API가 없음) + ?mock= 검색 결과.
+  // 필드는 서버 검색 결과(result.matches[])와 맞춤: name, price(숫자|null), score(0~1 앙상블 점수)
+  // a/b(썸네일 임시 색), kind(임시 아이콘)는 목업 전용 — 서버 결과엔 공개 이미지 URL이 없어 placeholder로 표시
   const MOCK = [
-    ["루이스폴센 팔라딘 조명", "219,000원", "4.8 (1,234)", "#efe8dc", "#d8cbb5", "table", .94],
-    ["PH5 펜던트 조명", "395,000원", "4.9 (856)", "#e6e1d8", "#bdb3a3", "pendant", .91],
-    ["플로어 스탠드 조명", "189,000원", "4.7 (432)", "#f0e9dd", "#c9b99c", "floor", .88],
-    ["LED 벽등 조명", "89,000원", "4.6 (321)", "#e9d9a8", "#c9a75a", "wall", .85],
-    ["테이블 램프", "129,000원", "4.8 (642)", "#ede6da", "#d3c5ad", "pleat", .83],
-    ["직사각 펜던트 조명", "249,000원", "4.7 (513)", "#efe9df", "#cbbfa8", "bar", .80],
-  ].map(([name, price, rating, a, b, kind, sim]) => ({ name, price, rating, a, b, kind, sim }));
+    ["루이스폴센 팔라딘 조명", 219000, "#efe8dc", "#d8cbb5", "table", .94],
+    ["PH5 펜던트 조명", 395000, "#e6e1d8", "#bdb3a3", "pendant", .91],
+    ["플로어 스탠드 조명", 189000, "#f0e9dd", "#c9b99c", "floor", .88],
+    ["LED 벽등 조명", 89000, "#e9d9a8", "#c9a75a", "wall", .85],
+    ["테이블 램프", 129000, "#ede6da", "#d3c5ad", "pleat", .83],
+    ["직사각 펜던트 조명", 249000, "#efe9df", "#cbbfa8", "bar", .80],
+  ].map(([name, price, a, b, kind, score]) => ({ name, price, a, b, kind, score }));
+
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
   /**
-   * 검색 API 자리. 지금은 지연을 흉내 내는 목업.
-   * 서버 세팅 후 fetch로 교체 (detail = {queryType, image}). 주소에 ?mock=empty / ?mock=error 로 상태 확인 가능.
+   * 스케치 검색: POST /jobs?job_type=sketch_search (multipart file) → job_id
+   *   → GET /jobs/{id} 폴링 → status "done"이면 result.matches, "failed"면 에러.
+   * 주소에 ?mock=done / ?mock=empty / ?mock=error 를 붙이면 서버 없이 목업으로 동작.
+   * isStale(): 더 최신 검색이 시작됐으면 true — 이전 요청의 폴링을 멈춘다.
    */
-  async function searchApi(detail) {
-    await new Promise((r) => setTimeout(r, 1600));
+  async function searchApi(detail, isStale) {
     const mode = new URLSearchParams(location.search).get("mock");
-    if (mode === "error") throw new Error("mock error");
-    return mode === "empty" ? [] : MOCK;
+    if (mode) {
+      await sleep(1600);
+      if (mode === "error") throw new Error("mock error");
+      return mode === "empty" ? [] : MOCK;
+    }
+
+    const headers = { Authorization: `Bearer ${getToken()}` };
+    const form = new FormData();
+    form.append("file", detail.image, detail.image.name || "sketch.png");
+    const res = await fetch(`${API_BASE}/jobs?job_type=sketch_search`, { method: "POST", headers, body: form });
+    if (!res.ok) throw new Error(`POST /jobs ${res.status}: ${await res.text()}`);
+    const { job_id } = await res.json();
+
+    const deadline = Date.now() + POLL_TIMEOUT_MS;
+    while (Date.now() < deadline) {
+      await sleep(POLL_MS);
+      if (isStale()) return [];
+      const r = await fetch(`${API_BASE}/jobs/${job_id}`, { headers });
+      if (!r.ok) throw new Error(`GET /jobs/${job_id} ${r.status}: ${await r.text()}`);
+      const job = await r.json();
+      if (job.status === "done") return job.result?.matches || [];
+      if (job.status === "failed") throw new Error(job.error_message || "job failed");
+    }
+    throw new Error(`검색 시간 초과(${POLL_TIMEOUT_MS / 1000}초)`);
   }
+
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const won = (p) => (p == null ? "가격 정보 없음" : `${Math.round(p).toLocaleString("ko-KR")}원`);
 
   function renderProducts(items, showSim) {
     grid.innerHTML = items.map((it) => `
     <a class="card" href="#">
-      <div class="thumb" style="--a:${it.a};--b:${it.b}">${lamps[it.kind] || ""}
-        ${showSim ? `<span class="sim">유사도 ${Math.round(it.sim * 100)}%</span>` : ""}
+      <div class="thumb" style="--a:${it.a || "#eceef2"};--b:${it.b || "#dfe3ea"}">${lamps[it.kind] || ""}
+        ${showSim ? `<span class="sim">유사도 ${Math.round(it.score * 100)}%</span>` : ""}
         <svg class="heart" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 20s-7-4.4-7-10a4 4 0 017-2.6A4 4 0 0119 10c0 5.600-7 10-7 10z"/></svg>
       </div>
-      <div class="name">${it.name}</div><div class="price">${it.price}</div><div class="rate">${it.rating}</div>
+      <div class="name">${esc(it.name || "상품명 없음")}</div><div class="price">${won(it.price)}</div>
     </a>`).join("");
   }
 

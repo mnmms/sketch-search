@@ -4,31 +4,40 @@
 프레임워크·빌드 도구 없는 정적 페이지(`index.html`, `style.css`, `app.js`).
 
 ## 상태
-- **서버/아키텍처가 아직 구현되지 않아** 이 UI는 **백엔드에 연동돼 있지 않다**(검색은 `searchApi` 목업). API 경로/스키마도 정해진 게 없어 가정하지 않았다.
-- 상품 카드는 목업 데이터, 히어로/상품 이미지는 placeholder(그라데이션·아이콘)다.
+- 검색은 `backend/` API(FastAPI + pgmq 워커)에 연동돼 있다. 흐름은 아래 "서버 연동" 참고.
+- **인증은 임시 처리**다. 로그인 UI가 없어서 Supabase access token을 localStorage에 직접 넣어 쓴다(로그인은 추후 구현).
+- 검색 전 상품 목록은 여전히 목업이다. 서버에 공개 상품 목록 API가 없고, `GET /products`는 판매자 본인 상품 전용이다.
+- 상품 이미지는 placeholder(그라데이션·아이콘)다. 검색 결과에는 private 버킷 경로(`storage_path`)만 있고, 브라우저에서 바로 쓸 수 있는 이미지 URL은 없다.
 
 ## 로컬 확인
 ```bash
 python -m http.server 5173 --directory ui
 ```
-→ http://localhost:5173 (데스크톱 전용, min-width 1240px)
+→ http://127.0.0.1:5173 (데스크톱 전용, min-width 1240px)
 
-## 서버 연동 시 바꿀 곳 (`app.js`)
-| 위치 | 현재 | 연동 시 |
-|---|---|---|
-| `searchApi(detail)` | 1.6초 지연 후 목업 상품 6개를 돌려주는 가짜 API | `fetch`로 교체. `detail = {queryType, image}` (그리기=캔버스 PNG dataURL, 업로드=`File`) |
-| 응답 필드 | `name, price, rating, sim(0~1)` + 임시 썸네일(`a,b,kind`) | 실제 응답의 상품명/가격/평점/유사도/`image_url`로 `renderProducts()` 수정 |
-| `sketch:search` 이벤트 | 검색 클릭 시 `document`에 발생(외부 훅) | 필요 없으면 제거 |
+- 서버 없이 UI만 볼 때: 주소 뒤에 `?mock=done` / `?mock=empty` / `?mock=error`
+- 실제 서버로 검색할 때: `backend/`를 띄운 뒤(`backend/README.md`) 브라우저 콘솔에서 토큰을 넣는다.
+  ```js
+  localStorage.setItem("furnisketch_token", "<Supabase access_token>")
+  ```
+  서버 주소는 `app.js`의 `API_BASE`(기본값 `http://127.0.0.1:8000`)에서 바꾼다.
+
+## 서버 연동 (`app.js`의 `searchApi`)
+1. `POST /jobs?job_type=sketch_search`: multipart `file`, `Authorization: Bearer <token>` → `{job_id}`
+2. `GET /jobs/{job_id}`를 1초 간격으로 폴링(최대 60초) → `status`: `pending` → `processing` → `done` | `failed`
+3. `done`이면 `result.matches[]`(`id, name, price, storage_path, clip_sim, dino_sim, score`)를 카드로 렌더링한다. `failed`나 시간 초과면 오류 상태가 된다.
+
+- 그리기 탭은 캔버스를 **흰 배경에 합성한 PNG**로 보낸다. 캔버스 배경이 투명이라 그대로 보내면, 서버 정규화(흑백 변환 → Otsu)에서 배경이 검정으로 바뀐다.
+- 업로드 탭은 선택한 파일을 그대로 보낸다. 서버는 jpeg/png/webp와 10MB 이하만 받는다.
+- 카드의 유사도 배지는 `score`(CLIP 0.3 + DINOv3 0.7 가중합)를 %로 표시한 것이다. 확률이 아니라 상대 순위용 점수다.
+- 손그림/사진 구분(`query_type`)은 보내지 않는다. 현재 API에 해당 파라미터가 없고, 서버는 모든 입력을 손그림 경로(Otsu 정규화)로 처리한다.
 
 ## 검색 상태 UI
 "검색하기" 클릭 → 결과 영역 `data-state`가 아래 순서로 바뀐다 (`setState()`).
-`idle`(**검색 전: 전체 상품 목록**, 유사도 없음) → `loading`(버튼 "검색 중..."+스피너, 스켈레톤 카드 6개) → `done`(**검색 결과** 카드+개수+유사도 배지) / `empty`(결과 없음 안내) / `error`(실패 안내+다시 시도).
-- 중복 클릭은 버튼 비활성으로 막고, 늦게 도착한 이전 응답은 무시한다(`reqId`).
-- 목업 상태 확인: 주소 뒤에 `?mock=empty`, `?mock=error` 를 붙인다.
+`idle`(**검색 전: 전체 상품 목록**, 유사도 없음) → `loading`(버튼 "검색 중..."+스피너, 스켈레톤 카드 6개, job 폴링 중) → `done`(**검색 결과** 카드+개수+유사도 배지) / `empty`(결과 없음 안내) / `error`(실패 안내+다시 시도).
+- 중복 클릭은 버튼 비활성으로 막는다. 이전 요청은 응답을 무시하고 폴링도 멈춘다(`reqId`).
+- 실패 원인(401, CORS, 시간 초과 등)은 화면에는 안 나오고 브라우저 콘솔(`검색 실패:`)에 찍힌다.
 - CSS/JS 수정 시 `index.html`의 `?v=` 숫자를 올려 캐시를 우회한다.
-
-참고: 쿼리 종류에 따라 전처리가 다르다 — 손그림은 `query_type="sketch"`, 업로드한 사진/아이콘은 `"photo"`
-(`analysis/pipeline.py`, HANDOFF.md §0-5). 탭(그리기/업로드)에 따라 이 값을 나눠 보내면 된다.
 
 ## 프리셋 (임시)
 "검색 예시" 영역의 이미지 썸네일 = 프리셋(클릭 없이 바로 보임). `presets/presets.js`의 `window.PRESETS` 목록으로 만들고, 클릭하면 `presets/*.svg` 예시 스케치를 캔버스에 로드한다(이어 그리기 가능).

@@ -170,8 +170,6 @@ figcaption { font-size: 11px; margin-top: 6px; color: #444; }
 .card .heart { position: absolute; top: 8px; right: 8px; color: #fff; opacity: .9; }
 .card .name { font-size: 12px; margin-top: 8px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .card .price { font-size: 13px; font-weight: 700; margin-top: 4px; }
-.card .rate { font-size: 11px; color: #888; margin-top: 3px; }
-.card .rate::before { content: "★ "; color: #ffb400; }
 
 .result-count { margin-left: 8px; font-size: 13px; color: var(--gray); margin-right: auto; }
 .results-head h3 { flex-shrink: 0; }
