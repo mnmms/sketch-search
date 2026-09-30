@@ -94,6 +94,14 @@
 
   /* inflow chart */
   #inflow-svg{width:100%; height:150px; display:block;}
+  #inflow-svg{cursor:crosshair;}
+  .inflow-wrap{position:relative;}
+  #inflow-tip{
+    position:absolute; top:0; transform:translateX(-50%); pointer-events:none; white-space:nowrap;
+    background:var(--ink); color:var(--bg); border-radius:8px; padding:6px 10px; font-size:11.5px; line-height:1.5;
+    font-family:'Manrope',sans-serif; box-shadow:0 4px 14px rgba(0,0,0,.18);
+  }
+  #inflow-tip b{font-family:'JetBrains Mono',monospace; font-size:13px;}
   .legend{display:flex; gap:16px; font-size:11.5px; color:var(--muted); font-family:'Manrope',sans-serif;}
   .legend span{display:inline-flex; align-items:center; gap:5px;}
   .legend i{width:9px;height:9px;border-radius:2px;display:inline-block;}
@@ -101,10 +109,6 @@
   /* rating */
   .rating-num{font-family:'JetBrains Mono',monospace; font-size:40px; font-weight:600;}
   .stars{color:var(--warn); font-size:18px; letter-spacing:2px;}
-  .rating-bars{display:flex; flex-direction:column; gap:4px; margin-top:4px;}
-  .rating-bars .row{display:grid; grid-template-columns:14px 1fr 28px; align-items:center; gap:8px; font-size:11px; color:var(--muted); font-family:'JetBrains Mono',monospace;}
-  .rating-bars .track{height:6px; background:var(--surface-2); border-radius:4px; overflow:hidden;}
-  .rating-bars .fill{height:100%; background:var(--warn); border-radius:4px;}
 
   /* latency gauge */
   .gauge-wrap{display:flex; align-items:center; gap:16px;}
@@ -168,7 +172,7 @@
 <header>
   <div>
     <div class="title">FurniSketch 추론 서버</div>
-    <div class="sub">sketch_search · product_ingest — pgmq 기반 워커 풀 실시간 상태(모의 데이터)</div>
+    <div class="sub">sketch_search · product_ingest — pgmq 기반 워커 풀 실시간 상태 · 10초마다 갱신</div>
   </div>
   <div class="clock"><b id="clock-time">--:--:--</b><span id="clock-date">----.--.--</span></div>
 </header>
@@ -183,7 +187,10 @@
       <div class="stat-delta up" id="inflow-delta">+0%</div>
       <div class="hint" style="margin:0 0 4px auto;">최근 24시간, 시간당 요청 수</div>
     </div>
-    <svg id="inflow-svg" viewBox="0 0 640 150" preserveAspectRatio="none"></svg>
+    <div class="inflow-wrap">
+      <svg id="inflow-svg" viewBox="0 0 640 150" preserveAspectRatio="none"></svg>
+      <div id="inflow-tip" hidden></div>
+    </div>
     <div class="legend">
       <span><i style="background:var(--accent)"></i>sketch_search</span>
       <span><i style="background:var(--faint)"></i>product_ingest</span>
@@ -194,13 +201,13 @@
   <div class="card c-rating">
     <h3>사용자 평점</h3>
     <div class="stat-row">
-      <div class="rating-num" id="rating-avg">4.3</div>
+      <div class="rating-num" style="color:var(--faint)">—</div>
       <div style="margin-bottom:6px;">
-        <div class="stars">★★★★☆</div>
-        <div class="hint" style="margin:2px 0 0;">최근 500건 검색결과 만족도</div>
+        <div class="stars" style="color:var(--faint)">☆☆☆☆☆</div>
+        <div class="hint" style="margin:2px 0 0;">아직 수집 안 함</div>
       </div>
     </div>
-    <div class="rating-bars" id="rating-bars"></div>
+    <div class="hint" style="margin:0;">검색결과 평점 입력 UI/테이블이 없음 — 추가되면 연동</div>
   </div>
 
   <!-- 딜레이 -->
@@ -210,7 +217,7 @@
       <svg id="gauge-svg" viewBox="0 0 120 120"></svg>
       <div class="gauge-read">
         <div class="big" id="gauge-num">—</div>
-        <div class="unit">ms · p95 큐 대기+응답</div>
+        <div class="unit">ms · p95 큐 대기+추론 (최근 완료 200건)</div>
       </div>
     </div>
     <div class="gauge-legend">정상 &lt;800ms · 주의 800–2000ms · 위험 &gt;2000ms</div>
@@ -219,7 +226,7 @@
   <!-- 평균 추론 시간 -->
   <div class="card c-infer">
     <h3>평균 추론 시간</h3>
-    <div class="hint">파이프라인 단계별 · job_type별 (PiDiNet → CLIP+DINOv3 앙상블)</div>
+    <div class="hint">job_type별 · 최근 24시간 완료 job (워커 시작 → 결과 기록)</div>
     <div id="infer-bars" style="display:flex; flex-direction:column; gap:8px;"></div>
     <div class="threshold-note">경고 임계값 3,000ms 초과 시 상단 알림바 전환</div>
   </div>
@@ -236,7 +243,7 @@
     <h3>최근 job</h3>
     <div class="tbl-scroll">
       <table>
-        <thead><tr><th>시각</th><th>job_type</th><th>대상</th><th>상태</th><th>추론시간</th><th>워커</th></tr></thead>
+        <thead><tr><th>시각</th><th>job_type</th><th>대상 (검색은 Top-1)</th><th>상태</th><th>추론시간</th><th>워커</th></tr></thead>
         <tbody id="log-body"></tbody>
       </table>
     </div>
@@ -244,7 +251,7 @@
 
 </div>
 
-<footer>흉내용 모의 대시보드 · 실데이터 연동 전(backend/worker 실측치로 교체 예정)</footer>
+<footer>jobs 테이블 + pgmq.metrics 실측 · <span id="updated">—</span></footer>
 
 <script>
 (function(){
@@ -270,17 +277,19 @@
   setInterval(tickClock, 1000);
 
   // ---------- inflow chart (24h, sketch_search vs product_ingest) ----------
-  var HOURS = 24;
-  function baseInflow(hour, kind){
-    // rough daytime bump curve
-    var wave = Math.sin(((hour - 9) / 24) * Math.PI * 2) * 0.5 + 0.6;
-    var base = kind === 'search' ? 40 : 10;
-    return Math.max(2, Math.round(base * wave + (kind==='search'?12:3)));
-  }
-  var searchSeries = [], ingestSeries = [];
-  for (var h = 0; h < HOURS; h++){
-    searchSeries.push(baseInflow(h,'search'));
-    ingestSeries.push(baseInflow(h,'ingest'));
+  var searchSeries = [], ingestSeries = [], inflowHours = [];
+  var hoverIdx = null, lastPrevTotal = 0;  // 10초마다 다시 그려도 마우스 올린 시간대 유지
+
+  function renderInflowTip(){
+    var tip = document.getElementById('inflow-tip');
+    if (hoverIdx == null || hoverIdx >= searchSeries.length){ tip.hidden = true; return; }
+    var i = hoverIdx, h = new Date(inflowHours[i]).getHours();
+    tip.innerHTML = h+':00–'+(h+1)+':00<br><b>'+(searchSeries[i]+ingestSeries[i]).toLocaleString('ko-KR')+'건</b>' +
+      ' · 검색 '+searchSeries[i]+' · 등록 '+ingestSeries[i];
+    tip.hidden = false;
+    var w = document.getElementById('inflow-svg').clientWidth;
+    var x = i/(searchSeries.length-1)*w, half = tip.offsetWidth/2;
+    tip.style.left = Math.min(Math.max(x, half), w - half) + 'px';  // 양 끝에서 카드 밖으로 안 나가게
   }
 
   function pathFromSeries(series, w, h, maxV){
@@ -295,10 +304,10 @@
     return {line:d, pts:pts};
   }
 
-  function renderInflow(){
+  function renderInflow(prevTotal){
     var svg = document.getElementById('inflow-svg');
     var W=640,H=150;
-    var maxV = Math.max.apply(null, searchSeries.concat(ingestSeries)) * 1.15;
+    var maxV = Math.max(1, Math.max.apply(null, searchSeries.concat(ingestSeries))) * 1.15;
     var s = pathFromSeries(searchSeries,W,H,maxV);
     var g = pathFromSeries(ingestSeries,W,H,maxV);
     var areaS = s.line + ' L ' + W + ' ' + H + ' L 0 ' + H + ' Z';
@@ -316,29 +325,44 @@
       '<path d="'+areaS+'" fill="url(#ig)" stroke="none"/>' +
       '<path d="'+s.line+'" fill="none" stroke="'+accent+'" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>' +
       '<path d="'+g.line+'" fill="none" stroke="'+faint+'" stroke-width="2" stroke-dasharray="3 3" stroke-linejoin="round" stroke-linecap="round"/>' +
-      '<circle cx="'+s.pts[s.pts.length-1][0]+'" cy="'+s.pts[s.pts.length-1][1]+'" r="3.5" fill="'+accent+'"/>';
+      '<circle cx="'+s.pts[s.pts.length-1][0]+'" cy="'+s.pts[s.pts.length-1][1]+'" r="3.5" fill="'+accent+'"/>' +
+      (hoverIdx == null ? '' :
+        '<line x1="'+s.pts[hoverIdx][0]+'" y1="0" x2="'+s.pts[hoverIdx][0]+'" y2="'+H+'" stroke="'+faint+'" stroke-width="1" vector-effect="non-scaling-stroke"/>' +
+        '<circle cx="'+s.pts[hoverIdx][0]+'" cy="'+s.pts[hoverIdx][1]+'" r="4" fill="'+accent+'"/>');
+    lastPrevTotal = prevTotal;
+    renderInflowTip();
 
-    var total = searchSeries.reduce(function(a,b){return a+b;},0) + ingestSeries.reduce(function(a,b){return a+b;},0);
+    var sum = function(a){ return a.reduce(function(x,y){return x+y;},0); };
+    var total = sum(searchSeries) + sum(ingestSeries);
     document.getElementById('inflow-total').textContent = total.toLocaleString('ko-KR') + '건';
+    var delta = document.getElementById('inflow-delta');
+    if (prevTotal > 0){
+      var pct = Math.round((total - prevTotal) / prevTotal * 100);
+      delta.textContent = (pct >= 0 ? '+' : '') + pct + '%';
+      delta.className = 'stat-delta ' + (pct >= 0 ? 'up' : 'down');
+      delta.title = '직전 24시간 ' + prevTotal + '건 대비';
+      delta.style.display = '';
+    } else {
+      delta.style.display = 'none';
+    }
   }
 
-  // ---------- rating ----------
-  function renderRating(){
-    var dist = [ ['5점',58], ['4점',26], ['3점',10], ['2점',4], ['1점',2] ];
-    var el = document.getElementById('rating-bars');
-    el.innerHTML = dist.map(function(d){
-      return '<div class="row"><span>'+d[0][0]+'</span>' +
-        '<span class="track"><span class="fill" style="width:'+d[1]+'%"></span></span>' +
-        '<span>'+d[1]+'%</span></div>';
-    }).join('');
-  }
+  var inflowSvg = document.getElementById('inflow-svg');
+  inflowSvg.addEventListener('mousemove', function(e){
+    if (searchSeries.length < 2) return;
+    var r = inflowSvg.getBoundingClientRect();
+    var i = Math.round((e.clientX - r.left) / r.width * (searchSeries.length-1));
+    i = Math.max(0, Math.min(searchSeries.length-1, i));
+    if (i !== hoverIdx){ hoverIdx = i; renderInflow(lastPrevTotal); }
+  });
+  inflowSvg.addEventListener('mouseleave', function(){ hoverIdx = null; renderInflow(lastPrevTotal); });
 
   // ---------- gauge (latency) ----------
   function renderGauge(ms){
     var svg = document.getElementById('gauge-svg');
     var cx=60,cy=60,r=48;
     var max=2400; // gauge caps display at 2400ms visually
-    var pct = Math.min(ms,max)/max;
+    var pct = ms == null ? 0 : Math.min(ms,max)/max;
     var startAngle = -220, sweep = 260; // degrees
     function polar(cx,cy,r,angDeg){
       var a = (angDeg-90) * Math.PI/180;
@@ -351,27 +375,27 @@
     }
     var trackPath = arcPath(cx,cy,r,startAngle,startAngle+sweep);
     var valPath = arcPath(cx,cy,r,startAngle,startAngle+sweep*pct);
-    var color = ms < 800 ? css('--good') : (ms < 2000 ? css('--warn') : css('--crit'));
+    var color = ms == null ? css('--faint') : ms < 800 ? css('--good') : (ms < 2000 ? css('--warn') : css('--crit'));
     svg.innerHTML =
       '<path d="'+trackPath+'" fill="none" stroke="'+css('--surface-2')+'" stroke-width="10" stroke-linecap="round"/>' +
-      '<path d="'+valPath+'" fill="none" stroke="'+color+'" stroke-width="10" stroke-linecap="round"/>';
-    document.getElementById('gauge-num').textContent = Math.round(ms).toLocaleString('ko-KR');
+      (pct > 0 ? '<path d="'+valPath+'" fill="none" stroke="'+color+'" stroke-width="10" stroke-linecap="round"/>' : '');
+    document.getElementById('gauge-num').textContent = ms == null ? '—' : Math.round(ms).toLocaleString('ko-KR');
     document.getElementById('gauge-num').style.color = color;
   }
 
   // ---------- inference bars ----------
   var INFER_THRESHOLD = 3000;
-  var inferBase = [
-    {label:'sketch_search', ms: 1450},
-    {label:'product_ingest', ms: 980}
-  ];
   function renderInfer(current){
     var el = document.getElementById('infer-bars');
     var maxMs = 4000;
     el.innerHTML = current.map(function(d){
+      if (d.ms == null){
+        return '<div class="bar-item"><span class="lbl">'+d.label+'</span>' +
+          '<span class="bar-track"></span><span class="val" style="color:var(--faint)">—</span></div>';
+      }
       var hot = d.ms > INFER_THRESHOLD;
       var w = Math.min(100, (d.ms/maxMs)*100);
-      return '<div class="bar-item'+(hot?' hot':'')+'">' +
+      return '<div class="bar-item'+(hot?' hot':'')+'" title="'+d.n+'건 평균">' +
         '<span class="lbl">'+d.label+'</span>' +
         '<span class="bar-track"><span class="bar-fill" style="width:'+w+'%"></span></span>' +
         '<span class="val">'+Math.round(d.ms).toLocaleString('ko-KR')+'ms</span>' +
@@ -379,69 +403,40 @@
     }).join('');
   }
 
-  // ---------- workers ----------
-  var WORKER_COUNT = 4;
-  var jobNames = ['#4210243','#2946473','#1109631','#3466219','#4016373','#1176844'];
-  function randomWorkerState(){
-    var states = [];
-    for (var i=0;i<WORKER_COUNT;i++){
-      var busy = Math.random() < 0.55;
-      states.push({
-        name: 'worker-'+(i+1),
-        busy: busy,
-        job: busy ? (Math.random()<0.5?'sketch_search ':'product_ingest ') + jobNames[Math.floor(Math.random()*jobNames.length)] : ''
-      });
-    }
-    return states;
+  function esc(v){
+    return String(v == null ? '' : v).replace(/[&<>"']/g, function(c){
+      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+    });
   }
-  function renderWorkers(states){
+
+  // ---------- workers ----------
+  function renderWorkers(states, queueLength){
     var el = document.getElementById('worker-grid');
-    el.innerHTML = states.map(function(w){
+    el.innerHTML = states.length ? states.map(function(w){
       return '<div class="worker '+(w.busy?'busy':'idle')+'">' +
-        '<div class="name">'+w.name+'<span class="pill">'+(w.busy?'BUSY':'IDLE')+'</span></div>' +
-        '<div class="job">'+(w.job||'대기 중')+'</div>' +
+        '<div class="name">'+esc(w.name)+'<span class="pill">'+(w.busy?'BUSY':'IDLE')+'</span></div>' +
+        '<div class="job">'+esc(w.job||'대기 중')+'</div>' +
         '</div>';
-    }).join('');
+    }).join('') : '<div class="worker-summary" style="grid-column:span 2">최근 10분간 job 처리한 워커 없음</div>';
     var busyCount = states.filter(function(w){return w.busy;}).length;
     document.getElementById('worker-summary').textContent =
-      busyCount+'/'+states.length+'개 가동 중 · model-cache 볼륨 공유';
+      busyCount+'/'+states.length+'개 가동 중 · 큐 대기 '+(queueLength==null?'?':queueLength)+'건';
   }
 
   // ---------- log ----------
-  var jobTypes = ['sketch_search','product_ingest'];
-  var statuses = ['done','done','done','processing','failed'];
-  var products = ['머쉬룸 무드등 #2946473','스토리 플로어스탠드 #1109631','베일 테이블조명 #3466219','코스탄자 플로어램프 #4016373','판매자 업로드 상품'];
-  function randomLogRows(n){
-    var rows = [];
-    var now = Date.now();
-    for (var i=0;i<n;i++){
-      var t = new Date(now - i*47000);
-      var jt = jobTypes[Math.floor(Math.random()*jobTypes.length)];
-      var st = statuses[Math.floor(Math.random()*statuses.length)];
-      var ms = Math.round(600 + Math.random()*(st==='failed'?3600:2200));
-      rows.push({
-        time: fmtClock(t),
-        jobType: jt,
-        target: products[Math.floor(Math.random()*products.length)],
-        status: st,
-        ms: ms,
-        worker: 'worker-'+(1+Math.floor(Math.random()*WORKER_COUNT))
-      });
-    }
-    return rows;
-  }
   function renderLog(rows){
     var el = document.getElementById('log-body');
-    el.innerHTML = rows.map(function(r){
+    el.innerHTML = rows.length ? rows.map(function(r){
+      var running = r.status === 'processing' || r.status === 'pending';
       return '<tr>' +
-        '<td>'+r.time+'</td>' +
-        '<td>'+r.jobType+'</td>' +
-        '<td class="name-cell">'+r.target+'</td>' +
-        '<td><span class="badge '+r.status+'">'+r.status+'</span></td>' +
-        '<td>'+(r.status==='processing' ? '…' : r.ms.toLocaleString('ko-KR')+'ms')+'</td>' +
-        '<td>'+r.worker+'</td>' +
+        '<td>'+fmtClock(new Date(r.time))+'</td>' +
+        '<td>'+esc(r.job_type)+'</td>' +
+        '<td class="name-cell">'+esc(r.target || '—')+'</td>' +
+        '<td><span class="badge '+(running?'processing':esc(r.status))+'">'+esc(r.status)+'</span></td>' +
+        '<td>'+(running || r.ms == null ? '…' : Math.round(r.ms).toLocaleString('ko-KR')+'ms')+'</td>' +
+        '<td>'+esc(r.worker || '—')+'</td>' +
         '</tr>';
-    }).join('');
+    }).join('') : '<tr><td colspan="6" class="name-cell">job 없음</td></tr>';
   }
 
   // ---------- alert bar ----------
@@ -460,39 +455,35 @@
     }
   }
 
-  // ---------- live tick (simulated) ----------
-  function tick(){
-    // inflow: nudge last hour
-    searchSeries.push(searchSeries.shift());
-    ingestSeries.push(ingestSeries.shift());
-    renderInflow();
-
-    // latency gauge: wander
-    var latency = 300 + Math.random()*600 + (Math.random()<0.08 ? Math.random()*1600 : 0);
-    renderGauge(latency);
-
-    // inference bars: occasionally spike sketch_search past threshold
-    var spike = Math.random() < 0.12;
-    var current = inferBase.map(function(d,i){
-      var jitter = (Math.random()-0.5) * 400;
-      var ms = d.ms + jitter + (spike && i===0 ? 1800 + Math.random()*900 : 0);
-      return {label:d.label, ms: Math.max(400,ms)};
+  // ---------- live data: GET /admin/stats ----------
+  function refresh(){
+    fetch('/admin/stats', {cache:'no-store'}).then(function(res){
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      return res.json();
+    }).then(function(d){
+      searchSeries = d.inflow.map(function(h){ return h.search; });
+      ingestSeries = d.inflow.map(function(h){ return h.ingest; });
+      inflowHours = d.inflow.map(function(h){ return h.hour; });
+      renderInflow(d.inflow_prev_total);
+      renderGauge(d.latency_p95_ms);
+      var current = ['sketch_search','product_ingest'].map(function(k){
+        var v = d.infer[k];
+        return {label:k, ms: v ? v.avg_ms : null, n: v ? v.n : 0};
+      });
+      renderInfer(current);
+      updateAlert(Math.max.apply(null, current.map(function(c){ return c.ms || 0; })));
+      renderWorkers(d.workers, d.queue_length);
+      renderLog(d.recent);
+      document.getElementById('updated').textContent = fmtClock(new Date()) + ' 갱신';
+    }).catch(function(e){
+      var bar = document.getElementById('alertbar');
+      bar.classList.remove('warn'); bar.classList.add('crit');
+      document.getElementById('alert-text').textContent = '데이터 조회 실패 — ' + e.message;
     });
-    renderInfer(current);
-    updateAlert(Math.max.apply(null, current.map(function(d){return d.ms;})));
-
-    renderWorkers(randomWorkerState());
   }
 
-  renderInflow();
-  renderRating();
-  renderGauge(620);
-  renderInfer(inferBase);
-  renderWorkers(randomWorkerState());
-  renderLog(randomLogRows(8));
-  updateAlert(inferBase[0].ms);
-
-  setInterval(tick, 4000);
+  refresh();
+  setInterval(refresh, 10000);
 })();
 </script>
 </body>

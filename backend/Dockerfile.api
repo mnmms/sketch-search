@@ -7,6 +7,7 @@ RUN pip install --no-cache-dir -r requirements-api.txt
 
 COPY backend/api /app/api
 COPY backend/shared /app/shared
+COPY backend/dashboard /app/dashboard
 
 ENV PYTHONPATH=/app
 

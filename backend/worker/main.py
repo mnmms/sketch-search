@@ -8,6 +8,7 @@
 import asyncio
 import json
 import logging
+import socket
 import sys
 from pathlib import Path
 
@@ -34,6 +35,7 @@ from worker.storage import download_image, get_client
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
 log = logging.getLogger("worker")
+WORKER_NAME = socket.gethostname()  # docker에선 컨테이너 id -> 관리자 대시보드 워커 구분용
 
 
 async def handle_sketch_search(conn: asyncpg.Connection, body: dict, clip_embed_query, dinov3_embed) -> dict:
@@ -59,7 +61,9 @@ async def process_one(pool: asyncpg.Pool, settings, msg, clip_embed, dinov3_embe
     body = msg.body
     job_id, job_type = body["job_id"], body["job_type"]
     async with pool.acquire() as conn:
-        await conn.execute("update jobs set status = 'processing' where id = $1", job_id)
+        await conn.execute(
+            "update jobs set status = 'processing', started_at = now(), worker = $2 where id = $1", job_id, WORKER_NAME,
+        )
         try:
             if job_type == "sketch_search":
                 result = await handle_sketch_search(conn, body, clip_embed_query, dinov3_embed)
