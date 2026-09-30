@@ -81,9 +81,9 @@
   .c-infer{grid-column:span 5;}
   .c-workers{grid-column:span 3;}
   .c-log{grid-column:span 12;}
-  .c-catalog{grid-column:span 12;}
+  .c-catalog,.c-retrain{grid-column:span 12;}
   @media (max-width:760px){
-    .c-inflow,.c-rating,.c-latency,.c-infer,.c-workers,.c-log,.c-catalog{grid-column:span 12;}
+    .c-inflow,.c-rating,.c-latency,.c-infer,.c-workers,.c-log,.c-catalog,.c-retrain{grid-column:span 12;}
   }
 
   /* stat row */
@@ -110,6 +110,11 @@
   /* rating */
   .rating-num{font-family:'JetBrains Mono',monospace; font-size:40px; font-weight:600;}
   .stars{color:var(--warn); font-size:18px; letter-spacing:2px;}
+  .rating-bars{display:flex; flex-direction:column; gap:4px; margin-top:4px;}
+  .rating-bars .row{display:grid; grid-template-columns:14px 1fr 34px; align-items:center; gap:8px; font-size:11px; color:var(--muted); font-family:'JetBrains Mono',monospace;}
+  .rating-bars .track{height:6px; background:var(--surface-2); border-radius:4px; overflow:hidden;}
+  .rating-bars .fill{height:100%; background:var(--warn); border-radius:4px; display:block;}
+  .dummy-tag{font-size:10px; font-weight:700; color:var(--warn); background:var(--warn-soft); padding:1px 7px; border-radius:20px; font-family:'Manrope',sans-serif;}
 
   /* latency gauge */
   .gauge-wrap{display:flex; align-items:center; gap:16px;}
@@ -218,15 +223,15 @@
 
   <!-- 평점 -->
   <div class="card c-rating">
-    <h3>사용자 평점</h3>
+    <h3>사용자 평점 <span class="dummy-tag" id="rating-dummy" hidden></span></h3>
     <div class="stat-row">
-      <div class="rating-num" style="color:var(--faint)">—</div>
+      <div class="rating-num" id="rating-avg">—</div>
       <div style="margin-bottom:6px;">
-        <div class="stars" style="color:var(--faint)">☆☆☆☆☆</div>
-        <div class="hint" style="margin:2px 0 0;">아직 수집 안 함</div>
+        <div class="stars" id="rating-stars">☆☆☆☆☆</div>
+        <div class="hint" style="margin:2px 0 0;" id="rating-total">검색결과 만족도</div>
       </div>
     </div>
-    <div class="hint" style="margin:0;">검색결과 평점 입력 UI/테이블이 없음 — 추가되면 연동</div>
+    <div class="rating-bars" id="rating-bars"></div>
   </div>
 
   <!-- 딜레이 -->
@@ -274,6 +279,23 @@
       </table>
     </div>
     <div class="hint" style="margin:0;">단스탠드·천장등 카테고리 페이지에서 DB에 없는 상품만 → 이미지 저장 · 임베딩 → 검색 대상(active) 적재 → 결과 검증</div>
+  </div>
+
+  <!-- 재학습 -->
+  <div class="card c-retrain">
+    <div class="card-head">
+      <h3>검색 모델 재학습 (CLIP 쿼리 어댑터)</h3>
+      <span id="retrain-msg"></span>
+      <button class="btn" id="retrain-btn" type="button">재학습</button>
+    </div>
+    <div class="catalog-stats" id="retrain-stats">—</div>
+    <div class="tbl-scroll">
+      <table>
+        <thead><tr><th>#</th><th>요청</th><th>상태</th><th>학습/검증 쌍</th><th>검증 Top-5 (기존→신규)</th><th>Top-1 (기존→신규)</th><th>배포</th></tr></thead>
+        <tbody id="retrain-body"></tbody>
+      </table>
+    </div>
+    <div class="hint" style="margin:0;">평점 4점 이상 (스케치, 상품) 쌍으로 현재 어댑터를 미세조정 → 스케치 단위 80/20 검증 → Top-5가 기존 이상일 때만 배포(워커가 다음 검색부터 자동 적용)</div>
   </div>
 
   <!-- 최근 job 로그 -->
@@ -531,6 +553,76 @@
     }).then(refresh);
   });
 
+  // ---------- rating ----------
+  function renderRating(r){
+    document.getElementById('rating-avg').textContent = r.avg == null ? '—' : r.avg.toFixed(1);
+    var full = r.avg == null ? 0 : Math.round(r.avg);
+    document.getElementById('rating-stars').textContent = '★★★★★'.slice(0, full) + '☆☆☆☆☆'.slice(full);
+    document.getElementById('rating-total').textContent = '평점 ' + r.total.toLocaleString('ko-KR') + '건 · 검색결과 만족도';
+    var tag = document.getElementById('rating-dummy');
+    tag.hidden = !r.dummy;
+    tag.textContent = '더미 ' + r.dummy.toLocaleString('ko-KR') + '건';
+    tag.title = 'scripts/seed_dummy_ratings.py로 만든 시연용 가짜 평점 (실제 사용자 아님)';
+    document.getElementById('rating-bars').innerHTML = r.dist.map(function(n, i){
+      var pct = r.total ? Math.round(n / r.total * 100) : 0;
+      return '<div class="row"><span>'+(5-i)+'</span>' +
+        '<span class="track"><span class="fill" style="width:'+pct+'%"></span></span>' +
+        '<span>'+pct+'%</span></div>';
+    }).join('');
+  }
+
+  // ---------- retrain ----------
+  function pct(v){ return v == null ? '—' : Math.round(v * 1000) / 10 + '%'; }
+  function renderRetrain(d){
+    var r = d.ratings;
+    document.getElementById('retrain-stats').innerHTML =
+      '<span><b>'+r.pairs.toLocaleString('ko-KR')+'</b>학습 가능 쌍(평점 4+)</span>' +
+      (r.dummy ? '<span class="dummy-tag">더미 평점 포함 — 시연용, 실제 성능 개선 근거 아님</span>' : '') +
+      '<span>배포 중인 어댑터 <b style="font-size:13px">'+(d.deployed_adapter ? '재학습 #'+d.deployed_adapter : '기본 체크포인트')+'</b></span>';
+
+    var busy = d.retrains.some(function(x){ return x.status === 'pending' || x.status === 'running'; });
+    document.getElementById('retrain-btn').disabled = busy;
+    var msgEl = document.getElementById('retrain-msg'), PROGRESS = '재학습 진행 중… (스케치 임베딩 → 학습 → 검증)';
+    if (busy) msgEl.textContent = PROGRESS;
+    else if (msgEl.textContent === PROGRESS) msgEl.textContent = '';
+
+    document.getElementById('retrain-body').innerHTML = d.retrains.length ? d.retrains.map(function(x){
+      var m = x.metrics, fin = x.status === 'done' || x.status === 'failed';
+      var cmp = function(k){
+        if (!m) return x.status === 'failed' ? '—' : '…';
+        var up = m.new[k] - m.old[k];
+        return pct(m.old[k]) + ' → <b style="color:var('+(up > 0 ? '--good' : up < 0 ? '--crit' : '--muted')+')">' + pct(m.new[k]) + '</b>';
+      };
+      var deploy = x.status === 'failed'
+        ? '<span class="chk bad" title="'+esc(x.error_message)+'">실패</span> <span class="name-cell">'+esc(x.error_message)+'</span>'
+        : !fin ? '<span class="name-cell">진행 중</span>'
+        : x.promoted ? '<span class="chk ok">✓ 배포됨</span>' : '<span class="chk bad" title="검증 Top-5가 기존보다 낮아서 배포 안 함">보류</span>';
+      return '<tr>' +
+        '<td>'+x.id+'</td>' +
+        '<td>'+fmtDateTime(x.created_at)+'</td>' +
+        '<td><span class="badge '+(x.status==='done'?'done':x.status==='failed'?'failed':'processing')+'">'+esc(x.status)+'</span></td>' +
+        '<td>'+(x.n_train == null ? '…' : x.n_train+' / '+x.n_val)+(x.n_dummy ? ' <span class="name-cell">(더미 '+x.n_dummy+')</span>' : '')+'</td>' +
+        '<td>'+cmp('top5')+'</td><td>'+cmp('top1')+'</td>' +
+        '<td class="wrap">'+deploy+'</td>' +
+        '</tr>';
+    }).join('') : '<tr><td colspan="7" class="name-cell">재학습 기록 없음</td></tr>';
+  }
+
+  document.getElementById('retrain-btn').addEventListener('click', function(){
+    var btn = this, msg = document.getElementById('retrain-msg');
+    btn.disabled = true;
+    msg.textContent = '요청 중…';
+    fetch('/admin/retrain', {method:'POST'}).then(function(res){
+      return res.json().then(function(body){
+        if (!res.ok) throw new Error(body.detail || ('HTTP ' + res.status));
+        msg.textContent = '#' + body.run_id + ' 재학습 시작됨';
+      });
+    }).catch(function(e){
+      msg.textContent = '시작 실패 — ' + e.message;
+      btn.disabled = false;
+    }).then(refresh);
+  });
+
   // ---------- alert bar ----------
   function updateAlert(maxInferMs){
     var bar = document.getElementById('alertbar');
@@ -567,6 +659,12 @@
       renderWorkers(d.workers, d.queue_length);
       renderLog(d.recent);
       renderCatalog(d.catalog, d.syncs);
+      if (d.ratings){ renderRating(d.ratings); renderRetrain(d); }
+      else {
+        document.getElementById('rating-total').textContent = '평점 테이블 없음 — 0005 마이그레이션 적용 필요';
+        document.getElementById('retrain-stats').textContent = '0005 마이그레이션(supabase/migrations/0005_ratings_retrain.sql) 적용 전';
+        document.getElementById('retrain-btn').disabled = true;
+      }
       document.getElementById('updated').textContent = fmtClock(new Date()) + ' 갱신';
     }).catch(function(e){
       var bar = document.getElementById('alertbar');

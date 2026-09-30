@@ -82,7 +82,32 @@ async def stats():
                from catalog_syncs order by id desc limit 5"""
         )
 
+        # 0005 마이그레이션(평점/재학습) 적용 전이면 해당 카드만 비우고 나머지는 그대로 보여줌
+        has_ratings = await conn.fetchval("select to_regclass('public.search_ratings') is not null")
+        ratings = has_ratings and await conn.fetchrow(
+            """select count(*) as total, count(*) filter (where is_dummy) as dummy, avg(rating)::float8 as avg,
+                      array[count(*) filter (where rating = 5), count(*) filter (where rating = 4),
+                            count(*) filter (where rating = 3), count(*) filter (where rating = 2),
+                            count(*) filter (where rating = 1)] as dist,
+                      count(*) filter (where rating >= 4) as pairs
+               from search_ratings"""
+        )
+        retrains = has_ratings and await conn.fetch(
+            """select id, status, n_pairs, n_dummy, n_train, n_val, metrics, promoted, error_message, created_at
+               from retrain_runs order by id desc limit 5"""
+        )
+        deployed = has_ratings and await conn.fetchval("select id from retrain_runs where promoted order by id desc limit 1")
+
     return {
+        "ratings": {"total": ratings["total"], "dummy": ratings["dummy"], "avg": ratings["avg"],
+                    "dist": list(ratings["dist"]), "pairs": ratings["pairs"]} if has_ratings else None,
+        "retrains": [
+            {**{k: r[k] for k in ("id", "status", "n_pairs", "n_dummy", "n_train", "n_val", "promoted", "error_message")},
+             "metrics": json.loads(r["metrics"]) if r["metrics"] else None,
+             "created_at": r["created_at"].isoformat()}
+            for r in (retrains or [])
+        ],
+        "deployed_adapter": deployed or None,  # None = 워커 이미지에 들어있는 기본 체크포인트
         "catalog": {"active": catalog["active"], "ohou": catalog["ohou"], "seller": catalog["seller"],
                     "last_synced": catalog["last_synced"].isoformat() if catalog["last_synced"] else None},
         "syncs": [
@@ -130,3 +155,16 @@ async def start_catalog_sync(limit: int = Query(20, ge=1, le=200)):
             await pgmq.send(conn, settings.catalog_queue_name, {"job_type": "catalog_sync", "sync_id": sync_id, "limit": limit})
     return {"sync_id": sync_id}
 
+
+@router.post("/retrain")
+async def start_retrain():
+    """평점 4점 이상 (스케치, 상품) 쌍으로 CLIP 쿼리 어댑터 재학습. 실제 작업은 워커(worker/retrain.py)."""
+    async with db.get_pool().acquire() as conn:
+        async with conn.transaction():
+            await conn.execute("lock table retrain_runs in share row exclusive mode")
+            running = await conn.fetchval("select id from retrain_runs where status in ('pending', 'running') limit 1")
+            if running is not None:
+                raise HTTPException(status_code=409, detail=f"이미 진행 중인 재학습이 있음(#{running})")
+            run_id = await conn.fetchval("insert into retrain_runs default values returning id")
+            await pgmq.send(conn, settings.catalog_queue_name, {"job_type": "retrain", "run_id": run_id})
+    return {"run_id": run_id}

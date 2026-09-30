@@ -14,7 +14,7 @@ class Settings:
     product_bucket: str = "product-images"
     models_bucket: str = "models"
     queue_name: str = "furnisketch_jobs"
-    # 상품 수집은 별도 큐 -- 옛 워커(catalog_sync 모름)가 공용 큐에서 집어가 죽는 걸 막음
+    # 관리 작업(상품 수집/재학습)은 별도 큐 -- 옛 워커(이 작업들을 모름)가 공용 큐에서 집어가 죽는 걸 막음
     catalog_queue_name: str = "furnisketch_catalog"
     model_cache_dir: str = "/model-cache"
     visibility_timeout_seconds: int = 60  # pgmq read visibility timeout
