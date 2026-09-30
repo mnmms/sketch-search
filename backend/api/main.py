@@ -17,7 +17,7 @@ from slowapi.errors import RateLimitExceeded
 from slowapi.util import get_remote_address
 from starlette.requests import Request
 
-from api import db, storage
+from api import admin, db, storage
 from api.auth import get_current_user_id, get_optional_user_id
 from api.schemas import JobCreateResponse, JobStatusResponse, ProductOut, ProductStatusUpdate
 from shared import pgmq
@@ -41,6 +41,7 @@ async def lifespan(app: FastAPI):
 app = FastAPI(title="FurniSketch API", lifespan=lifespan)
 app.state.limiter = limiter
 app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
+app.include_router(admin.router)
 # ui/ 정적 페이지(python -m http.server 5173)에서 직접 호출할 수 있게 허용. 배포 시 CORS_ORIGINS로 교체.
 app.add_middleware(
     CORSMiddleware,

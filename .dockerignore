@@ -2,6 +2,7 @@
 *
 !backend/api
 !backend/shared
+!backend/dashboard
 !backend/worker
 !backend/requirements-*.txt
 !analysis/*.py

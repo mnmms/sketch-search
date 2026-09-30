@@ -5,6 +5,7 @@ scrape_ohou_category.py(프로토타입, 카테고리 1개 고정, 고정 스크
 때까지 스크롤(고정 횟수 대신 안정화 감지)한 뒤 상품 정보(가격/브랜드 포함)를 뽑는다.
 이미 CSV에 있는 product_id는 건너뛰고, 새로 찾은 것만 추가 + 이미지 다운로드.
 """
+import os
 import re
 import time
 from pathlib import Path
@@ -13,6 +14,7 @@ import pandas as pd
 import requests
 from selenium import webdriver
 from selenium.webdriver.chrome.options import Options
+from selenium.webdriver.chrome.service import Service
 from selenium.webdriver.common.by import By
 
 DATA_ROOT = Path(__file__).resolve().parents[1] / "data"
@@ -26,8 +28,16 @@ CATEGORY_URLS = [
 ]
 
 
-def build_driver() -> webdriver.Chrome:
+def build_driver(headless: bool = False) -> webdriver.Chrome:
+    """headless=True는 서버 워커(backend/worker/catalog_sync.py)용. Docker에선 CHROME_BIN/CHROMEDRIVER로
+    apt 설치한 chromium을 지정(Dockerfile.worker), 로컬에선 selenium-manager가 알아서 찾음."""
     options = Options()
+    if headless:
+        options.add_argument("--headless=new")
+        options.add_argument("--no-sandbox")
+        options.add_argument("--disable-dev-shm-usage")
+    if os.environ.get("CHROME_BIN"):
+        options.binary_location = os.environ["CHROME_BIN"]
     options.add_argument("--window-size=1400,2000")
     options.add_experimental_option("excludeSwitches", ["enable-automation"])
     options.add_experimental_option("useAutomationExtension", False)
@@ -35,7 +45,8 @@ def build_driver() -> webdriver.Chrome:
         "user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
         "(KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36"
     )
-    driver = webdriver.Chrome(options=options)
+    service = Service(os.environ["CHROMEDRIVER"]) if os.environ.get("CHROMEDRIVER") else None
+    driver = webdriver.Chrome(options=options, service=service)
     driver.execute_cdp_cmd(
         "Page.addScriptToEvaluateOnNewDocument",
         {"source": "Object.defineProperty(navigator, 'webdriver', {get: () => undefined})"},
@@ -44,7 +55,7 @@ def build_driver() -> webdriver.Chrome:
 
 
 def parse_price(article) -> int | None:
-    spans = article.find_elements(By.CSS_SELECTOR, ".price > span")
+    spans = article.find_elements(By.CSS_SELECTOR, ".price span")  # [할인율%, 가격] 또는 [가격] -- 마지막이 가격
     if not spans:
         return None
     digits = re.sub(r"[^\d]", "", spans[-1].text)
@@ -52,19 +63,13 @@ def parse_price(article) -> int | None:
 
 
 def extract_image_url(img) -> str | None:
-    """srcset을 우선 사용 -- lazy-load 안 끝난 카드는 src가 1x1 placeholder(data:...)로 남아있는데,
-    srcset은 그보다 먼저(혹은 같이) 채워지는 경우가 많아 placeholder를 덜 잡는다.
+    """src/srcset 중 실제 CDN 주소(lazy-load placeholder인 data:... 제외)를 768px 버전으로 정규화.
+    category_collect.js와 같은 형식(`?w=768&h=768&c=c&q=50`)이라 기존 CSV와도 일치.
     둘 다 placeholder면 None(호출부에서 건너뜀).
     """
-    srcset = img.get_attribute("srcset")
-    if srcset:
-        first_url = srcset.split(",")[0].strip().split(" ")[0]
-        if first_url and not first_url.startswith("data:"):
-            return first_url.replace("w=256&h=256", "w=768&h=768").replace("w=384&h=384", "w=768&h=768")
-
-    src = img.get_attribute("src")
-    if src and not src.startswith("data:"):
-        return src.replace("w=256&h=256", "w=768&h=768")
+    for cand in ((img.get_attribute("srcset") or "").split(",")[0].strip().split(" ")[0], img.get_attribute("src")):
+        if cand and not cand.startswith("data:") and "ohousecdn.com" in cand:
+            return cand.split("?")[0] + "?w=768&h=768&c=c&q=50"
     return None
 
 
@@ -77,8 +82,10 @@ def extract_article(art) -> dict | None:
             return None
         product_id = int(m.group(1))
 
-        img = art.find_element(By.CSS_SELECTOR, "img.thumbnail-image")
-        image_url = extract_image_url(img)
+        # 2026-09 마크업 변경: img.thumbnail-image 없어짐, 썸네일 안에 배지 이미지(thumbnail_badges)가 섞임 ->
+        # 상품 사진(/uploads/productions/)만 고름
+        imgs = art.find_elements(By.CSS_SELECTOR, ".product-thumbnail img[src*='/uploads/productions/']")
+        image_url = extract_image_url(imgs[0]) if imgs else None
         if image_url is None:
             return None
 

@@ -18,6 +18,7 @@ import os
 from pathlib import Path
 
 import torch
+import torch.nn as nn
 from filelock import FileLock
 
 from shared.config import Settings
@@ -34,25 +35,40 @@ def configure_cache_dirs(settings: Settings) -> None:
     os.environ.setdefault("TORCH_HOME", str(cache_root / "torch"))
 
 
-def _load_clip_adapter():
+class ProjectionHead(nn.Module):
     """analysis/finetune_projection.py의 ProjectionHead와 동일 구조(가벼워서 여기 복제,
-    합성데이터 생성용 cv2/PCA 의존성까지 워커에 끌고 오지 않기 위함)."""
-    import torch.nn as nn
+    합성데이터 생성용 cv2/PCA 의존성까지 워커에 끌고 오지 않기 위함). worker/retrain.py도 이걸 씀."""
 
-    class ProjectionHead(nn.Module):
-        def __init__(self, dim: int = 512, hidden: int = 256):
-            super().__init__()
-            self.net = nn.Sequential(nn.Linear(dim, hidden), nn.ReLU(), nn.Linear(hidden, dim))
+    def __init__(self, dim: int = 512, hidden: int = 256):
+        super().__init__()
+        self.net = nn.Sequential(nn.Linear(dim, hidden), nn.ReLU(), nn.Linear(hidden, dim))
 
-        def forward(self, x):
-            return x + self.net(x)
+    def forward(self, x):
+        return x + self.net(x)
 
+
+def _load_clip_adapter():
     if not CKPT_PATH.exists():
         return None
     head = ProjectionHead()
     head.load_state_dict(torch.load(CKPT_PATH, map_location="cpu"))
     head.eval()
     return head
+
+
+class QueryAdapter:
+    """어댑터 적용된 CLIP 쿼리 임베딩 함수. 재학습(worker/retrain.py)으로 배포된 새 어댑터로
+    실행 중 교체됨(worker/main.py의 sync_adapter) -- version None = 이미지에 들어있는 기본 체크포인트."""
+
+    def __init__(self, clip_embed, head):
+        self.clip_embed, self.head, self.version = clip_embed, head, None
+
+    @torch.no_grad()
+    def __call__(self, image):
+        raw = self.clip_embed(image)
+        if self.head is None:
+            return raw
+        return self.head(torch.tensor(raw, dtype=torch.float32).unsqueeze(0))[0].numpy()
 
 
 def load_models(settings: Settings):
@@ -74,13 +90,4 @@ def load_models(settings: Settings):
         pidinet_model = load_pidinet()
         adapter = _load_clip_adapter()
 
-    if adapter is None:
-        clip_embed_query = clip_embed
-    else:
-        @torch.no_grad()
-        def clip_embed_query(image):
-            raw = clip_embed(image)
-            adapted = adapter(torch.tensor(raw, dtype=torch.float32).unsqueeze(0))
-            return adapted[0].numpy()
-
-    return pidinet_model, clip_embed, dinov3_embed, clip_embed_query
+    return pidinet_model, clip_embed, dinov3_embed, QueryAdapter(clip_embed, adapter)
