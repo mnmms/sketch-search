@@ -29,6 +29,7 @@ else:
 from shared import pgmq
 from shared.categories import name_patterns
 from shared.config import load_settings
+from worker.catalog_sync import run_catalog_sync
 from worker.model_loader import configure_cache_dirs, load_models
 from worker.pipeline import process_product_ingest, process_sketch_search, search
 from worker.storage import download_image, get_client
@@ -94,7 +95,7 @@ async def run() -> None:
     settings = load_settings()
     configure_cache_dirs(settings)
     log.info("모델 로딩 중...")
-    _pidinet_model, clip_embed, dinov3_embed, clip_embed_query = load_models(settings)
+    pidinet_model, clip_embed, dinov3_embed, clip_embed_query = load_models(settings)
     log.info("모델 로딩 완료, 큐 폴링 시작")
 
     pool = await asyncpg.create_pool(settings.database_url, min_size=1, max_size=5)
@@ -102,6 +103,12 @@ async def run() -> None:
         while True:
             async with pool.acquire() as conn:
                 messages = await pgmq.read(conn, settings.queue_name, settings.visibility_timeout_seconds, qty=1)
+                # 검색/등록 우선, 비어 있을 때만 상품 수집(관리자 대시보드)
+                catalog = [] if messages else await pgmq.read(
+                    conn, settings.catalog_queue_name, settings.visibility_timeout_seconds, qty=1)
+            if catalog:
+                await run_catalog_sync(pool, settings, catalog[0], WORKER_NAME, pidinet_model, clip_embed, dinov3_embed)
+                continue
             if not messages:
                 await asyncio.sleep(settings.poll_interval_seconds)
                 continue

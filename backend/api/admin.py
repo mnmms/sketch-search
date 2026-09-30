@@ -3,12 +3,14 @@
 인증 없음(시연용) -- 공개 배포 전에 접근 제한 필요.
 """
 
+import json
 from pathlib import Path
 
-from fastapi import APIRouter
+from fastapi import APIRouter, HTTPException, Query
 from fastapi.responses import FileResponse
 
 from api import db
+from shared import pgmq
 from shared.config import load_settings
 
 settings = load_settings()
@@ -67,8 +69,31 @@ async def stats():
                order by j.created_at desc limit 10"""
         )
 
+        catalog = await conn.fetchrow(
+            """select count(*) filter (where status = 'active') as active,
+                      count(*) filter (where source_id is not null) as ohou,
+                      count(*) filter (where seller_id is not null) as seller,
+                      max(created_at) filter (where sync_id is not null) as last_synced
+               from products"""
+        )
+        syncs = await conn.fetch(
+            """select id, status, limit_per_category, scraped, new_found, inserted, failures, checks,
+                      error_message, worker, created_at, finished_at
+               from catalog_syncs order by id desc limit 5"""
+        )
 
     return {
+        "catalog": {"active": catalog["active"], "ohou": catalog["ohou"], "seller": catalog["seller"],
+                    "last_synced": catalog["last_synced"].isoformat() if catalog["last_synced"] else None},
+        "syncs": [
+            {**{k: r[k] for k in ("id", "status", "limit_per_category", "scraped", "new_found", "inserted",
+                                  "error_message", "worker")},
+             "failures": json.loads(r["failures"]) if r["failures"] else [],
+             "checks": json.loads(r["checks"]) if r["checks"] else [],
+             "created_at": r["created_at"].isoformat(),
+             "finished_at": r["finished_at"].isoformat() if r["finished_at"] else None}
+            for r in syncs
+        ],
         "inflow": [{"hour": r["h"].isoformat(), "search": r["search"], "ingest": r["ingest"]} for r in inflow],
         "inflow_prev_total": prev_total,
         "latency_p95_ms": float(latency_p95) if latency_p95 is not None else None,
@@ -86,4 +111,22 @@ async def stats():
             for r in recent
         ],
     }
+
+
+@router.post("/catalog-sync")
+async def start_catalog_sync(limit: int = Query(20, ge=1, le=200)):
+    """오늘의집 카테고리(analysis/scrape_ohou_multi.py의 CATEGORY_URLS)에서 카테고리당 최대 limit개 신규 상품 수집.
+    실제 작업은 워커(worker/catalog_sync.py)가 함 -- 여기선 기록 행 생성 + enqueue만."""
+    async with db.get_pool().acquire() as conn:
+        async with conn.transaction():
+            # 동시에 두 번 돌면 같은 상품을 두 워커가 임베딩함 -> 하나만 허용
+            await conn.execute("lock table catalog_syncs in share row exclusive mode")
+            running = await conn.fetchval("select id from catalog_syncs where status in ('pending', 'running') limit 1")
+            if running is not None:
+                raise HTTPException(status_code=409, detail=f"이미 진행 중인 수집이 있음(#{running})")
+            sync_id = await conn.fetchval(
+                "insert into catalog_syncs (limit_per_category) values ($1) returning id", limit
+            )
+            await pgmq.send(conn, settings.catalog_queue_name, {"job_type": "catalog_sync", "sync_id": sync_id, "limit": limit})
+    return {"sync_id": sync_id}
 

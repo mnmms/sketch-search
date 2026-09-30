@@ -81,8 +81,9 @@
   .c-infer{grid-column:span 5;}
   .c-workers{grid-column:span 3;}
   .c-log{grid-column:span 12;}
+  .c-catalog{grid-column:span 12;}
   @media (max-width:760px){
-    .c-inflow,.c-rating,.c-latency,.c-infer,.c-workers,.c-log{grid-column:span 12;}
+    .c-inflow,.c-rating,.c-latency,.c-infer,.c-workers,.c-log,.c-catalog{grid-column:span 12;}
   }
 
   /* stat row */
@@ -156,6 +157,24 @@
   .badge.processing{color:var(--accent); background:var(--accent-soft);}
   .tbl-scroll{overflow-x:auto;}
   .name-cell{font-family:'Manrope',sans-serif; color:var(--muted); font-size:11.5px;}
+
+  /* catalog sync */
+  .card-head{display:flex; align-items:center; gap:10px; flex-wrap:wrap;}
+  .card-head h3{margin-right:auto;}
+  .card-head label{font-size:12px; color:var(--muted);}
+  .card-head input{width:64px; padding:5px 8px; border:1px solid var(--line); border-radius:8px; background:var(--surface-2); color:var(--ink); font:inherit; font-family:'JetBrains Mono',monospace;}
+  .btn{padding:7px 14px; border-radius:8px; border:none; background:var(--accent); color:var(--surface); font:inherit; font-size:13px; font-weight:700; cursor:pointer;}
+  .btn:disabled{opacity:.45; cursor:default;}
+  .catalog-stats{display:flex; gap:22px; flex-wrap:wrap; font-size:12.5px; color:var(--muted);}
+  .catalog-stats b{font-family:'JetBrains Mono',monospace; color:var(--ink); font-size:15px; margin-right:3px;}
+  .badge.running,.badge.pending{color:var(--accent); background:var(--accent-soft);}
+  .chk{display:inline-block; font-family:'Manrope',sans-serif; font-size:10.5px; font-weight:700; padding:2px 7px; border-radius:20px; margin:1px 3px 1px 0;}
+  .chk.ok{color:var(--good); background:var(--good-soft);}
+  .chk.bad{color:var(--crit); background:var(--crit-soft);}
+  td.wrap{white-space:normal; min-width:260px;}
+  details summary{cursor:pointer; color:var(--muted); font-family:'Manrope',sans-serif; font-size:11.5px;}
+  details ul{margin:4px 0 0; padding-left:16px; font-size:11px; color:var(--muted);}
+  #sync-msg{font-size:12px; color:var(--muted);}
 
   footer{margin-top:22px; font-size:11px; color:var(--faint); font-family:'Manrope',sans-serif; text-align:center;}
 </style>
@@ -236,6 +255,25 @@
     <h3>워커 상태</h3>
     <div class="worker-grid" id="worker-grid"></div>
     <div class="worker-summary" id="worker-summary">—</div>
+  </div>
+
+  <!-- 상품 수집 -->
+  <div class="card c-catalog">
+    <div class="card-head">
+      <h3>상품 수집 (오늘의집)</h3>
+      <span id="sync-msg"></span>
+      <label for="sync-limit">카테고리당 최대</label>
+      <input id="sync-limit" type="number" min="1" max="200" value="20">
+      <button class="btn" id="sync-btn" type="button">지금 수집</button>
+    </div>
+    <div class="catalog-stats" id="catalog-stats">—</div>
+    <div class="tbl-scroll">
+      <table>
+        <thead><tr><th>#</th><th>요청</th><th>상태</th><th>스크랩</th><th>신규</th><th>적재</th><th>실패</th><th>검증</th></tr></thead>
+        <tbody id="sync-body"></tbody>
+      </table>
+    </div>
+    <div class="hint" style="margin:0;">단스탠드·천장등 카테고리 페이지에서 DB에 없는 상품만 → 이미지 저장 · 임베딩 → 검색 대상(active) 적재 → 결과 검증</div>
   </div>
 
   <!-- 최근 job 로그 -->
@@ -439,6 +477,60 @@
     }).join('') : '<tr><td colspan="6" class="name-cell">job 없음</td></tr>';
   }
 
+  // ---------- catalog sync ----------
+  function fmtDateTime(iso){ var d = new Date(iso); return (d.getMonth()+1)+'/'+d.getDate()+' '+fmtClock(d); }
+  function renderCatalog(c, syncs){
+    document.getElementById('catalog-stats').innerHTML =
+      '<span><b>'+c.active.toLocaleString('ko-KR')+'</b>검색 대상(active)</span>' +
+      '<span><b>'+c.ohou.toLocaleString('ko-KR')+'</b>오늘의집 상품</span>' +
+      '<span><b>'+c.seller.toLocaleString('ko-KR')+'</b>판매자 등록</span>' +
+      '<span>마지막 수집 적재 <b style="font-size:13px">'+(c.last_synced ? fmtDateTime(c.last_synced) : '—')+'</b></span>';
+
+    var busy = syncs.some(function(x){ return x.status === 'pending' || x.status === 'running'; });
+    document.getElementById('sync-btn').disabled = busy;
+    var msgEl = document.getElementById('sync-msg'), PROGRESS = '수집 진행 중… (워커가 스크래핑·임베딩 중, 몇 분 걸림)';
+    if (busy) msgEl.textContent = PROGRESS;
+    else if (msgEl.textContent === PROGRESS) msgEl.textContent = '';
+
+    document.getElementById('sync-body').innerHTML = syncs.length ? syncs.map(function(x){
+      var n = function(v){ return v == null ? '…' : v; };
+      var checks = x.status === 'failed'
+        ? '<span class="chk bad" title="'+esc(x.error_message)+'">실행 실패</span> <span class="name-cell">'+esc(x.error_message)+'</span>'
+        : x.checks.map(function(k){
+            return '<span class="chk '+(k.ok?'ok':'bad')+'" title="'+esc(k.detail)+'">'+(k.ok?'✓ ':'✗ ')+esc(k.name)+'</span>';
+          }).join('');
+      var fails = x.failures.length
+        ? '<details><summary>실패 '+x.failures.length+'건 보기</summary><ul>' + x.failures.map(function(f){
+            return '<li>#'+esc(f.product_id)+' — '+esc(f.reason)+'</li>';
+          }).join('') + '</ul></details>'
+        : '';
+      return '<tr>' +
+        '<td>'+x.id+'</td>' +
+        '<td>'+fmtDateTime(x.created_at)+'</td>' +
+        '<td><span class="badge '+(x.status==='done'?'done':x.status==='failed'?'failed':'processing')+'">'+esc(x.status)+'</span></td>' +
+        '<td>'+n(x.scraped)+'</td><td>'+n(x.new_found)+'</td><td>'+n(x.inserted)+'</td>' +
+        '<td>'+(x.status==='done' ? x.failures.length : '…')+'</td>' +
+        '<td class="wrap">'+(x.status==='done'||x.status==='failed' ? checks + fails : '<span class="name-cell">진행 중</span>')+'</td>' +
+        '</tr>';
+    }).join('') : '<tr><td colspan="8" class="name-cell">수집 기록 없음 — "지금 수집"을 눌러 시작</td></tr>';
+  }
+
+  document.getElementById('sync-btn').addEventListener('click', function(){
+    var btn = this, msg = document.getElementById('sync-msg');
+    var limit = document.getElementById('sync-limit').value || 20;
+    btn.disabled = true;
+    msg.textContent = '요청 중…';
+    fetch('/admin/catalog-sync?limit=' + encodeURIComponent(limit), {method:'POST'}).then(function(res){
+      return res.json().then(function(body){
+        if (!res.ok) throw new Error(body.detail || ('HTTP ' + res.status));
+        msg.textContent = '#' + body.sync_id + ' 수집 시작됨';
+      });
+    }).catch(function(e){
+      msg.textContent = '시작 실패 — ' + e.message;
+      btn.disabled = false;
+    }).then(refresh);
+  });
+
   // ---------- alert bar ----------
   function updateAlert(maxInferMs){
     var bar = document.getElementById('alertbar');
@@ -474,6 +566,7 @@
       updateAlert(Math.max.apply(null, current.map(function(c){ return c.ms || 0; })));
       renderWorkers(d.workers, d.queue_length);
       renderLog(d.recent);
+      renderCatalog(d.catalog, d.syncs);
       document.getElementById('updated').textContent = fmtClock(new Date()) + ' 갱신';
     }).catch(function(e){
       var bar = document.getElementById('alertbar');

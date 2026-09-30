@@ -9,3 +9,6 @@ transformers==5.17.0
 # torch/torchvision은 GPU/CPU에 따라 인덱스 URL이 다름 -- Dockerfile.worker에서 별도 설치
 pandas==2.2.3
 scikit-image==0.24.0
+# 관리자 대시보드 상품 수집(worker/catalog_sync.py -> analysis/scrape_ohou_multi.py)
+selenium==4.49.0
+requests==2.32.3
