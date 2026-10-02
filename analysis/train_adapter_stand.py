@@ -26,7 +26,11 @@ EDA_OUT = Path(__file__).resolve().parent / "eda_out"
 CKPT_PATH = Path(__file__).resolve().parent / "checkpoints" / "projection_head_stand.pt"
 
 
-def main():
+def load_stand_catalog():
+    """사람 라벨 장820 + 단820(1555에서 다운샘플, seed=42 -- eda_out/*820_labeled_*.npy 캐시와 행 순서 일치).
+
+    반환: (카탈로그 df -- 장 다음 단 순서, [(정답 product_id, 손그림 경로, 카탈로그 행 index)])
+    """
     df_all = pd.read_csv(DATA_ROOT / "data" / "ohou_lighting_products_stand_labeled.csv", encoding="utf-8-sig")
     jang_df = df_all[df_all["label"] == "장스탠드"].reset_index(drop=True)
     dan_df_full = df_all[df_all["label"] == "단스탠드"].reset_index(drop=True)
@@ -48,15 +52,18 @@ def main():
     keep_idx = np.sort(np.concatenate([forced_idx, extra_idx]))
     dan_df = dan_df_full.loc[keep_idx].reset_index(drop=True)
 
-    X_jang = np.load(EDA_OUT / "jang820_labeled_clip.npy")
-    X_dan = np.load(EDA_OUT / "dan820_labeled_clip.npy")
-    X_cat = np.vstack([X_jang, X_dan])
-    offset_dan = len(jang_df)
-    print(f"통합 카탈로그: {len(X_cat)}개 (장{len(jang_df)} + 단{len(dan_df)})")
+    # 정답 상품의 카탈로그 행 index -- (2026-10-01 수정) 예전엔 장스탠드를 손그림 목록 순번(enumerate)으로 넣어서
+    # 장 112개 정답이 전부 엉뚱한 상품(카탈로그 0~111행)을 가리켰음. 그 시점 체크포인트는 그 상태로 학습된 것.
+    catalog = pd.concat([jang_df, dan_df], ignore_index=True)
+    row_of = {pid: i for i, pid in enumerate(catalog["product_id"])}
+    all_sketches = [(pid, p, row_of[pid]) for pid, p in jang_sketches + dan_sketches_full if pid in row_of]
+    return catalog, all_sketches
 
-    all_sketches = [(pid, p, i) for i, (pid, p) in enumerate(jang_sketches)] + \
-                   [(pid, p, offset_dan + int(np.where(dan_df["product_id"].to_numpy() == pid)[0][0]))
-                    for pid, p in dan_sketches_full if pid in set(dan_df["product_id"])]
+
+def main():
+    combined_catalog_df, all_sketches = load_stand_catalog()
+    X_cat = np.vstack([np.load(EDA_OUT / "jang820_labeled_clip.npy"), np.load(EDA_OUT / "dan820_labeled_clip.npy")])
+    print(f"통합 카탈로그: {len(X_cat)}개 (장{(combined_catalog_df['label'] == '장스탠드').sum()} + 단{(combined_catalog_df['label'] == '단스탠드').sum()})")
     print(f"손그림-카탈로그 매칭 쌍: {len(all_sketches)}개 (전부 학습에 사용, val 분리 없음)")
 
     real_feats = []
@@ -68,7 +75,6 @@ def main():
     real_idx = np.array([c for _, _, c in all_sketches])
 
     print("합성 학습 데이터 생성 중 (상품당 4개 왜곡 변형, 카탈로그 1640개)...")
-    combined_catalog_df = pd.concat([jang_df, dan_df], ignore_index=True)
     Q_syn, idx_syn, catalog = build_training_data(combined_catalog_df, X_cat, variants_per_item=4)
     print(f"합성 학습 샘플 {len(Q_syn)}개")
 

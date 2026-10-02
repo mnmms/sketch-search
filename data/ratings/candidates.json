@@ -1,0 +1,9816 @@
+[
+ {
+  "sketch_id": 1005328,
+  "sketch": "data/hand_sketch_targets/sketch_1005328.jpg",
+  "label": "장스탠드",
+  "gt_rank": 1371,
+  "candidates": [
+   {
+    "product_id": 3850199,
+    "rank": 1,
+    "is_gt": false,
+    "score": 0.5927
+   },
+   {
+    "product_id": 2083582,
+    "rank": 2,
+    "is_gt": false,
+    "score": 0.5849
+   },
+   {
+    "product_id": 1086899,
+    "rank": 5,
+    "is_gt": false,
+    "score": 0.5736
+   },
+   {
+    "product_id": 1005328,
+    "rank": 1371,
+    "is_gt": true,
+    "score": 0.3256
+   },
+   {
+    "product_id": 1202532,
+    "rank": 3,
+    "is_gt": false,
+    "score": 0.5828
+   },
+   {
+    "product_id": 4091694,
+    "rank": 4,
+    "is_gt": false,
+    "score": 0.577
+   }
+  ]
+ },
+ {
+  "sketch_id": 1024869,
+  "sketch": "data/hand_sketch_targets/sketch_1024869.jpg",
+  "label": "장스탠드",
+  "gt_rank": 658,
+  "candidates": [
+   {
+    "product_id": 3465113,
+    "rank": 2,
+    "is_gt": false,
+    "score": 0.7579
+   },
+   {
+    "product_id": 36330,
+    "rank": 3,
+    "is_gt": false,
+    "score": 0.7524
+   },
+   {
+    "product_id": 340861,
+    "rank": 4,
+    "is_gt": false,
+    "score": 0.7481
+   },
+   {
+    "product_id": 3183949,
+    "rank": 5,
+    "is_gt": false,
+    "score": 0.7443
+   },
+   {
+    "product_id": 469853,
+    "rank": 1,
+    "is_gt": false,
+    "score": 0.7644
+   },
+   {
+    "product_id": 1024869,
+    "rank": 658,
+    "is_gt": true,
+    "score": 0.5025
+   }
+  ]
+ },
+ {
+  "sketch_id": 1083307,
+  "sketch": "data/hand_sketch_targets/sketch_1083307.jpg",
+  "label": "장스탠드",
+  "gt_rank": 1,
+  "candidates": [
+   {
+    "product_id": 2822339,
+    "rank": 4,
+    "is_gt": false,
+    "score": 0.4142
+   },
+   {
+    "product_id": 1837077,
+    "rank": 3,
+    "is_gt": false,
+    "score": 0.4143
+   },
+   {
+    "product_id": 1161906,
+    "rank": 2,
+    "is_gt": false,
+    "score": 0.4157
+   },
+   {
+    "product_id": 1083307,
+    "rank": 1,
+    "is_gt": true,
+    "score": 0.424
+   },
+   {
+    "product_id": 1101480,
+    "rank": 5,
+    "is_gt": false,
+    "score": 0.4139
+   }
+  ]
+ },
+ {
+  "sketch_id": 1087296,
+  "sketch": "data/hand_sketch_targets/sketch_1087296.jpg",
+  "label": "장스탠드",
+  "gt_rank": 425,
+  "candidates": [
+   {
+    "product_id": 2957180,
+    "rank": 2,
+    "is_gt": false,
+    "score": 0.5216
+   },
+   {
+    "product_id": 36331,
+    "rank": 1,
+    "is_gt": false,
+    "score": 0.5273
+   },
+   {
+    "product_id": 3169566,
+    "rank": 3,
+    "is_gt": false,
+    "score": 0.5173
+   },
+   {
+    "product_id": 2788396,
+    "rank": 4,
+    "is_gt": false,
+    "score": 0.5139
+   },
+   {
+    "product_id": 1087296,
+    "rank": 425,
+    "is_gt": true,
+    "score": 0.3774
+   },
+   {
+    "product_id": 36332,
+    "rank": 5,
+    "is_gt": false,
+    "score": 0.5101
+   }
+  ]
+ },
+ {
+  "sketch_id": 1101480,
+  "sketch": "data/hand_sketch_targets/sketch_1101480.jpg",
+  "label": "장스탠드",
+  "gt_rank": 3,
+  "candidates": [
+   {
+    "product_id": 2957180,
+    "rank": 1,
+    "is_gt": false,
+    "score": 0.5138
+   },
+   {
+    "product_id": 13089,
+    "rank": 5,
+    "is_gt": false,
+    "score": 0.4792
+   },
+   {
+    "product_id": 1101480,
+    "rank": 3,
+    "is_gt": true,
+    "score": 0.4865
+   },
+   {
+    "product_id": 2954042,
+    "rank": 2,
+    "is_gt": false,
+    "score": 0.4887
+   },
+   {
+    "product_id": 2993549,
+    "rank": 4,
+    "is_gt": false,
+    "score": 0.4799
+   }
+  ]
+ },
+ {
+  "sketch_id": 1111981,
+  "sketch": "data/hand_sketch_targets/sketch_1111981.jpg",
+  "label": "장스탠드",
+  "gt_rank": 11,
+  "candidates": [
+   {
+    "product_id": 1655600,
+    "rank": 2,
+    "is_gt": false,
+    "score": 0.6709
+   },
+   {
+    "product_id": 1111981,
+    "rank": 11,
+    "is_gt": true,
+    "score": 0.6422
+   },
+   {
+    "product_id": 13089,
+    "rank": 4,
+    "is_gt": false,
+    "score": 0.666
+   },
+   {
+    "product_id": 2957180,
+    "rank": 1,
+    "is_gt": false,
+    "score": 0.7024
+   },
+   {
+    "product_id": 2954042,
+    "rank": 3,
+    "is_gt": false,
+    "score": 0.6676
+   },
+   {
+    "product_id": 3820254,
+    "rank": 5,
+    "is_gt": false,
+    "score": 0.6623
+   }
+  ]
+ },
+ {
+  "sketch_id": 116993,
+  "sketch": "data/hand_sketch_targets/sketch_116993.jpg",
+  "label": "장스탠드",
+  "gt_rank": 20,
+  "candidates": [
+   {
+    "product_id": 3928909,
+    "rank": 2,
+    "is_gt": false,
+    "score": 0.378
+   },
+   {
+    "product_id": 2536471,
+    "rank": 5,
+    "is_gt": false,
+    "score": 0.351
+   },
+   {
+    "product_id": 491291,
+    "rank": 3,
+    "is_gt": false,
+    "score": 0.356
+   },
+   {
+    "product_id": 116993,
+    "rank": 20,
+    "is_gt": true,
+    "score": 0.3299
+   },
+   {
+    "product_id": 3850199,
+    "rank": 4,
+    "is_gt": false,
+    "score": 0.3559
+   },
+   {
+    "product_id": 4088513,
+    "rank": 1,
+    "is_gt": false,
+    "score": 0.3841
+   }
+  ]
+ },
+ {
+  "sketch_id": 117262,
+  "sketch": "data/hand_sketch_targets/sketch_117262.jpg",
+  "label": "장스탠드",
+  "gt_rank": 79,
+  "candidates": [
+   {
+    "product_id": 117262,
+    "rank": 79,
+    "is_gt": true,
+    "score": 0.4857
+   },
+   {
+    "product_id": 2957180,
+    "rank": 3,
+    "is_gt": false,
+    "score": 0.5371
+   },
+   {
+    "product_id": 3333471,
+    "rank": 1,
+    "is_gt": false,
+    "score": 0.5403
+   },
+   {
+    "product_id": 3513140,
+    "rank": 2,
+    "is_gt": false,
+    "score": 0.5391
+   },
+   {
+    "product_id": 13089,
+    "rank": 5,
+    "is_gt": false,
+    "score": 0.5335
+   },
+   {
+    "product_id": 3169566,
+    "rank": 4,
+    "is_gt": false,
+    "score": 0.5359
+   }
+  ]
+ },
+ {
+  "sketch_id": 118270,
+  "sketch": "data/hand_sketch_targets/sketch_118270.jpg",
+  "label": "장스탠드",
+  "gt_rank": 258,
+  "candidates": [
+   {
+    "product_id": 118270,
+    "rank": 258,
+    "is_gt": true,
+    "score": 0.3773
+   },
+   {
+    "product_id": 3253336,
+    "rank": 2,
+    "is_gt": false,
+    "score": 0.4857
+   },
+   {
+    "product_id": 3612764,
+    "rank": 1,
+    "is_gt": false,
+    "score": 0.4939
+   },
+   {
+    "product_id": 3771147,
+    "rank": 5,
+    "is_gt": false,
+    "score": 0.4755
+   },
+   {
+    "product_id": 2993549,
+    "rank": 3,
+    "is_gt": false,
+    "score": 0.4817
+   },
+   {
+    "product_id": 3599361,
+    "rank": 4,
+    "is_gt": false,
+    "score": 0.4765
+   }
+  ]
+ },
+ {
+  "sketch_id": 118273,
+  "sketch": "data/hand_sketch_targets/sketch_118273.jpg",
+  "label": "장스탠드",
+  "gt_rank": 615,
+  "candidates": [
+   {
+    "product_id": 469853,
+    "rank": 5,
+    "is_gt": false,
+    "score": 0.5369
+   },
+   {
+    "product_id": 1300568,
+    "rank": 4,
+    "is_gt": false,
+    "score": 0.539
+   },
+   {
+    "product_id": 36330,
+    "rank": 2,
+    "is_gt": false,
+    "score": 0.5529
+   },
+   {
+    "product_id": 118273,
+    "rank": 615,
+    "is_gt": true,
+    "score": 0.4141
+   },
+   {
+    "product_id": 1655241,
+    "rank": 3,
+    "is_gt": false,
+    "score": 0.5422
+   },
+   {
+    "product_id": 2957180,
+    "rank": 1,
+    "is_gt": false,
+    "score": 0.5531
+   }
+  ]
+ },
+ {
+  "sketch_id": 118277,
+  "sketch": "data/hand_sketch_targets/sketch_118277.jpg",
+  "label": "장스탠드",
+  "gt_rank": 1278,
+  "candidates": [
+   {
+    "product_id": 340861,
+    "rank": 5,
+    "is_gt": false,
+    "score": 0.5002
+   },
+   {
+    "product_id": 36331,
+    "rank": 2,
+    "is_gt": false,
+    "score": 0.5189
+   },
+   {
+    "product_id": 939656,
+    "rank": 4,
+    "is_gt": false,
+    "score": 0.5005
+   },
+   {
+    "product_id": 422664,
+    "rank": 1,
+    "is_gt": false,
+    "score": 0.5223
+   },
+   {
+    "product_id": 118277,
+    "rank": 1278,
+    "is_gt": true,
+    "score": 0.3239
+   },
+   {
+    "product_id": 354217,
+    "rank": 3,
+    "is_gt": false,
+    "score": 0.5117
+   }
+  ]
+ },
+ {
+  "sketch_id": 1199675,
+  "sketch": "data/hand_sketch_targets/sketch_1199675.jpg",
+  "label": "장스탠드",
+  "gt_rank": 1278,
+  "candidates": [
+   {
+    "product_id": 488117,
+    "rank": 5,
+    "is_gt": false,
+    "score": 0.3862
+   },
+   {
+    "product_id": 1161906,
+    "rank": 4,
+    "is_gt": false,
+    "score": 0.3879
+   },
+   {
+    "product_id": 3612764,
+    "rank": 2,
+    "is_gt": false,
+    "score": 0.3931
+   },
+   {
+    "product_id": 2957180,
+    "rank": 1,
+    "is_gt": false,
+    "score": 0.4566
+   },
+   {
+    "product_id": 1199675,
+    "rank": 1278,
+    "is_gt": true,
+    "score": 0.2443
+   },
+   {
+    "product_id": 2993549,
+    "rank": 3,
+    "is_gt": false,
+    "score": 0.3882
+   }
+  ]
+ },
+ {
+  "sketch_id": 1276105,
+  "sketch": "data/hand_sketch_targets/sketch_1276105.jpg",
+  "label": "장스탠드",
+  "gt_rank": 18,
+  "candidates": [
+   {
+    "product_id": 13089,
+    "rank": 4,
+    "is_gt": false,
+    "score": 0.405
+   },
+   {
+    "product_id": 2957180,
+    "rank": 1,
+    "is_gt": false,
+    "score": 0.4409
+   },
+   {
+    "product_id": 1276105,
+    "rank": 18,
+    "is_gt": true,
+    "score": 0.3763
+   },
+   {
+    "product_id": 3612764,
+    "rank": 2,
+    "is_gt": false,
+    "score": 0.4231
+   },
+   {
+    "product_id": 2822339,
+    "rank": 3,
+    "is_gt": false,
+    "score": 0.4189
+   },
+   {
+    "product_id": 1527088,
+    "rank": 5,
+    "is_gt": false,
+    "score": 0.4044
+   }
+  ]
+ },
+ {
+  "sketch_id": 1281860,
+  "sketch": "data/hand_sketch_targets/sketch_1281860.jpg",
+  "label": "장스탠드",
+  "gt_rank": 36,
+  "candidates": [
+   {
+    "product_id": 178638,
+    "rank": 2,
+    "is_gt": false,
+    "score": 0.5695
+   },
+   {
+    "product_id": 1273788,
+    "rank": 3,
+    "is_gt": false,
+    "score": 0.5641
+   },
+   {
+    "product_id": 1086899,
+    "rank": 1,
+    "is_gt": false,
+    "score": 0.5984
+   },
+   {
+    "product_id": 2362202,
+    "rank": 5,
+    "is_gt": false,
+    "score": 0.5472
+   },
+   {
+    "product_id": 4210243,
+    "rank": 4,
+    "is_gt": false,
+    "score": 0.5481
+   },
+   {
+    "product_id": 1281860,
+    "rank": 36,
+    "is_gt": true,
+    "score": 0.5169
+   }
+  ]
+ },
+ {
+  "sketch_id": 13089,
+  "sketch": "data/hand_sketch_targets/sketch_13089.jpg",
+  "label": "장스탠드",
+  "gt_rank": 1,
+  "candidates": [
+   {
+    "product_id": 13089,
+    "rank": 1,
+    "is_gt": true,
+    "score": 0.6687
+   },
+   {
+    "product_id": 1653105,
+    "rank": 3,
+    "is_gt": false,
+    "score": 0.6317
+   },
+   {
+    "product_id": 2822339,
+    "rank": 4,
+    "is_gt": false,
+    "score": 0.625
+   },
+   {
+    "product_id": 2954042,
+    "rank": 2,
+    "is_gt": false,
+    "score": 0.6537
+   },
+   {
+    "product_id": 2957180,
+    "rank": 5,
+    "is_gt": false,
+    "score": 0.6237
+   }
+  ]
+ },
+ {
+  "sketch_id": 13107,
+  "sketch": "data/hand_sketch_targets/sketch_13107.jpg",
+  "label": "장스탠드",
+  "gt_rank": 22,
+  "candidates": [
+   {
+    "product_id": 13107,
+    "rank": 22,
+    "is_gt": true,
+    "score": 0.6231
+   },
+   {
+    "product_id": 13126,
+    "rank": 5,
+    "is_gt": false,
+    "score": 0.6455
+   },
+   {
+    "product_id": 13089,
+    "rank": 3,
+    "is_gt": false,
+    "score": 0.6725
+   },
+   {
+    "product_id": 2957180,
+    "rank": 1,
+    "is_gt": false,
+    "score": 0.7024
+   },
+   {
+    "product_id": 163171,
+    "rank": 4,
+    "is_gt": false,
+    "score": 0.6486
+   },
+   {
+    "product_id": 2954042,
+    "rank": 2,
+    "is_gt": false,
+    "score": 0.6772
+   }
+  ]
+ },
+ {
+  "sketch_id": 13126,
+  "sketch": "data/hand_sketch_targets/sketch_13126.jpg",
+  "label": "장스탠드",
+  "gt_rank": 1,
+  "candidates": [
+   {
+    "product_id": 2957180,
+    "rank": 5,
+    "is_gt": false,
+    "score": 0.7028
+   },
+   {
+    "product_id": 13126,
+    "rank": 1,
+    "is_gt": true,
+    "score": 0.7138
+   },
+   {
+    "product_id": 13176,
+    "rank": 4,
+    "is_gt": false,
+    "score": 0.7051
+   },
+   {
+    "product_id": 2954042,
+    "rank": 2,
+    "is_gt": false,
+    "score": 0.7061
+   },
+   {
+    "product_id": 2638296,
+    "rank": 3,
+    "is_gt": false,
+    "score": 0.7053
+   }
+  ]
+ },
+ {
+  "sketch_id": 135511,
+  "sketch": "data/hand_sketch_targets/sketch_135511.jpg",
+  "label": "장스탠드",
+  "gt_rank": 2,
+  "candidates": [
+   {
+    "product_id": 135511,
+    "rank": 2,
+    "is_gt": true,
+    "score": 0.595
+   },
+   {
+    "product_id": 2051088,
+    "rank": 3,
+    "is_gt": false,
+    "score": 0.5906
+   },
+   {
+    "product_id": 3465113,
+    "rank": 1,
+    "is_gt": false,
+    "score": 0.6082
+   },
+   {
+    "product_id": 1428172,
+    "rank": 5,
+    "is_gt": false,
+    "score": 0.5884
+   },
+   {
+    "product_id": 1656006,
+    "rank": 4,
+    "is_gt": false,
+    "score": 0.5902
+   }
+  ]
+ },
+ {
+  "sketch_id": 135554,
+  "sketch": "data/hand_sketch_targets/sketch_135554.jpg",
+  "label": "장스탠드",
+  "gt_rank": 1283,
+  "candidates": [
+   {
+    "product_id": 2362202,
+    "rank": 2,
+    "is_gt": false,
+    "score": 0.6011
+   },
+   {
+    "product_id": 2957180,
+    "rank": 4,
+    "is_gt": false,
+    "score": 0.5919
+   },
+   {
+    "product_id": 135554,
+    "rank": 1283,
+    "is_gt": true,
+    "score": 0.3206
+   },
+   {
+    "product_id": 4210243,
+    "rank": 1,
+    "is_gt": false,
+    "score": 0.6056
+   },
+   {
+    "product_id": 2362233,
+    "rank": 3,
+    "is_gt": false,
+    "score": 0.5932
+   },
+   {
+    "product_id": 422640,
+    "rank": 5,
+    "is_gt": false,
+    "score": 0.5903
+   }
+  ]
+ },
+ {
+  "sketch_id": 135577,
+  "sketch": "data/hand_sketch_targets/sketch_135577.jpg",
+  "label": "장스탠드",
+  "gt_rank": 376,
+  "candidates": [
+   {
+    "product_id": 1069223,
+    "rank": 3,
+    "is_gt": false,
+    "score": 0.4967
+   },
+   {
+    "product_id": 1658687,
+    "rank": 5,
+    "is_gt": false,
+    "score": 0.4911
+   },
+   {
+    "product_id": 2706076,
+    "rank": 4,
+    "is_gt": false,
+    "score": 0.496
+   },
+   {
+    "product_id": 2239988,
+    "rank": 2,
+    "is_gt": false,
+    "score": 0.4971
+   },
+   {
+    "product_id": 422681,
+    "rank": 1,
+    "is_gt": false,
+    "score": 0.499
+   },
+   {
+    "product_id": 135577,
+    "rank": 376,
+    "is_gt": true,
+    "score": 0.3973
+   }
+  ]
+ },
+ {
+  "sketch_id": 1396384,
+  "sketch": "data/hand_sketch_targets/sketch_1396384.jpg",
+  "label": "장스탠드",
+  "gt_rank": 365,
+  "candidates": [
+   {
+    "product_id": 2051088,
+    "rank": 3,
+    "is_gt": false,
+    "score": 0.6507
+   },
+   {
+    "product_id": 1655956,
+    "rank": 5,
+    "is_gt": false,
+    "score": 0.6401
+   },
+   {
+    "product_id": 3311132,
+    "rank": 4,
+    "is_gt": false,
+    "score": 0.6446
+   },
+   {
+    "product_id": 1396384,
+    "rank": 365,
+    "is_gt": true,
+    "score": 0.5154
+   },
+   {
+    "product_id": 4210243,
+    "rank": 2,
+    "is_gt": false,
+    "score": 0.6525
+   },
+   {
+    "product_id": 2017086,
+    "rank": 1,
+    "is_gt": false,
+    "score": 0.6555
+   }
+  ]
+ },
+ {
+  "sketch_id": 1396515,
+  "sketch": "data/hand_sketch_targets/sketch_1396515.jpg",
+  "label": "장스탠드",
+  "gt_rank": 912,
+  "candidates": [
+   {
+    "product_id": 2017086,
+    "rank": 4,
+    "is_gt": false,
+    "score": 0.5826
+   },
+   {
+    "product_id": 1086899,
+    "rank": 1,
+    "is_gt": false,
+    "score": 0.611
+   },
+   {
+    "product_id": 4210243,
+    "rank": 2,
+    "is_gt": false,
+    "score": 0.5957
+   },
+   {
+    "product_id": 433163,
+    "rank": 5,
+    "is_gt": false,
+    "score": 0.5719
+   },
+   {
+    "product_id": 2957180,
+    "rank": 3,
+    "is_gt": false,
+    "score": 0.5853
+   },
+   {
+    "product_id": 1396515,
+    "rank": 912,
+    "is_gt": true,
+    "score": 0.3806
+   }
+  ]
+ },
+ {
+  "sketch_id": 1403093,
+  "sketch": "data/hand_sketch_targets/sketch_1403093.jpg",
+  "label": "장스탠드",
+  "gt_rank": 47,
+  "candidates": [
+   {
+    "product_id": 2957180,
+    "rank": 1,
+    "is_gt": false,
+    "score": 0.4262
+   },
+   {
+    "product_id": 3118235,
+    "rank": 4,
+    "is_gt": false,
+    "score": 0.3973
+   },
+   {
+    "product_id": 1527088,
+    "rank": 5,
+    "is_gt": false,
+    "score": 0.3871
+   },
+   {
+    "product_id": 4088513,
+    "rank": 3,
+    "is_gt": false,
+    "score": 0.4013
+   },
+   {
+    "product_id": 1403093,
+    "rank": 47,
+    "is_gt": true,
+    "score": 0.337
+   },
+   {
+    "product_id": 3802374,
+    "rank": 2,
+    "is_gt": false,
+    "score": 0.4049
+   }
+  ]
+ },
+ {
+  "sketch_id": 140648,
+  "sketch": "data/hand_sketch_targets/sketch_140648.jpg",
+  "label": "장스탠드",
+  "gt_rank": 6,
+  "candidates": [
+   {
+    "product_id": 3111695,
+    "rank": 3,
+    "is_gt": false,
+    "score": 0.4311
+   },
+   {
+    "product_id": 140648,
+    "rank": 6,
+    "is_gt": true,
+    "score": 0.4226
+   },
+   {
+    "product_id": 359180,
+    "rank": 5,
+    "is_gt": false,
+    "score": 0.4238
+   },
+   {
+    "product_id": 3530950,
+    "rank": 1,
+    "is_gt": false,
+    "score": 0.4863
+   },
+   {
+    "product_id": 150404,
+    "rank": 4,
+    "is_gt": false,
+    "score": 0.4238
+   },
+   {
+    "product_id": 507837,
+    "rank": 2,
+    "is_gt": false,
+    "score": 0.4361
+   }
+  ]
+ },
+ {
+  "sketch_id": 140692,
+  "sketch": "data/hand_sketch_targets/sketch_140692.jpg",
+  "label": "장스탠드",
+  "gt_rank": 527,
+  "candidates": [
+   {
+    "product_id": 3612764,
+    "rank": 4,
+    "is_gt": false,
+    "score": 0.3935
+   },
+   {
+    "product_id": 1913075,
+    "rank": 1,
+    "is_gt": false,
+    "score": 0.4194
+   },
+   {
+    "product_id": 140692,
+    "rank": 527,
+    "is_gt": true,
+    "score": 0.2945
+   },
+   {
+    "product_id": 3530950,
+    "rank": 5,
+    "is_gt": false,
+    "score": 0.3811
+   },
+   {
+    "product_id": 2822339,
+    "rank": 3,
+    "is_gt": false,
+    "score": 0.4003
+   },
+   {
+    "product_id": 97035,
+    "rank": 2,
+    "is_gt": false,
+    "score": 0.4015
+   }
+  ]
+ },
+ {
+  "sketch_id": 153988,
+  "sketch": "data/hand_sketch_targets/sketch_153988.jpg",
+  "label": "장스탠드",
+  "gt_rank": 79,
+  "candidates": [
+   {
+    "product_id": 13126,
+    "rank": 5,
+    "is_gt": false,
+    "score": 0.7564
+   },
+   {
+    "product_id": 1655600,
+    "rank": 1,
+    "is_gt": false,
+    "score": 0.7716
+   },
+   {
+    "product_id": 153988,
+    "rank": 79,
+    "is_gt": true,
+    "score": 0.6623
+   },
+   {
+    "product_id": 13089,
+    "rank": 4,
+    "is_gt": false,
+    "score": 0.7568
+   },
+   {
+    "product_id": 2954042,
+    "rank": 2,
+    "is_gt": false,
+    "score": 0.7675
+   },
+   {
+    "product_id": 1343549,
+    "rank": 3,
+    "is_gt": false,
+    "score": 0.7582
+   }
+  ]
+ },
+ {
+  "sketch_id": 1571549,
+  "sketch": "data/hand_sketch_targets/sketch_1571549.jpg",
+  "label": "장스탠드",
+  "gt_rank": 743,
+  "candidates": [
+   {
+    "product_id": 3468274,
+    "rank": 1,
+    "is_gt": false,
+    "score": 0.485
+   },
+   {
+    "product_id": 4090100,
+    "rank": 4,
+    "is_gt": false,
+    "score": 0.4388
+   },
+   {
+    "product_id": 1571549,
+    "rank": 743,
+    "is_gt": true,
+    "score": 0.2858
+   },
+   {
+    "product_id": 942437,
+    "rank": 2,
+    "is_gt": false,
+    "score": 0.4747
+   },
+   {
+    "product_id": 3098220,
+    "rank": 3,
+    "is_gt": false,
+    "score": 0.4428
+   },
+   {
+    "product_id": 598989,
+    "rank": 5,
+    "is_gt": false,
+    "score": 0.4345
+   }
+  ]
+ },
+ {
+  "sketch_id": 1600875,
+  "sketch": "data/hand_sketch_targets/sketch_1600875.jpg",
+  "label": "장스탠드",
+  "gt_rank": 8,
+  "candidates": [
+   {
+    "product_id": 1654947,
+    "rank": 5,
+    "is_gt": false,
+    "score": 0.4776
+   },
+   {
+    "product_id": 3612764,
+    "rank": 4,
+    "is_gt": false,
+    "score": 0.483
+   },
+   {
+    "product_id": 3450956,
+    "rank": 3,
+    "is_gt": false,
+    "score": 0.4905
+   },
+   {
+    "product_id": 1601079,
+    "rank": 2,
+    "is_gt": false,
+    "score": 0.4942
+   },
+   {
+    "product_id": 330597,
+    "rank": 1,
+    "is_gt": false,
+    "score": 0.5011
+   },
+   {
+    "product_id": 1600875,
+    "rank": 8,
+    "is_gt": true,
+    "score": 0.4757
+   }
+  ]
+ },
+ {
+  "sketch_id": 1605307,
+  "sketch": "data/hand_sketch_targets/sketch_1605307.jpg",
+  "label": "장스탠드",
+  "gt_rank": 1602,
+  "candidates": [
+   {
+    "product_id": 4091694,
+    "rank": 3,
+    "is_gt": false,
+    "score": 0.4816
+   },
+   {
+    "product_id": 2957180,
+    "rank": 2,
+    "is_gt": false,
+    "score": 0.4937
+   },
+   {
+    "product_id": 1605307,
+    "rank": 1602,
+    "is_gt": true,
+    "score": 0.2136
+   },
+   {
+    "product_id": 4091649,
+    "rank": 4,
+    "is_gt": false,
+    "score": 0.4811
+   },
+   {
+    "product_id": 2993549,
+    "rank": 1,
+    "is_gt": false,
+    "score": 0.4945
+   },
+   {
+    "product_id": 3612764,
+    "rank": 5,
+    "is_gt": false,
+    "score": 0.4774
+   }
+  ]
+ },
+ {
+  "sketch_id": 1652887,
+  "sketch": "data/hand_sketch_targets/sketch_1652887.jpg",
+  "label": "장스탠드",
+  "gt_rank": 2,
+  "candidates": [
+   {
+    "product_id": 2984281,
+    "rank": 3,
+    "is_gt": false,
+    "score": 0.5703
+   },
+   {
+    "product_id": 1654749,
+    "rank": 5,
+    "is_gt": false,
+    "score": 0.5476
+   },
+   {
+    "product_id": 1654947,
+    "rank": 1,
+    "is_gt": false,
+    "score": 0.5857
+   },
+   {
+    "product_id": 1655535,
+    "rank": 4,
+    "is_gt": false,
+    "score": 0.5666
+   },
+   {
+    "product_id": 1652887,
+    "rank": 2,
+    "is_gt": true,
+    "score": 0.5742
+   }
+  ]
+ },
+ {
+  "sketch_id": 1653105,
+  "sketch": "data/hand_sketch_targets/sketch_1653105.jpg",
+  "label": "장스탠드",
+  "gt_rank": 1,
+  "candidates": [
+   {
+    "product_id": 2954042,
+    "rank": 3,
+    "is_gt": false,
+    "score": 0.6232
+   },
+   {
+    "product_id": 1653105,
+    "rank": 1,
+    "is_gt": true,
+    "score": 0.6394
+   },
+   {
+    "product_id": 67055,
+    "rank": 5,
+    "is_gt": false,
+    "score": 0.6104
+   },
+   {
+    "product_id": 13089,
+    "rank": 2,
+    "is_gt": false,
+    "score": 0.6386
+   },
+   {
+    "product_id": 3289562,
+    "rank": 4,
+    "is_gt": false,
+    "score": 0.6134
+   }
+  ]
+ },
+ {
+  "sketch_id": 1653218,
+  "sketch": "data/hand_sketch_targets/sketch_1653218.jpg",
+  "label": "장스탠드",
+  "gt_rank": 454,
+  "candidates": [
+   {
+    "product_id": 2957180,
+    "rank": 1,
+    "is_gt": false,
+    "score": 0.4275
+   },
+   {
+    "product_id": 1653218,
+    "rank": 454,
+    "is_gt": true,
+    "score": 0.3047
+   },
+   {
+    "product_id": 2436809,
+    "rank": 4,
+    "is_gt": false,
+    "score": 0.3819
+   },
+   {
+    "product_id": 3912135,
+    "rank": 2,
+    "is_gt": false,
+    "score": 0.3912
+   },
+   {
+    "product_id": 2932433,
+    "rank": 3,
+    "is_gt": false,
+    "score": 0.3821
+   },
+   {
+    "product_id": 2822339,
+    "rank": 5,
+    "is_gt": false,
+    "score": 0.3802
+   }
+  ]
+ },
+ {
+  "sketch_id": 1653279,
+  "sketch": "data/hand_sketch_targets/sketch_1653279.jpg",
+  "label": "장스탠드",
+  "gt_rank": 66,
+  "candidates": [
+   {
+    "product_id": 3139774,
+    "rank": 2,
+    "is_gt": false,
+    "score": 0.5935
+   },
+   {
+    "product_id": 3333471,
+    "rank": 5,
+    "is_gt": false,
+    "score": 0.5874
+   },
+   {
+    "product_id": 1655773,
+    "rank": 3,
+    "is_gt": false,
+    "score": 0.5915
+   },
+   {
+    "product_id": 2957180,
+    "rank": 1,
+    "is_gt": false,
+    "score": 0.6207
+   },
+   {
+    "product_id": 1653279,
+    "rank": 66,
+    "is_gt": true,
+    "score": 0.5532
+   },
+   {
+    "product_id": 2797648,
+    "rank": 4,
+    "is_gt": false,
+    "score": 0.5896
+   }
+  ]
+ },
+ {
+  "sketch_id": 1653309,
+  "sketch": "data/hand_sketch_targets/sketch_1653309.jpg",
+  "label": "장스탠드",
+  "gt_rank": 1,
+  "candidates": [
+   {
+    "product_id": 2788396,
+    "rank": 3,
+    "is_gt": false,
+    "score": 0.5534
+   },
+   {
+    "product_id": 2954042,
+    "rank": 5,
+    "is_gt": false,
+    "score": 0.5476
+   },
+   {
+    "product_id": 3612764,
+    "rank": 2,
+    "is_gt": false,
+    "score": 0.565
+   },
+   {
+    "product_id": 1655220,
+    "rank": 4,
+    "is_gt": false,
+    "score": 0.5503
+   },
+   {
+    "product_id": 1653309,
+    "rank": 1,
+    "is_gt": true,
+    "score": 0.6085
+   }
+  ]
+ },
+ {
+  "sketch_id": 1655203,
+  "sketch": "data/hand_sketch_targets/sketch_1655203.jpg",
+  "label": "장스탠드",
+  "gt_rank": 7,
+  "candidates": [
+   {
+    "product_id": 3820254,
+    "rank": 4,
+    "is_gt": false,
+    "score": 0.5219
+   },
+   {
+    "product_id": 3139774,
+    "rank": 2,
+    "is_gt": false,
+    "score": 0.5336
+   },
+   {
+    "product_id": 1655559,
+    "rank": 5,
+    "is_gt": false,
+    "score": 0.5207
+   },
+   {
+    "product_id": 1655203,
+    "rank": 7,
+    "is_gt": true,
+    "score": 0.5152
+   },
+   {
+    "product_id": 2957180,
+    "rank": 1,
+    "is_gt": false,
+    "score": 0.5453
+   },
+   {
+    "product_id": 2954042,
+    "rank": 3,
+    "is_gt": false,
+    "score": 0.5297
+   }
+  ]
+ },
+ {
+  "sketch_id": 1655544,
+  "sketch": "data/hand_sketch_targets/sketch_1655544.jpg",
+  "label": "장스탠드",
+  "gt_rank": 4,
+  "candidates": [
+   {
+    "product_id": 3829310,
+    "rank": 2,
+    "is_gt": false,
+    "score": 0.4872
+   },
+   {
+    "product_id": 3829311,
+    "rank": 1,
+    "is_gt": false,
+    "score": 0.5136
+   },
+   {
+    "product_id": 2957180,
+    "rank": 3,
+    "is_gt": false,
+    "score": 0.4595
+   },
+   {
+    "product_id": 1655544,
+    "rank": 4,
+    "is_gt": true,
+    "score": 0.4565
+   },
+   {
+    "product_id": 3253336,
+    "rank": 5,
+    "is_gt": false,
+    "score": 0.4413
+   }
+  ]
+ },
+ {
+  "sketch_id": 1655576,
+  "sketch": "data/hand_sketch_targets/sketch_1655576.jpg",
+  "label": "장스탠드",
+  "gt_rank": 3,
+  "candidates": [
+   {
+    "product_id": 13089,
+    "rank": 4,
+    "is_gt": false,
+    "score": 0.5826
+   },
+   {
+    "product_id": 2954042,
+    "rank": 2,
+    "is_gt": false,
+    "score": 0.5934
+   },
+   {
+    "product_id": 1655576,
+    "rank": 3,
+    "is_gt": true,
+    "score": 0.5897
+   },
+   {
+    "product_id": 2957180,
+    "rank": 1,
+    "is_gt": false,
+    "score": 0.6354
+   },
+   {
+    "product_id": 1655936,
+    "rank": 5,
+    "is_gt": false,
+    "score": 0.579
+   }
+  ]
+ },
+ {
+  "sketch_id": 1655782,
+  "sketch": "data/hand_sketch_targets/sketch_1655782.jpg",
+  "label": "장스탠드",
+  "gt_rank": 14,
+  "candidates": [
+   {
+    "product_id": 3612764,
+    "rank": 3,
+    "is_gt": false,
+    "score": 0.4716
+   },
+   {
+    "product_id": 2993549,
+    "rank": 2,
+    "is_gt": false,
+    "score": 0.4818
+   },
+   {
+    "product_id": 1654780,
+    "rank": 4,
+    "is_gt": false,
+    "score": 0.4596
+   },
+   {
+    "product_id": 2957180,
+    "rank": 1,
+    "is_gt": false,
+    "score": 0.4868
+   },
+   {
+    "product_id": 1655782,
+    "rank": 14,
+    "is_gt": true,
+    "score": 0.4374
+   },
+   {
+    "product_id": 3850199,
+    "rank": 5,
+    "is_gt": false,
+    "score": 0.4566
+   }
+  ]
+ },
+ {
+  "sketch_id": 1655801,
+  "sketch": "data/hand_sketch_targets/sketch_1655801.jpg",
+  "label": "장스탠드",
+  "gt_rank": 4,
+  "candidates": [
+   {
+    "product_id": 1667204,
+    "rank": 1,
+    "is_gt": false,
+    "score": 0.517
+   },
+   {
+    "product_id": 1751603,
+    "rank": 2,
+    "is_gt": false,
+    "score": 0.5148
+   },
+   {
+    "product_id": 1654749,
+    "rank": 3,
+    "is_gt": false,
+    "score": 0.5118
+   },
+   {
+    "product_id": 1654947,
+    "rank": 5,
+    "is_gt": false,
+    "score": 0.5087
+   },
+   {
+    "product_id": 1655801,
+    "rank": 4,
+    "is_gt": true,
+    "score": 0.5102
+   }
+  ]
+ },
+ {
+  "sketch_id": 1655850,
+  "sketch": "data/hand_sketch_targets/sketch_1655850.jpg",
+  "label": "장스탠드",
+  "gt_rank": 17,
+  "candidates": [
+   {
+    "product_id": 1655600,
+    "rank": 4,
+    "is_gt": false,
+    "score": 0.5499
+   },
+   {
+    "product_id": 1655850,
+    "rank": 17,
+    "is_gt": true,
+    "score": 0.5312
+   },
+   {
+    "product_id": 13089,
+    "rank": 2,
+    "is_gt": false,
+    "score": 0.5643
+   },
+   {
+    "product_id": 2954042,
+    "rank": 3,
+    "is_gt": false,
+    "score": 0.5576
+   },
+   {
+    "product_id": 1142060,
+    "rank": 5,
+    "is_gt": false,
+    "score": 0.5443
+   },
+   {
+    "product_id": 1653105,
+    "rank": 1,
+    "is_gt": false,
+    "score": 0.569
+   }
+  ]
+ },
+ {
+  "sketch_id": 1655930,
+  "sketch": "data/hand_sketch_targets/sketch_1655930.jpg",
+  "label": "장스탠드",
+  "gt_rank": 1,
+  "candidates": [
+   {
+    "product_id": 1655930,
+    "rank": 1,
+    "is_gt": true,
+    "score": 0.5933
+   },
+   {
+    "product_id": 1086899,
+    "rank": 2,
+    "is_gt": false,
+    "score": 0.5733
+   },
+   {
+    "product_id": 2957180,
+    "rank": 5,
+    "is_gt": false,
+    "score": 0.5492
+   },
+   {
+    "product_id": 2993549,
+    "rank": 3,
+    "is_gt": false,
+    "score": 0.5682
+   },
+   {
+    "product_id": 3311132,
+    "rank": 4,
+    "is_gt": false,
+    "score": 0.5615
+   }
+  ]
+ },
+ {
+  "sketch_id": 1656015,
+  "sketch": "data/hand_sketch_targets/sketch_1656015.jpg",
+  "label": "장스탠드",
+  "gt_rank": 8,
+  "candidates": [
+   {
+    "product_id": 2961101,
+    "rank": 4,
+    "is_gt": false,
+    "score": 0.6703
+   },
+   {
+    "product_id": 1598198,
+    "rank": 5,
+    "is_gt": false,
+    "score": 0.67
+   },
+   {
+    "product_id": 2638296,
+    "rank": 3,
+    "is_gt": false,
+    "score": 0.6763
+   },
+   {
+    "product_id": 2957180,
+    "rank": 1,
+    "is_gt": false,
+    "score": 0.7411
+   },
+   {
+    "product_id": 1656015,
+    "rank": 8,
+    "is_gt": true,
+    "score": 0.6606
+   },
+   {
+    "product_id": 2954042,
+    "rank": 2,
+    "is_gt": false,
+    "score": 0.7044
+   }
+  ]
+ },
+ {
+  "sketch_id": 1656039,
+  "sketch": "data/hand_sketch_targets/sketch_1656039.jpg",
+  "label": "장스탠드",
+  "gt_rank": 3,
+  "candidates": [
+   {
+    "product_id": 1656039,
+    "rank": 3,
+    "is_gt": true,
+    "score": 0.4413
+   },
+   {
+    "product_id": 2957180,
+    "rank": 2,
+    "is_gt": false,
+    "score": 0.4449
+   },
+   {
+    "product_id": 13089,
+    "rank": 5,
+    "is_gt": false,
+    "score": 0.3936
+   },
+   {
+    "product_id": 4090100,
+    "rank": 1,
+    "is_gt": false,
+    "score": 0.5183
+   },
+   {
+    "product_id": 2954042,
+    "rank": 4,
+    "is_gt": false,
+    "score": 0.4047
+   }
+  ]
+ },
+ {
+  "sketch_id": 171567,
+  "sketch": "data/hand_sketch_targets/sketch_171567.jpg",
+  "label": "장스탠드",
+  "gt_rank": 1047,
+  "candidates": [
+   {
+    "product_id": 2993549,
+    "rank": 4,
+    "is_gt": false,
+    "score": 0.4171
+   },
+   {
+    "product_id": 3612764,
+    "rank": 5,
+    "is_gt": false,
+    "score": 0.412
+   },
+   {
+    "product_id": 2957180,
+    "rank": 1,
+    "is_gt": false,
+    "score": 0.4685
+   },
+   {
+    "product_id": 171567,
+    "rank": 1047,
+    "is_gt": true,
+    "score": 0.2492
+   },
+   {
+    "product_id": 1086899,
+    "rank": 2,
+    "is_gt": false,
+    "score": 0.4209
+   },
+   {
+    "product_id": 1404941,
+    "rank": 3,
+    "is_gt": false,
+    "score": 0.4188
+   }
+  ]
+ },
+ {
+  "sketch_id": 1913062,
+  "sketch": "data/hand_sketch_targets/sketch_1913062.jpg",
+  "label": "장스탠드",
+  "gt_rank": 1,
+  "candidates": [
+   {
+    "product_id": 3454602,
+    "rank": 5,
+    "is_gt": false,
+    "score": 0.3972
+   },
+   {
+    "product_id": 2103939,
+    "rank": 4,
+    "is_gt": false,
+    "score": 0.3999
+   },
+   {
+    "product_id": 2103941,
+    "rank": 3,
+    "is_gt": false,
+    "score": 0.4096
+   },
+   {
+    "product_id": 1913066,
+    "rank": 2,
+    "is_gt": false,
+    "score": 0.4137
+   },
+   {
+    "product_id": 1913062,
+    "rank": 1,
+    "is_gt": true,
+    "score": 0.4389
+   }
+  ]
+ },
+ {
+  "sketch_id": 1943104,
+  "sketch": "data/hand_sketch_targets/sketch_1943104.jpg",
+  "label": "장스탠드",
+  "gt_rank": 928,
+  "candidates": [
+   {
+    "product_id": 1943104,
+    "rank": 928,
+    "is_gt": true,
+    "score": 0.3982
+   },
+   {
+    "product_id": 2638296,
+    "rank": 4,
+    "is_gt": false,
+    "score": 0.6185
+   },
+   {
+    "product_id": 13089,
+    "rank": 2,
+    "is_gt": false,
+    "score": 0.6212
+   },
+   {
+    "product_id": 2954042,
+    "rank": 3,
+    "is_gt": false,
+    "score": 0.6207
+   },
+   {
+    "product_id": 1343549,
+    "rank": 1,
+    "is_gt": false,
+    "score": 0.6285
+   },
+   {
+    "product_id": 1655559,
+    "rank": 5,
+    "is_gt": false,
+    "score": 0.6115
+   }
+  ]
+ },
+ {
+  "sketch_id": 1965579,
+  "sketch": "data/hand_sketch_targets/sketch_1965579.jpg",
+  "label": "장스탠드",
+  "gt_rank": 751,
+  "candidates": [
+   {
+    "product_id": 1343549,
+    "rank": 5,
+    "is_gt": false,
+    "score": 0.6134
+   },
+   {
+    "product_id": 1655600,
+    "rank": 4,
+    "is_gt": false,
+    "score": 0.6156
+   },
+   {
+    "product_id": 1655559,
+    "rank": 3,
+    "is_gt": false,
+    "score": 0.6332
+   },
+   {
+    "product_id": 1965579,
+    "rank": 751,
+    "is_gt": true,
+    "score": 0.368
+   },
+   {
+    "product_id": 1658833,
+    "rank": 2,
+    "is_gt": false,
+    "score": 0.6332
+   },
+   {
+    "product_id": 1655576,
+    "rank": 1,
+    "is_gt": false,
+    "score": 0.6366
+   }
+  ]
+ },
+ {
+  "sketch_id": 2008689,
+  "sketch": "data/hand_sketch_targets/sketch_2008689.jpg",
+  "label": "장스탠드",
+  "gt_rank": 171,
+  "candidates": [
+   {
+    "product_id": 3829310,
+    "rank": 2,
+    "is_gt": false,
+    "score": 0.3337
+   },
+   {
+    "product_id": 941544,
+    "rank": 4,
+    "is_gt": false,
+    "score": 0.3289
+   },
+   {
+    "product_id": 1669023,
+    "rank": 5,
+    "is_gt": false,
+    "score": 0.3273
+   },
+   {
+    "product_id": 2957180,
+    "rank": 1,
+    "is_gt": false,
+    "score": 0.4291
+   },
+   {
+    "product_id": 3611761,
+    "rank": 3,
+    "is_gt": false,
+    "score": 0.3311
+   },
+   {
+    "product_id": 2008689,
+    "rank": 171,
+    "is_gt": true,
+    "score": 0.2739
+   }
+  ]
+ },
+ {
+  "sketch_id": 2026156,
+  "sketch": "data/hand_sketch_targets/sketch_2026156.jpg",
+  "label": "장스탠드",
+  "gt_rank": 482,
+  "candidates": [
+   {
+    "product_id": 2980183,
+    "rank": 5,
+    "is_gt": false,
+    "score": 0.3232
+   },
+   {
+    "product_id": 3850199,
+    "rank": 4,
+    "is_gt": false,
+    "score": 0.3261
+   },
+   {
+    "product_id": 2960949,
+    "rank": 2,
+    "is_gt": false,
+    "score": 0.3334
+   },
+   {
+    "product_id": 2957180,
+    "rank": 1,
+    "is_gt": false,
+    "score": 0.4329
+   },
+   {
+    "product_id": 3530950,
+    "rank": 3,
+    "is_gt": false,
+    "score": 0.3293
+   },
+   {
+    "product_id": 2026156,
+    "rank": 482,
+    "is_gt": true,
+    "score": 0.257
+   }
+  ]
+ },
+ {
+  "sketch_id": 2026901,
+  "sketch": "data/hand_sketch_targets/sketch_2026901.jpg",
+  "label": "장스탠드",
+  "gt_rank": 593,
+  "candidates": [
+   {
+    "product_id": 1653180,
+    "rank": 5,
+    "is_gt": false,
+    "score": 0.5099
+   },
+   {
+    "product_id": 36330,
+    "rank": 3,
+    "is_gt": false,
+    "score": 0.5246
+   },
+   {
+    "product_id": 1086899,
+    "rank": 2,
+    "is_gt": false,
+    "score": 0.5405
+   },
+   {
+    "product_id": 36335,
+    "rank": 4,
+    "is_gt": false,
+    "score": 0.5135
+   },
+   {
+    "product_id": 2026901,
+    "rank": 593,
+    "is_gt": true,
+    "score": 0.401
+   },
+   {
+    "product_id": 2957180,
+    "rank": 1,
+    "is_gt": false,
+    "score": 0.5807
+   }
+  ]
+ },
+ {
+  "sketch_id": 2041937,
+  "sketch": "data/hand_sketch_targets/sketch_2041937.jpg",
+  "label": "장스탠드",
+  "gt_rank": 1270,
+  "candidates": [
+   {
+    "product_id": 3829310,
+    "rank": 2,
+    "is_gt": false,
+    "score": 0.4279
+   },
+   {
+    "product_id": 1527088,
+    "rank": 5,
+    "is_gt": false,
+    "score": 0.4247
+   },
+   {
+    "product_id": 3071511,
+    "rank": 4,
+    "is_gt": false,
+    "score": 0.4258
+   },
+   {
+    "product_id": 4210243,
+    "rank": 3,
+    "is_gt": false,
+    "score": 0.4267
+   },
+   {
+    "product_id": 2041937,
+    "rank": 1270,
+    "is_gt": true,
+    "score": 0.2814
+   },
+   {
+    "product_id": 2957180,
+    "rank": 1,
+    "is_gt": false,
+    "score": 0.4693
+   }
+  ]
+ },
+ {
+  "sketch_id": 2044620,
+  "sketch": "data/hand_sketch_targets/sketch_2044620.jpg",
+  "label": "장스탠드",
+  "gt_rank": 937,
+  "candidates": [
+   {
+    "product_id": 1655241,
+    "rank": 4,
+    "is_gt": false,
+    "score": 0.5936
+   },
+   {
+    "product_id": 2957180,
+    "rank": 1,
+    "is_gt": false,
+    "score": 0.6541
+   },
+   {
+    "product_id": 2362202,
+    "rank": 5,
+    "is_gt": false,
+    "score": 0.5877
+   },
+   {
+    "product_id": 2044620,
+    "rank": 937,
+    "is_gt": true,
+    "score": 0.3807
+   },
+   {
+    "product_id": 4210243,
+    "rank": 2,
+    "is_gt": false,
+    "score": 0.6258
+   },
+   {
+    "product_id": 2362233,
+    "rank": 3,
+    "is_gt": false,
+    "score": 0.5969
+   }
+  ]
+ },
+ {
+  "sketch_id": 2103939,
+  "sketch": "data/hand_sketch_targets/sketch_2103939.jpg",
+  "label": "장스탠드",
+  "gt_rank": 1,
+  "candidates": [
+   {
+    "product_id": 1913066,
+    "rank": 5,
+    "is_gt": false,
+    "score": 0.4525
+   },
+   {
+    "product_id": 2984281,
+    "rank": 4,
+    "is_gt": false,
+    "score": 0.454
+   },
+   {
+    "product_id": 2103939,
+    "rank": 1,
+    "is_gt": true,
+    "score": 0.4713
+   },
+   {
+    "product_id": 2103941,
+    "rank": 3,
+    "is_gt": false,
+    "score": 0.4702
+   },
+   {
+    "product_id": 1913062,
+    "rank": 2,
+    "is_gt": false,
+    "score": 0.4712
+   }
+  ]
+ },
+ {
+  "sketch_id": 2103941,
+  "sketch": "data/hand_sketch_targets/sketch_2103941.jpg",
+  "label": "장스탠드",
+  "gt_rank": 479,
+  "candidates": [
+   {
+    "product_id": 1074881,
+    "rank": 2,
+    "is_gt": false,
+    "score": 0.3667
+   },
+   {
+    "product_id": 2103941,
+    "rank": 479,
+    "is_gt": true,
+    "score": 0.2722
+   },
+   {
+    "product_id": 1101480,
+    "rank": 5,
+    "is_gt": false,
+    "score": 0.3478
+   },
+   {
+    "product_id": 67055,
+    "rank": 4,
+    "is_gt": false,
+    "score": 0.3479
+   },
+   {
+    "product_id": 2957180,
+    "rank": 1,
+    "is_gt": false,
+    "score": 0.4194
+   },
+   {
+    "product_id": 3118235,
+    "rank": 3,
+    "is_gt": false,
+    "score": 0.354
+   }
+  ]
+ },
+ {
+  "sketch_id": 2197168,
+  "sketch": "data/hand_sketch_targets/sketch_2197168.jpg",
+  "label": "장스탠드",
+  "gt_rank": 10,
+  "candidates": [
+   {
+    "product_id": 3333471,
+    "rank": 5,
+    "is_gt": false,
+    "score": 0.5447
+   },
+   {
+    "product_id": 3513140,
+    "rank": 2,
+    "is_gt": false,
+    "score": 0.5628
+   },
+   {
+    "product_id": 2957180,
+    "rank": 1,
+    "is_gt": false,
+    "score": 0.6449
+   },
+   {
+    "product_id": 1655576,
+    "rank": 4,
+    "is_gt": false,
+    "score": 0.5478
+   },
+   {
+    "product_id": 2197168,
+    "rank": 10,
+    "is_gt": true,
+    "score": 0.537
+   },
+   {
+    "product_id": 13089,
+    "rank": 3,
+    "is_gt": false,
+    "score": 0.5482
+   }
+  ]
+ },
+ {
+  "sketch_id": 2309462,
+  "sketch": "data/hand_sketch_targets/sketch_2309462.jpg",
+  "label": "장스탠드",
+  "gt_rank": 2,
+  "candidates": [
+   {
+    "product_id": 13089,
+    "rank": 4,
+    "is_gt": false,
+    "score": 0.4025
+   },
+   {
+    "product_id": 2822339,
+    "rank": 3,
+    "is_gt": false,
+    "score": 0.4125
+   },
+   {
+    "product_id": 2954042,
+    "rank": 5,
+    "is_gt": false,
+    "score": 0.3925
+   },
+   {
+    "product_id": 2957180,
+    "rank": 1,
+    "is_gt": false,
+    "score": 0.5342
+   },
+   {
+    "product_id": 2309462,
+    "rank": 2,
+    "is_gt": true,
+    "score": 0.4297
+   }
+  ]
+ },
+ {
+  "sketch_id": 2508826,
+  "sketch": "data/hand_sketch_targets/sketch_2508826.jpg",
+  "label": "장스탠드",
+  "gt_rank": 1328,
+  "candidates": [
+   {
+    "product_id": 2957180,
+    "rank": 1,
+    "is_gt": false,
+    "score": 0.5289
+   },
+   {
+    "product_id": 2993549,
+    "rank": 5,
+    "is_gt": false,
+    "score": 0.4691
+   },
+   {
+    "product_id": 3612764,
+    "rank": 2,
+    "is_gt": false,
+    "score": 0.488
+   },
+   {
+    "product_id": 3372750,
+    "rank": 4,
+    "is_gt": false,
+    "score": 0.4744
+   },
+   {
+    "product_id": 3253336,
+    "rank": 3,
+    "is_gt": false,
+    "score": 0.4851
+   },
+   {
+    "product_id": 2508826,
+    "rank": 1328,
+    "is_gt": true,
+    "score": 0.253
+   }
+  ]
+ },
+ {
+  "sketch_id": 2518714,
+  "sketch": "data/hand_sketch_targets/sketch_2518714.jpg",
+  "label": "장스탠드",
+  "gt_rank": 15,
+  "candidates": [
+   {
+    "product_id": 2983546,
+    "rank": 5,
+    "is_gt": false,
+    "score": 0.5719
+   },
+   {
+    "product_id": 1654947,
+    "rank": 3,
+    "is_gt": false,
+    "score": 0.5819
+   },
+   {
+    "product_id": 3612764,
+    "rank": 2,
+    "is_gt": false,
+    "score": 0.5872
+   },
+   {
+    "product_id": 2984281,
+    "rank": 1,
+    "is_gt": false,
+    "score": 0.6238
+   },
+   {
+    "product_id": 2518714,
+    "rank": 15,
+    "is_gt": true,
+    "score": 0.5317
+   },
+   {
+    "product_id": 1652887,
+    "rank": 4,
+    "is_gt": false,
+    "score": 0.5814
+   }
+  ]
+ },
+ {
+  "sketch_id": 2529188,
+  "sketch": "data/hand_sketch_targets/sketch_2529188.jpg",
+  "label": "장스탠드",
+  "gt_rank": 6,
+  "candidates": [
+   {
+    "product_id": 2957180,
+    "rank": 1,
+    "is_gt": false,
+    "score": 0.3495
+   },
+   {
+    "product_id": 3612764,
+    "rank": 4,
+    "is_gt": false,
+    "score": 0.3228
+   },
+   {
+    "product_id": 653412,
+    "rank": 3,
+    "is_gt": false,
+    "score": 0.3307
+   },
+   {
+    "product_id": 2529188,
+    "rank": 6,
+    "is_gt": true,
+    "score": 0.322
+   },
+   {
+    "product_id": 3625584,
+    "rank": 5,
+    "is_gt": false,
+    "score": 0.322
+   },
+   {
+    "product_id": 2683277,
+    "rank": 2,
+    "is_gt": false,
+    "score": 0.3471
+   }
+  ]
+ },
+ {
+  "sketch_id": 2586958,
+  "sketch": "data/hand_sketch_targets/sketch_2586958.jpg",
+  "label": "장스탠드",
+  "gt_rank": 132,
+  "candidates": [
+   {
+    "product_id": 2586958,
+    "rank": 132,
+    "is_gt": true,
+    "score": 0.5192
+   },
+   {
+    "product_id": 3183949,
+    "rank": 1,
+    "is_gt": false,
+    "score": 0.591
+   },
+   {
+    "product_id": 422640,
+    "rank": 3,
+    "is_gt": false,
+    "score": 0.5849
+   },
+   {
+    "product_id": 488389,
+    "rank": 2,
+    "is_gt": false,
+    "score": 0.5898
+   },
+   {
+    "product_id": 1656006,
+    "rank": 5,
+    "is_gt": false,
+    "score": 0.5752
+   },
+   {
+    "product_id": 1655241,
+    "rank": 4,
+    "is_gt": false,
+    "score": 0.5802
+   }
+  ]
+ },
+ {
+  "sketch_id": 2638174,
+  "sketch": "data/hand_sketch_targets/sketch_2638174.jpg",
+  "label": "장스탠드",
+  "gt_rank": 3,
+  "candidates": [
+   {
+    "product_id": 1521543,
+    "rank": 4,
+    "is_gt": false,
+    "score": 0.4791
+   },
+   {
+    "product_id": 1527088,
+    "rank": 1,
+    "is_gt": false,
+    "score": 0.5394
+   },
+   {
+    "product_id": 3612764,
+    "rank": 2,
+    "is_gt": false,
+    "score": 0.5153
+   },
+   {
+    "product_id": 2957180,
+    "rank": 5,
+    "is_gt": false,
+    "score": 0.4764
+   },
+   {
+    "product_id": 2638174,
+    "rank": 3,
+    "is_gt": true,
+    "score": 0.4985
+   }
+  ]
+ },
+ {
+  "sketch_id": 2638227,
+  "sketch": "data/hand_sketch_targets/sketch_2638227.jpg",
+  "label": "장스탠드",
+  "gt_rank": 75,
+  "candidates": [
+   {
+    "product_id": 1652952,
+    "rank": 1,
+    "is_gt": false,
+    "score": 0.5785
+   },
+   {
+    "product_id": 13089,
+    "rank": 3,
+    "is_gt": false,
+    "score": 0.5747
+   },
+   {
+    "product_id": 2638227,
+    "rank": 75,
+    "is_gt": true,
+    "score": 0.5115
+   },
+   {
+    "product_id": 2957180,
+    "rank": 2,
+    "is_gt": false,
+    "score": 0.5754
+   },
+   {
+    "product_id": 1655600,
+    "rank": 4,
+    "is_gt": false,
+    "score": 0.5731
+   },
+   {
+    "product_id": 1655936,
+    "rank": 5,
+    "is_gt": false,
+    "score": 0.5688
+   }
+  ]
+ },
+ {
+  "sketch_id": 2683277,
+  "sketch": "data/hand_sketch_targets/sketch_2683277.jpg",
+  "label": "장스탠드",
+  "gt_rank": 1,
+  "candidates": [
+   {
+    "product_id": 3513140,
+    "rank": 3,
+    "is_gt": false,
+    "score": 0.5398
+   },
+   {
+    "product_id": 3139774,
+    "rank": 4,
+    "is_gt": false,
+    "score": 0.5193
+   },
+   {
+    "product_id": 1014818,
+    "rank": 2,
+    "is_gt": false,
+    "score": 0.553
+   },
+   {
+    "product_id": 2683277,
+    "rank": 1,
+    "is_gt": true,
+    "score": 0.6072
+   },
+   {
+    "product_id": 3333471,
+    "rank": 5,
+    "is_gt": false,
+    "score": 0.5077
+   }
+  ]
+ },
+ {
+  "sketch_id": 2724333,
+  "sketch": "data/hand_sketch_targets/sketch_2724333.jpg",
+  "label": "장스탠드",
+  "gt_rank": 136,
+  "candidates": [
+   {
+    "product_id": 2957180,
+    "rank": 3,
+    "is_gt": false,
+    "score": 0.5301
+   },
+   {
+    "product_id": 3513140,
+    "rank": 1,
+    "is_gt": false,
+    "score": 0.5339
+   },
+   {
+    "product_id": 2724333,
+    "rank": 136,
+    "is_gt": true,
+    "score": 0.4607
+   },
+   {
+    "product_id": 67044,
+    "rank": 5,
+    "is_gt": false,
+    "score": 0.5239
+   },
+   {
+    "product_id": 1086899,
+    "rank": 2,
+    "is_gt": false,
+    "score": 0.5322
+   },
+   {
+    "product_id": 978102,
+    "rank": 4,
+    "is_gt": false,
+    "score": 0.5301
+   }
+  ]
+ },
+ {
+  "sketch_id": 2725168,
+  "sketch": "data/hand_sketch_targets/sketch_2725168.jpg",
+  "label": "장스탠드",
+  "gt_rank": 187,
+  "candidates": [
+   {
+    "product_id": 2788396,
+    "rank": 5,
+    "is_gt": false,
+    "score": 0.4362
+   },
+   {
+    "product_id": 3599361,
+    "rank": 1,
+    "is_gt": false,
+    "score": 0.4626
+   },
+   {
+    "product_id": 2725168,
+    "rank": 187,
+    "is_gt": true,
+    "score": 0.364
+   },
+   {
+    "product_id": 4091649,
+    "rank": 3,
+    "is_gt": false,
+    "score": 0.4464
+   },
+   {
+    "product_id": 3612764,
+    "rank": 4,
+    "is_gt": false,
+    "score": 0.446
+   },
+   {
+    "product_id": 3771147,
+    "rank": 2,
+    "is_gt": false,
+    "score": 0.4481
+   }
+  ]
+ },
+ {
+  "sketch_id": 279926,
+  "sketch": "data/hand_sketch_targets/sketch_279926.jpg",
+  "label": "장스탠드",
+  "gt_rank": 95,
+  "candidates": [
+   {
+    "product_id": 1816644,
+    "rank": 3,
+    "is_gt": false,
+    "score": 0.5748
+   },
+   {
+    "product_id": 279926,
+    "rank": 95,
+    "is_gt": true,
+    "score": 0.5134
+   },
+   {
+    "product_id": 422640,
+    "rank": 2,
+    "is_gt": false,
+    "score": 0.5818
+   },
+   {
+    "product_id": 67044,
+    "rank": 1,
+    "is_gt": false,
+    "score": 0.5882
+   },
+   {
+    "product_id": 340861,
+    "rank": 5,
+    "is_gt": false,
+    "score": 0.5714
+   },
+   {
+    "product_id": 4210243,
+    "rank": 4,
+    "is_gt": false,
+    "score": 0.5715
+   }
+  ]
+ },
+ {
+  "sketch_id": 2822339,
+  "sketch": "data/hand_sketch_targets/sketch_2822339.jpg",
+  "label": "장스탠드",
+  "gt_rank": 1,
+  "candidates": [
+   {
+    "product_id": 2957180,
+    "rank": 2,
+    "is_gt": false,
+    "score": 0.5984
+   },
+   {
+    "product_id": 13089,
+    "rank": 4,
+    "is_gt": false,
+    "score": 0.5029
+   },
+   {
+    "product_id": 2954042,
+    "rank": 3,
+    "is_gt": false,
+    "score": 0.5179
+   },
+   {
+    "product_id": 2822339,
+    "rank": 1,
+    "is_gt": true,
+    "score": 0.6166
+   },
+   {
+    "product_id": 3820254,
+    "rank": 5,
+    "is_gt": false,
+    "score": 0.4987
+   }
+  ]
+ },
+ {
+  "sketch_id": 2876815,
+  "sketch": "data/hand_sketch_targets/sketch_2876815.jpg",
+  "label": "장스탠드",
+  "gt_rank": 12,
+  "candidates": [
+   {
+    "product_id": 3071432,
+    "rank": 5,
+    "is_gt": false,
+    "score": 0.4706
+   },
+   {
+    "product_id": 2529188,
+    "rank": 3,
+    "is_gt": false,
+    "score": 0.4993
+   },
+   {
+    "product_id": 1178893,
+    "rank": 2,
+    "is_gt": false,
+    "score": 0.5286
+   },
+   {
+    "product_id": 3372750,
+    "rank": 4,
+    "is_gt": false,
+    "score": 0.4827
+   },
+   {
+    "product_id": 3098220,
+    "rank": 1,
+    "is_gt": false,
+    "score": 0.5496
+   },
+   {
+    "product_id": 2876815,
+    "rank": 12,
+    "is_gt": true,
+    "score": 0.4261
+   }
+  ]
+ },
+ {
+  "sketch_id": 2954042,
+  "sketch": "data/hand_sketch_targets/sketch_2954042.jpg",
+  "label": "장스탠드",
+  "gt_rank": 2,
+  "candidates": [
+   {
+    "product_id": 2954042,
+    "rank": 2,
+    "is_gt": true,
+    "score": 0.6878
+   },
+   {
+    "product_id": 13089,
+    "rank": 3,
+    "is_gt": false,
+    "score": 0.6766
+   },
+   {
+    "product_id": 1652952,
+    "rank": 4,
+    "is_gt": false,
+    "score": 0.6644
+   },
+   {
+    "product_id": 2957180,
+    "rank": 1,
+    "is_gt": false,
+    "score": 0.7026
+   },
+   {
+    "product_id": 1837077,
+    "rank": 5,
+    "is_gt": false,
+    "score": 0.6596
+   }
+  ]
+ },
+ {
+  "sketch_id": 2983546,
+  "sketch": "data/hand_sketch_targets/sketch_2983546.jpg",
+  "label": "장스탠드",
+  "gt_rank": 6,
+  "candidates": [
+   {
+    "product_id": 3612764,
+    "rank": 2,
+    "is_gt": false,
+    "score": 0.4554
+   },
+   {
+    "product_id": 3144209,
+    "rank": 4,
+    "is_gt": false,
+    "score": 0.4378
+   },
+   {
+    "product_id": 2983546,
+    "rank": 6,
+    "is_gt": true,
+    "score": 0.4283
+   },
+   {
+    "product_id": 3144233,
+    "rank": 5,
+    "is_gt": false,
+    "score": 0.4287
+   },
+   {
+    "product_id": 2957180,
+    "rank": 1,
+    "is_gt": false,
+    "score": 0.482
+   },
+   {
+    "product_id": 338850,
+    "rank": 3,
+    "is_gt": false,
+    "score": 0.4491
+   }
+  ]
+ },
+ {
+  "sketch_id": 3118113,
+  "sketch": "data/hand_sketch_targets/sketch_3118113.jpg",
+  "label": "장스탠드",
+  "gt_rank": 328,
+  "candidates": [
+   {
+    "product_id": 4071495,
+    "rank": 3,
+    "is_gt": false,
+    "score": 0.5076
+   },
+   {
+    "product_id": 3599361,
+    "rank": 2,
+    "is_gt": false,
+    "score": 0.5109
+   },
+   {
+    "product_id": 3612764,
+    "rank": 4,
+    "is_gt": false,
+    "score": 0.5052
+   },
+   {
+    "product_id": 2957180,
+    "rank": 1,
+    "is_gt": false,
+    "score": 0.5228
+   },
+   {
+    "product_id": 36331,
+    "rank": 5,
+    "is_gt": false,
+    "score": 0.5044
+   },
+   {
+    "product_id": 3118113,
+    "rank": 328,
+    "is_gt": true,
+    "score": 0.3757
+   }
+  ]
+ },
+ {
+  "sketch_id": 3123390,
+  "sketch": "data/hand_sketch_targets/sketch_3123390.jpg",
+  "label": "장스탠드",
+  "gt_rank": 8,
+  "candidates": [
+   {
+    "product_id": 3612764,
+    "rank": 5,
+    "is_gt": false,
+    "score": 0.4309
+   },
+   {
+    "product_id": 3123390,
+    "rank": 8,
+    "is_gt": true,
+    "score": 0.4279
+   },
+   {
+    "product_id": 2954042,
+    "rank": 4,
+    "is_gt": false,
+    "score": 0.4369
+   },
+   {
+    "product_id": 1161906,
+    "rank": 2,
+    "is_gt": false,
+    "score": 0.4388
+   },
+   {
+    "product_id": 13089,
+    "rank": 1,
+    "is_gt": false,
+    "score": 0.4403
+   },
+   {
+    "product_id": 2309462,
+    "rank": 3,
+    "is_gt": false,
+    "score": 0.437
+   }
+  ]
+ },
+ {
+  "sketch_id": 312532,
+  "sketch": "data/hand_sketch_targets/sketch_312532.jpg",
+  "label": "장스탠드",
+  "gt_rank": 1545,
+  "candidates": [
+   {
+    "product_id": 1654741,
+    "rank": 5,
+    "is_gt": false,
+    "score": 0.5261
+   },
+   {
+    "product_id": 312532,
+    "rank": 1545,
+    "is_gt": true,
+    "score": 0.2593
+   },
+   {
+    "product_id": 2362202,
+    "rank": 2,
+    "is_gt": false,
+    "score": 0.5372
+   },
+   {
+    "product_id": 2362233,
+    "rank": 4,
+    "is_gt": false,
+    "score": 0.5325
+   },
+   {
+    "product_id": 4210243,
+    "rank": 3,
+    "is_gt": false,
+    "score": 0.534
+   },
+   {
+    "product_id": 2957180,
+    "rank": 1,
+    "is_gt": false,
+    "score": 0.5965
+   }
+  ]
+ },
+ {
+  "sketch_id": 3301663,
+  "sketch": "data/hand_sketch_targets/sketch_3301663.jpg",
+  "label": "장스탠드",
+  "gt_rank": 48,
+  "candidates": [
+   {
+    "product_id": 3301663,
+    "rank": 48,
+    "is_gt": true,
+    "score": 0.5366
+   },
+   {
+    "product_id": 3765194,
+    "rank": 5,
+    "is_gt": false,
+    "score": 0.6201
+   },
+   {
+    "product_id": 2957180,
+    "rank": 1,
+    "is_gt": false,
+    "score": 0.7139
+   },
+   {
+    "product_id": 13126,
+    "rank": 4,
+    "is_gt": false,
+    "score": 0.6204
+   },
+   {
+    "product_id": 2638296,
+    "rank": 2,
+    "is_gt": false,
+    "score": 0.6434
+   },
+   {
+    "product_id": 2954042,
+    "rank": 3,
+    "is_gt": false,
+    "score": 0.6431
+   }
+  ]
+ },
+ {
+  "sketch_id": 3323230,
+  "sketch": "data/hand_sketch_targets/sketch_3323230.jpg",
+  "label": "장스탠드",
+  "gt_rank": 249,
+  "candidates": [
+   {
+    "product_id": 637297,
+    "rank": 4,
+    "is_gt": false,
+    "score": 0.4993
+   },
+   {
+    "product_id": 2957180,
+    "rank": 2,
+    "is_gt": false,
+    "score": 0.5145
+   },
+   {
+    "product_id": 3323230,
+    "rank": 249,
+    "is_gt": true,
+    "score": 0.389
+   },
+   {
+    "product_id": 3612764,
+    "rank": 3,
+    "is_gt": false,
+    "score": 0.5028
+   },
+   {
+    "product_id": 2993549,
+    "rank": 1,
+    "is_gt": false,
+    "score": 0.5377
+   },
+   {
+    "product_id": 1837077,
+    "rank": 5,
+    "is_gt": false,
+    "score": 0.4955
+   }
+  ]
+ },
+ {
+  "sketch_id": 3371523,
+  "sketch": "data/hand_sketch_targets/sketch_3371523.jpg",
+  "label": "장스탠드",
+  "gt_rank": 658,
+  "candidates": [
+   {
+    "product_id": 3371523,
+    "rank": 658,
+    "is_gt": true,
+    "score": 0.3122
+   },
+   {
+    "product_id": 3071511,
+    "rank": 3,
+    "is_gt": false,
+    "score": 0.4216
+   },
+   {
+    "product_id": 1195356,
+    "rank": 5,
+    "is_gt": false,
+    "score": 0.4192
+   },
+   {
+    "product_id": 1086899,
+    "rank": 2,
+    "is_gt": false,
+    "score": 0.4222
+   },
+   {
+    "product_id": 3612764,
+    "rank": 4,
+    "is_gt": false,
+    "score": 0.4209
+   },
+   {
+    "product_id": 3311132,
+    "rank": 1,
+    "is_gt": false,
+    "score": 0.434
+   }
+  ]
+ },
+ {
+  "sketch_id": 3436802,
+  "sketch": "data/hand_sketch_targets/sketch_3436802.jpg",
+  "label": "장스탠드",
+  "gt_rank": 117,
+  "candidates": [
+   {
+    "product_id": 3436802,
+    "rank": 117,
+    "is_gt": true,
+    "score": 0.3644
+   },
+   {
+    "product_id": 1527088,
+    "rank": 3,
+    "is_gt": false,
+    "score": 0.4463
+   },
+   {
+    "product_id": 2993549,
+    "rank": 2,
+    "is_gt": false,
+    "score": 0.4517
+   },
+   {
+    "product_id": 2957180,
+    "rank": 1,
+    "is_gt": false,
+    "score": 0.4686
+   },
+   {
+    "product_id": 3599361,
+    "rank": 4,
+    "is_gt": false,
+    "score": 0.4431
+   },
+   {
+    "product_id": 3612764,
+    "rank": 5,
+    "is_gt": false,
+    "score": 0.4429
+   }
+  ]
+ },
+ {
+  "sketch_id": 3468274,
+  "sketch": "data/hand_sketch_targets/sketch_3468274.jpg",
+  "label": "장스탠드",
+  "gt_rank": 1,
+  "candidates": [
+   {
+    "product_id": 2993549,
+    "rank": 2,
+    "is_gt": false,
+    "score": 0.4682
+   },
+   {
+    "product_id": 4090100,
+    "rank": 3,
+    "is_gt": false,
+    "score": 0.4585
+   },
+   {
+    "product_id": 2957180,
+    "rank": 4,
+    "is_gt": false,
+    "score": 0.4542
+   },
+   {
+    "product_id": 2309462,
+    "rank": 5,
+    "is_gt": false,
+    "score": 0.4532
+   },
+   {
+    "product_id": 3468274,
+    "rank": 1,
+    "is_gt": true,
+    "score": 0.4973
+   }
+  ]
+ },
+ {
+  "sketch_id": 3513140,
+  "sketch": "data/hand_sketch_targets/sketch_3513140.jpg",
+  "label": "장스탠드",
+  "gt_rank": 4,
+  "candidates": [
+   {
+    "product_id": 3612764,
+    "rank": 2,
+    "is_gt": false,
+    "score": 0.4361
+   },
+   {
+    "product_id": 3513140,
+    "rank": 4,
+    "is_gt": true,
+    "score": 0.4263
+   },
+   {
+    "product_id": 13089,
+    "rank": 3,
+    "is_gt": false,
+    "score": 0.4291
+   },
+   {
+    "product_id": 2957180,
+    "rank": 1,
+    "is_gt": false,
+    "score": 0.47
+   },
+   {
+    "product_id": 1837077,
+    "rank": 5,
+    "is_gt": false,
+    "score": 0.4169
+   }
+  ]
+ },
+ {
+  "sketch_id": 3548543,
+  "sketch": "data/hand_sketch_targets/sketch_3548543.jpg",
+  "label": "장스탠드",
+  "gt_rank": 1406,
+  "candidates": [
+   {
+    "product_id": 2830912,
+    "rank": 4,
+    "is_gt": false,
+    "score": 0.498
+   },
+   {
+    "product_id": 2268947,
+    "rank": 3,
+    "is_gt": false,
+    "score": 0.5029
+   },
+   {
+    "product_id": 3071511,
+    "rank": 2,
+    "is_gt": false,
+    "score": 0.5108
+   },
+   {
+    "product_id": 3548543,
+    "rank": 1406,
+    "is_gt": true,
+    "score": 0.2703
+   },
+   {
+    "product_id": 2796183,
+    "rank": 1,
+    "is_gt": false,
+    "score": 0.5171
+   },
+   {
+    "product_id": 1577518,
+    "rank": 5,
+    "is_gt": false,
+    "score": 0.496
+   }
+  ]
+ },
+ {
+  "sketch_id": 3575971,
+  "sketch": "data/hand_sketch_targets/sketch_3575971.jpg",
+  "label": "장스탠드",
+  "gt_rank": 97,
+  "candidates": [
+   {
+    "product_id": 1653309,
+    "rank": 4,
+    "is_gt": false,
+    "score": 0.4485
+   },
+   {
+    "product_id": 3575971,
+    "rank": 97,
+    "is_gt": true,
+    "score": 0.368
+   },
+   {
+    "product_id": 338850,
+    "rank": 2,
+    "is_gt": false,
+    "score": 0.4658
+   },
+   {
+    "product_id": 1652887,
+    "rank": 5,
+    "is_gt": false,
+    "score": 0.4457
+   },
+   {
+    "product_id": 3612764,
+    "rank": 1,
+    "is_gt": false,
+    "score": 0.492
+   },
+   {
+    "product_id": 1521543,
+    "rank": 3,
+    "is_gt": false,
+    "score": 0.4488
+   }
+  ]
+ },
+ {
+  "sketch_id": 357908,
+  "sketch": "data/hand_sketch_targets/sketch_357908.jpg",
+  "label": "장스탠드",
+  "gt_rank": 1247,
+  "candidates": [
+   {
+    "product_id": 1086899,
+    "rank": 1,
+    "is_gt": false,
+    "score": 0.5654
+   },
+   {
+    "product_id": 357908,
+    "rank": 1247,
+    "is_gt": true,
+    "score": 0.3027
+   },
+   {
+    "product_id": 2957180,
+    "rank": 2,
+    "is_gt": false,
+    "score": 0.5464
+   },
+   {
+    "product_id": 747860,
+    "rank": 3,
+    "is_gt": false,
+    "score": 0.5458
+   },
+   {
+    "product_id": 1204647,
+    "rank": 4,
+    "is_gt": false,
+    "score": 0.5421
+   },
+   {
+    "product_id": 978102,
+    "rank": 5,
+    "is_gt": false,
+    "score": 0.5329
+   }
+  ]
+ },
+ {
+  "sketch_id": 3594008,
+  "sketch": "data/hand_sketch_targets/sketch_3594008.jpg",
+  "label": "장스탠드",
+  "gt_rank": 786,
+  "candidates": [
+   {
+    "product_id": 3835337,
+    "rank": 3,
+    "is_gt": false,
+    "score": 0.4472
+   },
+   {
+    "product_id": 2957180,
+    "rank": 2,
+    "is_gt": false,
+    "score": 0.4827
+   },
+   {
+    "product_id": 3071511,
+    "rank": 5,
+    "is_gt": false,
+    "score": 0.4348
+   },
+   {
+    "product_id": 3372750,
+    "rank": 1,
+    "is_gt": false,
+    "score": 0.4866
+   },
+   {
+    "product_id": 3594008,
+    "rank": 786,
+    "is_gt": true,
+    "score": 0.2705
+   },
+   {
+    "product_id": 3599361,
+    "rank": 4,
+    "is_gt": false,
+    "score": 0.4364
+   }
+  ]
+ },
+ {
+  "sketch_id": 3611761,
+  "sketch": "data/hand_sketch_targets/sketch_3611761.jpg",
+  "label": "장스탠드",
+  "gt_rank": 1,
+  "candidates": [
+   {
+    "product_id": 2957180,
+    "rank": 3,
+    "is_gt": false,
+    "score": 0.3823
+   },
+   {
+    "product_id": 3442077,
+    "rank": 2,
+    "is_gt": false,
+    "score": 0.388
+   },
+   {
+    "product_id": 3530950,
+    "rank": 4,
+    "is_gt": false,
+    "score": 0.3764
+   },
+   {
+    "product_id": 3611761,
+    "rank": 1,
+    "is_gt": true,
+    "score": 0.455
+   },
+   {
+    "product_id": 3071432,
+    "rank": 5,
+    "is_gt": false,
+    "score": 0.3644
+   }
+  ]
+ },
+ {
+  "sketch_id": 3612485,
+  "sketch": "data/hand_sketch_targets/sketch_3612485.jpg",
+  "label": "장스탠드",
+  "gt_rank": 52,
+  "candidates": [
+   {
+    "product_id": 3465113,
+    "rank": 5,
+    "is_gt": false,
+    "score": 0.5108
+   },
+   {
+    "product_id": 1654741,
+    "rank": 4,
+    "is_gt": false,
+    "score": 0.5171
+   },
+   {
+    "product_id": 2982810,
+    "rank": 2,
+    "is_gt": false,
+    "score": 0.5341
+   },
+   {
+    "product_id": 3372750,
+    "rank": 3,
+    "is_gt": false,
+    "score": 0.5213
+   },
+   {
+    "product_id": 3612485,
+    "rank": 52,
+    "is_gt": true,
+    "score": 0.4717
+   },
+   {
+    "product_id": 2957180,
+    "rank": 1,
+    "is_gt": false,
+    "score": 0.5748
+   }
+  ]
+ },
+ {
+  "sketch_id": 3617440,
+  "sketch": "data/hand_sketch_targets/sketch_3617440.jpg",
+  "label": "장스탠드",
+  "gt_rank": 92,
+  "candidates": [
+   {
+    "product_id": 2806957,
+    "rank": 4,
+    "is_gt": false,
+    "score": 0.328
+   },
+   {
+    "product_id": 1913075,
+    "rank": 3,
+    "is_gt": false,
+    "score": 0.3384
+   },
+   {
+    "product_id": 4090100,
+    "rank": 5,
+    "is_gt": false,
+    "score": 0.3263
+   },
+   {
+    "product_id": 16385,
+    "rank": 2,
+    "is_gt": false,
+    "score": 0.3429
+   },
+   {
+    "product_id": 2957180,
+    "rank": 1,
+    "is_gt": false,
+    "score": 0.3707
+   },
+   {
+    "product_id": 3617440,
+    "rank": 92,
+    "is_gt": true,
+    "score": 0.2714
+   }
+  ]
+ },
+ {
+  "sketch_id": 3625584,
+  "sketch": "data/hand_sketch_targets/sketch_3625584.jpg",
+  "label": "장스탠드",
+  "gt_rank": 1,
+  "candidates": [
+   {
+    "product_id": 3625584,
+    "rank": 1,
+    "is_gt": true,
+    "score": 0.5073
+   },
+   {
+    "product_id": 2683277,
+    "rank": 2,
+    "is_gt": false,
+    "score": 0.4345
+   },
+   {
+    "product_id": 13089,
+    "rank": 5,
+    "is_gt": false,
+    "score": 0.4105
+   },
+   {
+    "product_id": 3139774,
+    "rank": 3,
+    "is_gt": false,
+    "score": 0.4177
+   },
+   {
+    "product_id": 2309462,
+    "rank": 4,
+    "is_gt": false,
+    "score": 0.4161
+   }
+  ]
+ },
+ {
+  "sketch_id": 36330,
+  "sketch": "data/hand_sketch_targets/sketch_36330.jpg",
+  "label": "장스탠드",
+  "gt_rank": 10,
+  "candidates": [
+   {
+    "product_id": 3513140,
+    "rank": 4,
+    "is_gt": false,
+    "score": 0.605
+   },
+   {
+    "product_id": 1341544,
+    "rank": 5,
+    "is_gt": false,
+    "score": 0.5991
+   },
+   {
+    "product_id": 2957180,
+    "rank": 1,
+    "is_gt": false,
+    "score": 0.6719
+   },
+   {
+    "product_id": 1816644,
+    "rank": 3,
+    "is_gt": false,
+    "score": 0.6054
+   },
+   {
+    "product_id": 36330,
+    "rank": 10,
+    "is_gt": true,
+    "score": 0.5877
+   },
+   {
+    "product_id": 67044,
+    "rank": 2,
+    "is_gt": false,
+    "score": 0.6088
+   }
+  ]
+ },
+ {
+  "sketch_id": 36331,
+  "sketch": "data/hand_sketch_targets/sketch_36331.jpg",
+  "label": "장스탠드",
+  "gt_rank": 6,
+  "candidates": [
+   {
+    "product_id": 3599361,
+    "rank": 4,
+    "is_gt": false,
+    "score": 0.48
+   },
+   {
+    "product_id": 36331,
+    "rank": 6,
+    "is_gt": true,
+    "score": 0.4733
+   },
+   {
+    "product_id": 3612764,
+    "rank": 5,
+    "is_gt": false,
+    "score": 0.4746
+   },
+   {
+    "product_id": 2993549,
+    "rank": 3,
+    "is_gt": false,
+    "score": 0.4901
+   },
+   {
+    "product_id": 3850199,
+    "rank": 2,
+    "is_gt": false,
+    "score": 0.4939
+   },
+   {
+    "product_id": 2957180,
+    "rank": 1,
+    "is_gt": false,
+    "score": 0.515
+   }
+  ]
+ },
+ {
+  "sketch_id": 36332,
+  "sketch": "data/hand_sketch_targets/sketch_36332.jpg",
+  "label": "장스탠드",
+  "gt_rank": 76,
+  "candidates": [
+   {
+    "product_id": 3612764,
+    "rank": 3,
+    "is_gt": false,
+    "score": 0.4785
+   },
+   {
+    "product_id": 2957180,
+    "rank": 1,
+    "is_gt": false,
+    "score": 0.5557
+   },
+   {
+    "product_id": 36332,
+    "rank": 76,
+    "is_gt": true,
+    "score": 0.4322
+   },
+   {
+    "product_id": 13089,
+    "rank": 4,
+    "is_gt": false,
+    "score": 0.4747
+   },
+   {
+    "product_id": 1161906,
+    "rank": 5,
+    "is_gt": false,
+    "score": 0.472
+   },
+   {
+    "product_id": 1086899,
+    "rank": 2,
+    "is_gt": false,
+    "score": 0.506
+   }
+  ]
+ },
+ {
+  "sketch_id": 3674966,
+  "sketch": "data/hand_sketch_targets/sketch_3674966.jpg",
+  "label": "장스탠드",
+  "gt_rank": 714,
+  "candidates": [
+   {
+    "product_id": 1086899,
+    "rank": 3,
+    "is_gt": false,
+    "score": 0.4337
+   },
+   {
+    "product_id": 3674966,
+    "rank": 714,
+    "is_gt": true,
+    "score": 0.2798
+   },
+   {
+    "product_id": 1161906,
+    "rank": 5,
+    "is_gt": false,
+    "score": 0.4227
+   },
+   {
+    "product_id": 3836781,
+    "rank": 4,
+    "is_gt": false,
+    "score": 0.4309
+   },
+   {
+    "product_id": 3612764,
+    "rank": 2,
+    "is_gt": false,
+    "score": 0.4526
+   },
+   {
+    "product_id": 3253336,
+    "rank": 1,
+    "is_gt": false,
+    "score": 0.4891
+   }
+  ]
+ },
+ {
+  "sketch_id": 3850199,
+  "sketch": "data/hand_sketch_targets/sketch_3850199.jpg",
+  "label": "장스탠드",
+  "gt_rank": 44,
+  "candidates": [
+   {
+    "product_id": 1837077,
+    "rank": 5,
+    "is_gt": false,
+    "score": 0.5189
+   },
+   {
+    "product_id": 3850199,
+    "rank": 44,
+    "is_gt": true,
+    "score": 0.479
+   },
+   {
+    "product_id": 2309462,
+    "rank": 1,
+    "is_gt": false,
+    "score": 0.5496
+   },
+   {
+    "product_id": 2993549,
+    "rank": 4,
+    "is_gt": false,
+    "score": 0.528
+   },
+   {
+    "product_id": 13089,
+    "rank": 3,
+    "is_gt": false,
+    "score": 0.5321
+   },
+   {
+    "product_id": 1161906,
+    "rank": 2,
+    "is_gt": false,
+    "score": 0.5346
+   }
+  ]
+ },
+ {
+  "sketch_id": 3869641,
+  "sketch": "data/hand_sketch_targets/sketch_3869641.jpg",
+  "label": "장스탠드",
+  "gt_rank": 540,
+  "candidates": [
+   {
+    "product_id": 3071511,
+    "rank": 5,
+    "is_gt": false,
+    "score": 0.5062
+   },
+   {
+    "product_id": 3869641,
+    "rank": 540,
+    "is_gt": true,
+    "score": 0.3547
+   },
+   {
+    "product_id": 2957180,
+    "rank": 2,
+    "is_gt": false,
+    "score": 0.5433
+   },
+   {
+    "product_id": 1086899,
+    "rank": 1,
+    "is_gt": false,
+    "score": 0.5576
+   },
+   {
+    "product_id": 1204647,
+    "rank": 3,
+    "is_gt": false,
+    "score": 0.5232
+   },
+   {
+    "product_id": 978102,
+    "rank": 4,
+    "is_gt": false,
+    "score": 0.5071
+   }
+  ]
+ },
+ {
+  "sketch_id": 3873284,
+  "sketch": "data/hand_sketch_targets/sketch_3873284.jpg",
+  "label": "장스탠드",
+  "gt_rank": 273,
+  "candidates": [
+   {
+    "product_id": 3873284,
+    "rank": 273,
+    "is_gt": true,
+    "score": 0.2698
+   },
+   {
+    "product_id": 653412,
+    "rank": 4,
+    "is_gt": false,
+    "score": 0.3361
+   },
+   {
+    "product_id": 2957180,
+    "rank": 2,
+    "is_gt": false,
+    "score": 0.3566
+   },
+   {
+    "product_id": 3829310,
+    "rank": 1,
+    "is_gt": false,
+    "score": 0.3841
+   },
+   {
+    "product_id": 3829311,
+    "rank": 3,
+    "is_gt": false,
+    "score": 0.3379
+   },
+   {
+    "product_id": 495219,
+    "rank": 5,
+    "is_gt": false,
+    "score": 0.3289
+   }
+  ]
+ },
+ {
+  "sketch_id": 3882514,
+  "sketch": "data/hand_sketch_targets/sketch_3882514.jpg",
+  "label": "장스탠드",
+  "gt_rank": 354,
+  "candidates": [
+   {
+    "product_id": 23854,
+    "rank": 5,
+    "is_gt": false,
+    "score": 0.4997
+   },
+   {
+    "product_id": 2957180,
+    "rank": 1,
+    "is_gt": false,
+    "score": 0.6038
+   },
+   {
+    "product_id": 3882514,
+    "rank": 354,
+    "is_gt": true,
+    "score": 0.3523
+   },
+   {
+    "product_id": 13089,
+    "rank": 4,
+    "is_gt": false,
+    "score": 0.5091
+   },
+   {
+    "product_id": 1837077,
+    "rank": 3,
+    "is_gt": false,
+    "score": 0.5138
+   },
+   {
+    "product_id": 1527088,
+    "rank": 2,
+    "is_gt": false,
+    "score": 0.5277
+   }
+  ]
+ },
+ {
+  "sketch_id": 3905749,
+  "sketch": "data/hand_sketch_targets/sketch_3905749.jpg",
+  "label": "장스탠드",
+  "gt_rank": 47,
+  "candidates": [
+   {
+    "product_id": 3465113,
+    "rank": 4,
+    "is_gt": false,
+    "score": 0.5344
+   },
+   {
+    "product_id": 1656006,
+    "rank": 3,
+    "is_gt": false,
+    "score": 0.5352
+   },
+   {
+    "product_id": 3468274,
+    "rank": 2,
+    "is_gt": false,
+    "score": 0.5452
+   },
+   {
+    "product_id": 1655241,
+    "rank": 5,
+    "is_gt": false,
+    "score": 0.5304
+   },
+   {
+    "product_id": 3905749,
+    "rank": 47,
+    "is_gt": true,
+    "score": 0.4935
+   },
+   {
+    "product_id": 2051088,
+    "rank": 1,
+    "is_gt": false,
+    "score": 0.5653
+   }
+  ]
+ },
+ {
+  "sketch_id": 3913869,
+  "sketch": "data/hand_sketch_targets/sketch_3913869.jpg",
+  "label": "장스탠드",
+  "gt_rank": 273,
+  "candidates": [
+   {
+    "product_id": 3913869,
+    "rank": 273,
+    "is_gt": true,
+    "score": 0.393
+   },
+   {
+    "product_id": 2957180,
+    "rank": 2,
+    "is_gt": false,
+    "score": 0.5357
+   },
+   {
+    "product_id": 3513140,
+    "rank": 4,
+    "is_gt": false,
+    "score": 0.5244
+   },
+   {
+    "product_id": 2309462,
+    "rank": 5,
+    "is_gt": false,
+    "score": 0.5198
+   },
+   {
+    "product_id": 1655576,
+    "rank": 3,
+    "is_gt": false,
+    "score": 0.5257
+   },
+   {
+    "product_id": 3139774,
+    "rank": 1,
+    "is_gt": false,
+    "score": 0.5442
+   }
+  ]
+ },
+ {
+  "sketch_id": 3954063,
+  "sketch": "data/hand_sketch_targets/sketch_3954063.jpg",
+  "label": "장스탠드",
+  "gt_rank": 237,
+  "candidates": [
+   {
+    "product_id": 1527088,
+    "rank": 5,
+    "is_gt": false,
+    "score": 0.4104
+   },
+   {
+    "product_id": 3836781,
+    "rank": 4,
+    "is_gt": false,
+    "score": 0.414
+   },
+   {
+    "product_id": 3253336,
+    "rank": 3,
+    "is_gt": false,
+    "score": 0.425
+   },
+   {
+    "product_id": 3612764,
+    "rank": 2,
+    "is_gt": false,
+    "score": 0.4355
+   },
+   {
+    "product_id": 2957180,
+    "rank": 1,
+    "is_gt": false,
+    "score": 0.5036
+   },
+   {
+    "product_id": 3954063,
+    "rank": 237,
+    "is_gt": true,
+    "score": 0.3107
+   }
+  ]
+ },
+ {
+  "sketch_id": 3957870,
+  "sketch": "data/hand_sketch_targets/sketch_3957870.jpg",
+  "label": "장스탠드",
+  "gt_rank": 508,
+  "candidates": [
+   {
+    "product_id": 513082,
+    "rank": 4,
+    "is_gt": false,
+    "score": 0.5579
+   },
+   {
+    "product_id": 3820254,
+    "rank": 1,
+    "is_gt": false,
+    "score": 0.5718
+   },
+   {
+    "product_id": 3957870,
+    "rank": 508,
+    "is_gt": true,
+    "score": 0.3726
+   },
+   {
+    "product_id": 13089,
+    "rank": 2,
+    "is_gt": false,
+    "score": 0.5684
+   },
+   {
+    "product_id": 1653105,
+    "rank": 3,
+    "is_gt": false,
+    "score": 0.5621
+   },
+   {
+    "product_id": 1652952,
+    "rank": 5,
+    "is_gt": false,
+    "score": 0.5488
+   }
+  ]
+ },
+ {
+  "sketch_id": 4038618,
+  "sketch": "data/hand_sketch_targets/sketch_4038618.jpg",
+  "label": "장스탠드",
+  "gt_rank": 228,
+  "candidates": [
+   {
+    "product_id": 4038618,
+    "rank": 228,
+    "is_gt": true,
+    "score": 0.319
+   },
+   {
+    "product_id": 1527088,
+    "rank": 2,
+    "is_gt": false,
+    "score": 0.4287
+   },
+   {
+    "product_id": 2957180,
+    "rank": 1,
+    "is_gt": false,
+    "score": 0.479
+   },
+   {
+    "product_id": 2683277,
+    "rank": 3,
+    "is_gt": false,
+    "score": 0.4243
+   },
+   {
+    "product_id": 2954042,
+    "rank": 5,
+    "is_gt": false,
+    "score": 0.4185
+   },
+   {
+    "product_id": 3513140,
+    "rank": 4,
+    "is_gt": false,
+    "score": 0.422
+   }
+  ]
+ },
+ {
+  "sketch_id": 4042839,
+  "sketch": "data/hand_sketch_targets/sketch_4042839.jpg",
+  "label": "장스탠드",
+  "gt_rank": 1206,
+  "candidates": [
+   {
+    "product_id": 1086899,
+    "rank": 2,
+    "is_gt": false,
+    "score": 0.5313
+   },
+   {
+    "product_id": 2362202,
+    "rank": 4,
+    "is_gt": false,
+    "score": 0.5138
+   },
+   {
+    "product_id": 178638,
+    "rank": 3,
+    "is_gt": false,
+    "score": 0.5227
+   },
+   {
+    "product_id": 4210243,
+    "rank": 1,
+    "is_gt": false,
+    "score": 0.535
+   },
+   {
+    "product_id": 978102,
+    "rank": 5,
+    "is_gt": false,
+    "score": 0.5125
+   },
+   {
+    "product_id": 4042839,
+    "rank": 1206,
+    "is_gt": true,
+    "score": 0.28
+   }
+  ]
+ },
+ {
+  "sketch_id": 4146909,
+  "sketch": "data/hand_sketch_targets/sketch_4146909.jpg",
+  "label": "장스탠드",
+  "gt_rank": 346,
+  "candidates": [
+   {
+    "product_id": 2957180,
+    "rank": 1,
+    "is_gt": false,
+    "score": 0.5029
+   },
+   {
+    "product_id": 3599361,
+    "rank": 4,
+    "is_gt": false,
+    "score": 0.4479
+   },
+   {
+    "product_id": 2993549,
+    "rank": 3,
+    "is_gt": false,
+    "score": 0.4482
+   },
+   {
+    "product_id": 3612764,
+    "rank": 2,
+    "is_gt": false,
+    "score": 0.4569
+   },
+   {
+    "product_id": 2788396,
+    "rank": 5,
+    "is_gt": false,
+    "score": 0.4439
+   },
+   {
+    "product_id": 4146909,
+    "rank": 346,
+    "is_gt": true,
+    "score": 0.3341
+   }
+  ]
+ },
+ {
+  "sketch_id": 4157563,
+  "sketch": "data/hand_sketch_targets/sketch_4157563.jpg",
+  "label": "장스탠드",
+  "gt_rank": 488,
+  "candidates": [
+   {
+    "product_id": 4157563,
+    "rank": 488,
+    "is_gt": true,
+    "score": 0.4135
+   },
+   {
+    "product_id": 10915,
+    "rank": 5,
+    "is_gt": false,
+    "score": 0.5469
+   },
+   {
+    "product_id": 1658687,
+    "rank": 3,
+    "is_gt": false,
+    "score": 0.5514
+   },
+   {
+    "product_id": 36335,
+    "rank": 4,
+    "is_gt": false,
+    "score": 0.5499
+   },
+   {
+    "product_id": 1300568,
+    "rank": 1,
+    "is_gt": false,
+    "score": 0.557
+   },
+   {
+    "product_id": 1069223,
+    "rank": 2,
+    "is_gt": false,
+    "score": 0.5534
+   }
+  ]
+ },
+ {
+  "sketch_id": 419565,
+  "sketch": "data/hand_sketch_targets/sketch_419565.jpg",
+  "label": "장스탠드",
+  "gt_rank": 274,
+  "candidates": [
+   {
+    "product_id": 3253336,
+    "rank": 5,
+    "is_gt": false,
+    "score": 0.4546
+   },
+   {
+    "product_id": 419565,
+    "rank": 274,
+    "is_gt": true,
+    "score": 0.3556
+   },
+   {
+    "product_id": 3176607,
+    "rank": 4,
+    "is_gt": false,
+    "score": 0.4582
+   },
+   {
+    "product_id": 3184370,
+    "rank": 2,
+    "is_gt": false,
+    "score": 0.4593
+   },
+   {
+    "product_id": 2957180,
+    "rank": 1,
+    "is_gt": false,
+    "score": 0.5285
+   },
+   {
+    "product_id": 2993549,
+    "rank": 3,
+    "is_gt": false,
+    "score": 0.459
+   }
+  ]
+ },
+ {
+  "sketch_id": 46000,
+  "sketch": "data/hand_sketch_targets/sketch_46000.jpg",
+  "label": "장스탠드",
+  "gt_rank": 113,
+  "candidates": [
+   {
+    "product_id": 36331,
+    "rank": 2,
+    "is_gt": false,
+    "score": 0.6615
+   },
+   {
+    "product_id": 1341544,
+    "rank": 5,
+    "is_gt": false,
+    "score": 0.6528
+   },
+   {
+    "product_id": 13089,
+    "rank": 1,
+    "is_gt": false,
+    "score": 0.6635
+   },
+   {
+    "product_id": 1161906,
+    "rank": 3,
+    "is_gt": false,
+    "score": 0.6609
+   },
+   {
+    "product_id": 46000,
+    "rank": 113,
+    "is_gt": true,
+    "score": 0.5883
+   },
+   {
+    "product_id": 3820254,
+    "rank": 4,
+    "is_gt": false,
+    "score": 0.654
+   }
+  ]
+ },
+ {
+  "sketch_id": 475020,
+  "sketch": "data/hand_sketch_targets/sketch_475020.jpg",
+  "label": "장스탠드",
+  "gt_rank": 1368,
+  "candidates": [
+   {
+    "product_id": 2309462,
+    "rank": 3,
+    "is_gt": false,
+    "score": 0.4113
+   },
+   {
+    "product_id": 135511,
+    "rank": 4,
+    "is_gt": false,
+    "score": 0.4099
+   },
+   {
+    "product_id": 3253336,
+    "rank": 2,
+    "is_gt": false,
+    "score": 0.4125
+   },
+   {
+    "product_id": 475020,
+    "rank": 1368,
+    "is_gt": true,
+    "score": 0.2578
+   },
+   {
+    "product_id": 2993549,
+    "rank": 5,
+    "is_gt": false,
+    "score": 0.409
+   },
+   {
+    "product_id": 2957180,
+    "rank": 1,
+    "is_gt": false,
+    "score": 0.4974
+   }
+  ]
+ },
+ {
+  "sketch_id": 488389,
+  "sketch": "data/hand_sketch_targets/sketch_488389.jpg",
+  "label": "장스탠드",
+  "gt_rank": 3,
+  "candidates": [
+   {
+    "product_id": 2362202,
+    "rank": 2,
+    "is_gt": false,
+    "score": 0.6505
+   },
+   {
+    "product_id": 2788396,
+    "rank": 4,
+    "is_gt": false,
+    "score": 0.6399
+   },
+   {
+    "product_id": 2362233,
+    "rank": 5,
+    "is_gt": false,
+    "score": 0.6356
+   },
+   {
+    "product_id": 488389,
+    "rank": 3,
+    "is_gt": true,
+    "score": 0.6503
+   },
+   {
+    "product_id": 3183949,
+    "rank": 1,
+    "is_gt": false,
+    "score": 0.6507
+   }
+  ]
+ },
+ {
+  "sketch_id": 491288,
+  "sketch": "data/hand_sketch_targets/sketch_491288.jpg",
+  "label": "장스탠드",
+  "gt_rank": 164,
+  "candidates": [
+   {
+    "product_id": 726736,
+    "rank": 5,
+    "is_gt": false,
+    "score": 0.3986
+   },
+   {
+    "product_id": 491288,
+    "rank": 164,
+    "is_gt": true,
+    "score": 0.3095
+   },
+   {
+    "product_id": 1658989,
+    "rank": 4,
+    "is_gt": false,
+    "score": 0.4006
+   },
+   {
+    "product_id": 745262,
+    "rank": 3,
+    "is_gt": false,
+    "score": 0.4099
+   },
+   {
+    "product_id": 2003785,
+    "rank": 2,
+    "is_gt": false,
+    "score": 0.4187
+   },
+   {
+    "product_id": 3600071,
+    "rank": 1,
+    "is_gt": false,
+    "score": 0.4276
+   }
+  ]
+ },
+ {
+  "sketch_id": 491291,
+  "sketch": "data/hand_sketch_targets/sketch_491291.jpg",
+  "label": "장스탠드",
+  "gt_rank": 1,
+  "candidates": [
+   {
+    "product_id": 3071511,
+    "rank": 5,
+    "is_gt": false,
+    "score": 0.3703
+   },
+   {
+    "product_id": 2003785,
+    "rank": 3,
+    "is_gt": false,
+    "score": 0.3791
+   },
+   {
+    "product_id": 491291,
+    "rank": 1,
+    "is_gt": true,
+    "score": 0.3869
+   },
+   {
+    "product_id": 491293,
+    "rank": 2,
+    "is_gt": false,
+    "score": 0.381
+   },
+   {
+    "product_id": 116968,
+    "rank": 4,
+    "is_gt": false,
+    "score": 0.3703
+   }
+  ]
+ },
+ {
+  "sketch_id": 49325,
+  "sketch": "data/hand_sketch_targets/sketch_49325.jpg",
+  "label": "장스탠드",
+  "gt_rank": 975,
+  "candidates": [
+   {
+    "product_id": 1816644,
+    "rank": 5,
+    "is_gt": false,
+    "score": 0.6113
+   },
+   {
+    "product_id": 1086899,
+    "rank": 2,
+    "is_gt": false,
+    "score": 0.6293
+   },
+   {
+    "product_id": 2957180,
+    "rank": 1,
+    "is_gt": false,
+    "score": 0.6398
+   },
+   {
+    "product_id": 1341544,
+    "rank": 3,
+    "is_gt": false,
+    "score": 0.6252
+   },
+   {
+    "product_id": 49325,
+    "rank": 975,
+    "is_gt": true,
+    "score": 0.3902
+   },
+   {
+    "product_id": 493157,
+    "rank": 4,
+    "is_gt": false,
+    "score": 0.6127
+   }
+  ]
+ },
+ {
+  "sketch_id": 49579,
+  "sketch": "data/hand_sketch_targets/sketch_49579.jpg",
+  "label": "장스탠드",
+  "gt_rank": 22,
+  "candidates": [
+   {
+    "product_id": 2579805,
+    "rank": 2,
+    "is_gt": false,
+    "score": 0.4687
+   },
+   {
+    "product_id": 2582486,
+    "rank": 4,
+    "is_gt": false,
+    "score": 0.4645
+   },
+   {
+    "product_id": 2582474,
+    "rank": 3,
+    "is_gt": false,
+    "score": 0.465
+   },
+   {
+    "product_id": 49579,
+    "rank": 22,
+    "is_gt": true,
+    "score": 0.4161
+   },
+   {
+    "product_id": 2579804,
+    "rank": 1,
+    "is_gt": false,
+    "score": 0.4911
+   },
+   {
+    "product_id": 2806957,
+    "rank": 5,
+    "is_gt": false,
+    "score": 0.4553
+   }
+  ]
+ },
+ {
+  "sketch_id": 637297,
+  "sketch": "data/hand_sketch_targets/sketch_637297.jpg",
+  "label": "장스탠드",
+  "gt_rank": 28,
+  "candidates": [
+   {
+    "product_id": 3253336,
+    "rank": 3,
+    "is_gt": false,
+    "score": 0.471
+   },
+   {
+    "product_id": 637297,
+    "rank": 28,
+    "is_gt": true,
+    "score": 0.443
+   },
+   {
+    "product_id": 1527088,
+    "rank": 2,
+    "is_gt": false,
+    "score": 0.473
+   },
+   {
+    "product_id": 1086899,
+    "rank": 1,
+    "is_gt": false,
+    "score": 0.4931
+   },
+   {
+    "product_id": 2822339,
+    "rank": 5,
+    "is_gt": false,
+    "score": 0.4634
+   },
+   {
+    "product_id": 2993549,
+    "rank": 4,
+    "is_gt": false,
+    "score": 0.4666
+   }
+  ]
+ },
+ {
+  "sketch_id": 1013019,
+  "sketch": "data/hand_sketch_targets/sketch_1013019.png",
+  "label": "단스탠드",
+  "gt_rank": 262,
+  "candidates": [
+   {
+    "product_id": 2932159,
+    "rank": 3,
+    "is_gt": false,
+    "score": 0.6887
+   },
+   {
+    "product_id": 1659096,
+    "rank": 2,
+    "is_gt": false,
+    "score": 0.6887
+   },
+   {
+    "product_id": 1013019,
+    "rank": 262,
+    "is_gt": true,
+    "score": 0.5384
+   },
+   {
+    "product_id": 1655600,
+    "rank": 5,
+    "is_gt": false,
+    "score": 0.6764
+   },
+   {
+    "product_id": 1658833,
+    "rank": 1,
+    "is_gt": false,
+    "score": 0.6897
+   },
+   {
+    "product_id": 1652024,
+    "rank": 4,
+    "is_gt": false,
+    "score": 0.6769
+   }
+  ]
+ },
+ {
+  "sketch_id": 1020724,
+  "sketch": "data/hand_sketch_targets/sketch_1020724.png",
+  "label": "단스탠드",
+  "gt_rank": 1,
+  "candidates": [
+   {
+    "product_id": 2044636,
+    "rank": 2,
+    "is_gt": false,
+    "score": 0.3269
+   },
+   {
+    "product_id": 911989,
+    "rank": 5,
+    "is_gt": false,
+    "score": 0.3168
+   },
+   {
+    "product_id": 2640531,
+    "rank": 4,
+    "is_gt": false,
+    "score": 0.319
+   },
+   {
+    "product_id": 1020724,
+    "rank": 1,
+    "is_gt": true,
+    "score": 0.3334
+   },
+   {
+    "product_id": 1124237,
+    "rank": 3,
+    "is_gt": false,
+    "score": 0.3223
+   }
+  ]
+ },
+ {
+  "sketch_id": 1020795,
+  "sketch": "data/hand_sketch_targets/sketch_1020795.jpg",
+  "label": "단스탠드",
+  "gt_rank": 16,
+  "candidates": [
+   {
+    "product_id": 1020795,
+    "rank": 16,
+    "is_gt": true,
+    "score": 0.3577
+   },
+   {
+    "product_id": 1652526,
+    "rank": 2,
+    "is_gt": false,
+    "score": 0.4231
+   },
+   {
+    "product_id": 1652562,
+    "rank": 4,
+    "is_gt": false,
+    "score": 0.3976
+   },
+   {
+    "product_id": 2983092,
+    "rank": 1,
+    "is_gt": false,
+    "score": 0.4572
+   },
+   {
+    "product_id": 3518368,
+    "rank": 5,
+    "is_gt": false,
+    "score": 0.3761
+   },
+   {
+    "product_id": 1668434,
+    "rank": 3,
+    "is_gt": false,
+    "score": 0.4014
+   }
+  ]
+ },
+ {
+  "sketch_id": 1040188,
+  "sketch": "data/hand_sketch_targets/sketch_1040188.png",
+  "label": "단스탠드",
+  "gt_rank": 352,
+  "candidates": [
+   {
+    "product_id": 3912135,
+    "rank": 3,
+    "is_gt": false,
+    "score": 0.5539
+   },
+   {
+    "product_id": 2822339,
+    "rank": 1,
+    "is_gt": false,
+    "score": 0.5857
+   },
+   {
+    "product_id": 3820254,
+    "rank": 2,
+    "is_gt": false,
+    "score": 0.5638
+   },
+   {
+    "product_id": 1040188,
+    "rank": 352,
+    "is_gt": true,
+    "score": 0.4181
+   },
+   {
+    "product_id": 1653105,
+    "rank": 4,
+    "is_gt": false,
+    "score": 0.5449
+   },
+   {
+    "product_id": 3104827,
+    "rank": 5,
+    "is_gt": false,
+    "score": 0.5399
+   }
+  ]
+ },
+ {
+  "sketch_id": 1040722,
+  "sketch": "data/hand_sketch_targets/sketch_1040722.png",
+  "label": "단스탠드",
+  "gt_rank": 1,
+  "candidates": [
+   {
+    "product_id": 1040722,
+    "rank": 1,
+    "is_gt": true,
+    "score": 0.4659
+   },
+   {
+    "product_id": 3530950,
+    "rank": 2,
+    "is_gt": false,
+    "score": 0.433
+   },
+   {
+    "product_id": 3518526,
+    "rank": 5,
+    "is_gt": false,
+    "score": 0.401
+   },
+   {
+    "product_id": 1020724,
+    "rank": 3,
+    "is_gt": false,
+    "score": 0.4324
+   },
+   {
+    "product_id": 1432548,
+    "rank": 4,
+    "is_gt": false,
+    "score": 0.4096
+   }
+  ]
+ },
+ {
+  "sketch_id": 1043891,
+  "sketch": "data/hand_sketch_targets/sketch_1043891.png",
+  "label": "단스탠드",
+  "gt_rank": 150,
+  "candidates": [
+   {
+    "product_id": 3916328,
+    "rank": 1,
+    "is_gt": false,
+    "score": 0.5735
+   },
+   {
+    "product_id": 3890399,
+    "rank": 2,
+    "is_gt": false,
+    "score": 0.5696
+   },
+   {
+    "product_id": 1300568,
+    "rank": 4,
+    "is_gt": false,
+    "score": 0.5612
+   },
+   {
+    "product_id": 36335,
+    "rank": 3,
+    "is_gt": false,
+    "score": 0.5694
+   },
+   {
+    "product_id": 1563996,
+    "rank": 5,
+    "is_gt": false,
+    "score": 0.5586
+   },
+   {
+    "product_id": 1043891,
+    "rank": 150,
+    "is_gt": true,
+    "score": 0.4819
+   }
+  ]
+ },
+ {
+  "sketch_id": 1050987,
+  "sketch": "data/hand_sketch_targets/sketch_1050987.png",
+  "label": "단스탠드",
+  "gt_rank": 809,
+  "candidates": [
+   {
+    "product_id": 978102,
+    "rank": 5,
+    "is_gt": false,
+    "score": 0.5614
+   },
+   {
+    "product_id": 36334,
+    "rank": 4,
+    "is_gt": false,
+    "score": 0.5647
+   },
+   {
+    "product_id": 2993549,
+    "rank": 2,
+    "is_gt": false,
+    "score": 0.5689
+   },
+   {
+    "product_id": 2017086,
+    "rank": 3,
+    "is_gt": false,
+    "score": 0.5663
+   },
+   {
+    "product_id": 1050987,
+    "rank": 809,
+    "is_gt": true,
+    "score": 0.3989
+   },
+   {
+    "product_id": 36331,
+    "rank": 1,
+    "is_gt": false,
+    "score": 0.5783
+   }
+  ]
+ },
+ {
+  "sketch_id": 1089390,
+  "sketch": "data/hand_sketch_targets/sketch_1089390.png",
+  "label": "단스탠드",
+  "gt_rank": 2,
+  "candidates": [
+   {
+    "product_id": 3698384,
+    "rank": 4,
+    "is_gt": false,
+    "score": 0.6587
+   },
+   {
+    "product_id": 1041420,
+    "rank": 5,
+    "is_gt": false,
+    "score": 0.6536
+   },
+   {
+    "product_id": 2932252,
+    "rank": 3,
+    "is_gt": false,
+    "score": 0.6647
+   },
+   {
+    "product_id": 1089390,
+    "rank": 2,
+    "is_gt": true,
+    "score": 0.6846
+   },
+   {
+    "product_id": 3636751,
+    "rank": 1,
+    "is_gt": false,
+    "score": 0.701
+   }
+  ]
+ },
+ {
+  "sketch_id": 109922,
+  "sketch": "data/hand_sketch_targets/sketch_109922.jpg",
+  "label": "단스탠드",
+  "gt_rank": 44,
+  "candidates": [
+   {
+    "product_id": 2939317,
+    "rank": 2,
+    "is_gt": false,
+    "score": 0.4826
+   },
+   {
+    "product_id": 2967477,
+    "rank": 3,
+    "is_gt": false,
+    "score": 0.4799
+   },
+   {
+    "product_id": 109922,
+    "rank": 44,
+    "is_gt": true,
+    "score": 0.4437
+   },
+   {
+    "product_id": 433163,
+    "rank": 1,
+    "is_gt": false,
+    "score": 0.4915
+   },
+   {
+    "product_id": 1958739,
+    "rank": 5,
+    "is_gt": false,
+    "score": 0.4784
+   },
+   {
+    "product_id": 978102,
+    "rank": 4,
+    "is_gt": false,
+    "score": 0.4788
+   }
+  ]
+ },
+ {
+  "sketch_id": 1099474,
+  "sketch": "data/hand_sketch_targets/sketch_1099474.png",
+  "label": "단스탠드",
+  "gt_rank": 27,
+  "candidates": [
+   {
+    "product_id": 754211,
+    "rank": 5,
+    "is_gt": false,
+    "score": 0.6591
+   },
+   {
+    "product_id": 1069223,
+    "rank": 2,
+    "is_gt": false,
+    "score": 0.6714
+   },
+   {
+    "product_id": 1099474,
+    "rank": 27,
+    "is_gt": true,
+    "score": 0.6311
+   },
+   {
+    "product_id": 2233150,
+    "rank": 1,
+    "is_gt": false,
+    "score": 0.6741
+   },
+   {
+    "product_id": 2051088,
+    "rank": 4,
+    "is_gt": false,
+    "score": 0.6618
+   },
+   {
+    "product_id": 1667429,
+    "rank": 3,
+    "is_gt": false,
+    "score": 0.6638
+   }
+  ]
+ },
+ {
+  "sketch_id": 1107367,
+  "sketch": "data/hand_sketch_targets/sketch_1107367.png",
+  "label": "단스탠드",
+  "gt_rank": 108,
+  "candidates": [
+   {
+    "product_id": 1089390,
+    "rank": 5,
+    "is_gt": false,
+    "score": 0.5052
+   },
+   {
+    "product_id": 1107367,
+    "rank": 108,
+    "is_gt": true,
+    "score": 0.4473
+   },
+   {
+    "product_id": 3698384,
+    "rank": 1,
+    "is_gt": false,
+    "score": 0.5473
+   },
+   {
+    "product_id": 3071511,
+    "rank": 3,
+    "is_gt": false,
+    "score": 0.5178
+   },
+   {
+    "product_id": 2967477,
+    "rank": 2,
+    "is_gt": false,
+    "score": 0.5221
+   },
+   {
+    "product_id": 3636751,
+    "rank": 4,
+    "is_gt": false,
+    "score": 0.512
+   }
+  ]
+ },
+ {
+  "sketch_id": 114701,
+  "sketch": "data/hand_sketch_targets/sketch_114701.jpg",
+  "label": "단스탠드",
+  "gt_rank": 148,
+  "candidates": [
+   {
+    "product_id": 114701,
+    "rank": 148,
+    "is_gt": true,
+    "score": 0.494
+   },
+   {
+    "product_id": 1428172,
+    "rank": 5,
+    "is_gt": false,
+    "score": 0.5426
+   },
+   {
+    "product_id": 3465113,
+    "rank": 3,
+    "is_gt": false,
+    "score": 0.5504
+   },
+   {
+    "product_id": 1655241,
+    "rank": 4,
+    "is_gt": false,
+    "score": 0.5443
+   },
+   {
+    "product_id": 1300568,
+    "rank": 2,
+    "is_gt": false,
+    "score": 0.5554
+   },
+   {
+    "product_id": 2957180,
+    "rank": 1,
+    "is_gt": false,
+    "score": 0.5799
+   }
+  ]
+ },
+ {
+  "sketch_id": 1154377,
+  "sketch": "data/hand_sketch_targets/sketch_1154377.png",
+  "label": "단스탠드",
+  "gt_rank": 3,
+  "candidates": [
+   {
+    "product_id": 1154377,
+    "rank": 3,
+    "is_gt": true,
+    "score": 0.5561
+   },
+   {
+    "product_id": 1416507,
+    "rank": 4,
+    "is_gt": false,
+    "score": 0.5482
+   },
+   {
+    "product_id": 1343531,
+    "rank": 5,
+    "is_gt": false,
+    "score": 0.5401
+   },
+   {
+    "product_id": 3788110,
+    "rank": 1,
+    "is_gt": false,
+    "score": 0.5678
+   },
+   {
+    "product_id": 2982877,
+    "rank": 2,
+    "is_gt": false,
+    "score": 0.5627
+   }
+  ]
+ },
+ {
+  "sketch_id": 116574,
+  "sketch": "data/hand_sketch_targets/sketch_116574.png",
+  "label": "단스탠드",
+  "gt_rank": 2,
+  "candidates": [
+   {
+    "product_id": 4088513,
+    "rank": 1,
+    "is_gt": false,
+    "score": 0.5231
+   },
+   {
+    "product_id": 3802374,
+    "rank": 5,
+    "is_gt": false,
+    "score": 0.4561
+   },
+   {
+    "product_id": 116574,
+    "rank": 2,
+    "is_gt": true,
+    "score": 0.5022
+   },
+   {
+    "product_id": 116576,
+    "rank": 3,
+    "is_gt": false,
+    "score": 0.4706
+   },
+   {
+    "product_id": 116579,
+    "rank": 4,
+    "is_gt": false,
+    "score": 0.4574
+   }
+  ]
+ },
+ {
+  "sketch_id": 116579,
+  "sketch": "data/hand_sketch_targets/sketch_116579.png",
+  "label": "단스탠드",
+  "gt_rank": 1,
+  "candidates": [
+   {
+    "product_id": 3829310,
+    "rank": 4,
+    "is_gt": false,
+    "score": 0.4128
+   },
+   {
+    "product_id": 116574,
+    "rank": 3,
+    "is_gt": false,
+    "score": 0.4331
+   },
+   {
+    "product_id": 4088513,
+    "rank": 2,
+    "is_gt": false,
+    "score": 0.4338
+   },
+   {
+    "product_id": 1599786,
+    "rank": 5,
+    "is_gt": false,
+    "score": 0.4122
+   },
+   {
+    "product_id": 116579,
+    "rank": 1,
+    "is_gt": true,
+    "score": 0.4737
+   }
+  ]
+ },
+ {
+  "sketch_id": 116987,
+  "sketch": "data/hand_sketch_targets/sketch_116987.png",
+  "label": "단스탠드",
+  "gt_rank": 1,
+  "candidates": [
+   {
+    "product_id": 691226,
+    "rank": 5,
+    "is_gt": false,
+    "score": 0.6156
+   },
+   {
+    "product_id": 116987,
+    "rank": 1,
+    "is_gt": true,
+    "score": 0.6606
+   },
+   {
+    "product_id": 1568790,
+    "rank": 2,
+    "is_gt": false,
+    "score": 0.6459
+   },
+   {
+    "product_id": 3135291,
+    "rank": 3,
+    "is_gt": false,
+    "score": 0.642
+   },
+   {
+    "product_id": 2806230,
+    "rank": 4,
+    "is_gt": false,
+    "score": 0.6369
+   }
+  ]
+ },
+ {
+  "sketch_id": 117523,
+  "sketch": "data/hand_sketch_targets/sketch_117523.png",
+  "label": "단스탠드",
+  "gt_rank": 635,
+  "candidates": [
+   {
+    "product_id": 4020824,
+    "rank": 1,
+    "is_gt": false,
+    "score": 0.4555
+   },
+   {
+    "product_id": 1161906,
+    "rank": 3,
+    "is_gt": false,
+    "score": 0.4304
+   },
+   {
+    "product_id": 1137570,
+    "rank": 4,
+    "is_gt": false,
+    "score": 0.4227
+   },
+   {
+    "product_id": 3082315,
+    "rank": 2,
+    "is_gt": false,
+    "score": 0.4401
+   },
+   {
+    "product_id": 3599361,
+    "rank": 5,
+    "is_gt": false,
+    "score": 0.4218
+   },
+   {
+    "product_id": 117523,
+    "rank": 635,
+    "is_gt": true,
+    "score": 0.3265
+   }
+  ]
+ },
+ {
+  "sketch_id": 1187134,
+  "sketch": "data/hand_sketch_targets/sketch_1187134.png",
+  "label": "단스탠드",
+  "gt_rank": 1,
+  "candidates": [
+   {
+    "product_id": 3698384,
+    "rank": 4,
+    "is_gt": false,
+    "score": 0.5097
+   },
+   {
+    "product_id": 2643907,
+    "rank": 3,
+    "is_gt": false,
+    "score": 0.537
+   },
+   {
+    "product_id": 1187134,
+    "rank": 1,
+    "is_gt": true,
+    "score": 0.5517
+   },
+   {
+    "product_id": 3636751,
+    "rank": 2,
+    "is_gt": false,
+    "score": 0.5385
+   },
+   {
+    "product_id": 2637726,
+    "rank": 5,
+    "is_gt": false,
+    "score": 0.5041
+   }
+  ]
+ },
+ {
+  "sketch_id": 1300568,
+  "sketch": "data/hand_sketch_targets/sketch_1300568.png",
+  "label": "단스탠드",
+  "gt_rank": 1,
+  "candidates": [
+   {
+    "product_id": 782486,
+    "rank": 2,
+    "is_gt": false,
+    "score": 0.7193
+   },
+   {
+    "product_id": 1300568,
+    "rank": 1,
+    "is_gt": true,
+    "score": 0.7237
+   },
+   {
+    "product_id": 3812627,
+    "rank": 3,
+    "is_gt": false,
+    "score": 0.6792
+   },
+   {
+    "product_id": 2437599,
+    "rank": 5,
+    "is_gt": false,
+    "score": 0.6388
+   },
+   {
+    "product_id": 2437601,
+    "rank": 4,
+    "is_gt": false,
+    "score": 0.6432
+   }
+  ]
+ },
+ {
+  "sketch_id": 133467,
+  "sketch": "data/hand_sketch_targets/sketch_133467.png",
+  "label": "단스탠드",
+  "gt_rank": 1045,
+  "candidates": [
+   {
+    "product_id": 133467,
+    "rank": 1045,
+    "is_gt": true,
+    "score": 0.3372
+   },
+   {
+    "product_id": 36331,
+    "rank": 3,
+    "is_gt": false,
+    "score": 0.4821
+   },
+   {
+    "product_id": 1161906,
+    "rank": 2,
+    "is_gt": false,
+    "score": 0.4853
+   },
+   {
+    "product_id": 1137570,
+    "rank": 4,
+    "is_gt": false,
+    "score": 0.4807
+   },
+   {
+    "product_id": 495219,
+    "rank": 1,
+    "is_gt": false,
+    "score": 0.4956
+   },
+   {
+    "product_id": 2993274,
+    "rank": 5,
+    "is_gt": false,
+    "score": 0.4803
+   }
+  ]
+ },
+ {
+  "sketch_id": 1348453,
+  "sketch": "data/hand_sketch_targets/sketch_1348453.jpg",
+  "label": "단스탠드",
+  "gt_rank": 1,
+  "candidates": [
+   {
+    "product_id": 2946473,
+    "rank": 4,
+    "is_gt": false,
+    "score": 0.6921
+   },
+   {
+    "product_id": 3155938,
+    "rank": 5,
+    "is_gt": false,
+    "score": 0.6916
+   },
+   {
+    "product_id": 1348453,
+    "rank": 1,
+    "is_gt": true,
+    "score": 0.7055
+   },
+   {
+    "product_id": 209933,
+    "rank": 2,
+    "is_gt": false,
+    "score": 0.6962
+   },
+   {
+    "product_id": 978102,
+    "rank": 3,
+    "is_gt": false,
+    "score": 0.6949
+   }
+  ]
+ },
+ {
+  "sketch_id": 135575,
+  "sketch": "data/hand_sketch_targets/sketch_135575.png",
+  "label": "단스탠드",
+  "gt_rank": 17,
+  "candidates": [
+   {
+    "product_id": 1178893,
+    "rank": 2,
+    "is_gt": false,
+    "score": 0.529
+   },
+   {
+    "product_id": 2529188,
+    "rank": 3,
+    "is_gt": false,
+    "score": 0.5153
+   },
+   {
+    "product_id": 135575,
+    "rank": 17,
+    "is_gt": true,
+    "score": 0.4825
+   },
+   {
+    "product_id": 135577,
+    "rank": 4,
+    "is_gt": false,
+    "score": 0.5149
+   },
+   {
+    "product_id": 1931873,
+    "rank": 1,
+    "is_gt": false,
+    "score": 0.6149
+   },
+   {
+    "product_id": 1281860,
+    "rank": 5,
+    "is_gt": false,
+    "score": 0.5089
+   }
+  ]
+ },
+ {
+  "sketch_id": 1403614,
+  "sketch": "data/hand_sketch_targets/sketch_1403614.png",
+  "label": "단스탠드",
+  "gt_rank": 2,
+  "candidates": [
+   {
+    "product_id": 1403614,
+    "rank": 2,
+    "is_gt": true,
+    "score": 0.7571
+   },
+   {
+    "product_id": 1090902,
+    "rank": 5,
+    "is_gt": false,
+    "score": 0.7305
+   },
+   {
+    "product_id": 3559222,
+    "rank": 4,
+    "is_gt": false,
+    "score": 0.7338
+   },
+   {
+    "product_id": 2932159,
+    "rank": 1,
+    "is_gt": false,
+    "score": 0.7851
+   },
+   {
+    "product_id": 1659096,
+    "rank": 3,
+    "is_gt": false,
+    "score": 0.7386
+   }
+  ]
+ },
+ {
+  "sketch_id": 1413658,
+  "sketch": "data/hand_sketch_targets/sketch_1413658.png",
+  "label": "단스탠드",
+  "gt_rank": 13,
+  "candidates": [
+   {
+    "product_id": 1413658,
+    "rank": 13,
+    "is_gt": true,
+    "score": 0.572
+   },
+   {
+    "product_id": 3698384,
+    "rank": 3,
+    "is_gt": false,
+    "score": 0.6202
+   },
+   {
+    "product_id": 3071511,
+    "rank": 2,
+    "is_gt": false,
+    "score": 0.6264
+   },
+   {
+    "product_id": 3636751,
+    "rank": 1,
+    "is_gt": false,
+    "score": 0.634
+   },
+   {
+    "product_id": 2932252,
+    "rank": 5,
+    "is_gt": false,
+    "score": 0.6031
+   },
+   {
+    "product_id": 1089390,
+    "rank": 4,
+    "is_gt": false,
+    "score": 0.6158
+   }
+  ]
+ },
+ {
+  "sketch_id": 1432438,
+  "sketch": "data/hand_sketch_targets/sketch_1432438.png",
+  "label": "단스탠드",
+  "gt_rank": 27,
+  "candidates": [
+   {
+    "product_id": 1432438,
+    "rank": 27,
+    "is_gt": true,
+    "score": 0.4499
+   },
+   {
+    "product_id": 3071511,
+    "rank": 3,
+    "is_gt": false,
+    "score": 0.5579
+   },
+   {
+    "product_id": 3916159,
+    "rank": 5,
+    "is_gt": false,
+    "score": 0.5372
+   },
+   {
+    "product_id": 2820191,
+    "rank": 4,
+    "is_gt": false,
+    "score": 0.5574
+   },
+   {
+    "product_id": 2582477,
+    "rank": 2,
+    "is_gt": false,
+    "score": 0.5589
+   },
+   {
+    "product_id": 3698384,
+    "rank": 1,
+    "is_gt": false,
+    "score": 0.6001
+   }
+  ]
+ },
+ {
+  "sketch_id": 1535862,
+  "sketch": "data/hand_sketch_targets/sketch_1535862.png",
+  "label": "단스탠드",
+  "gt_rank": 1,
+  "candidates": [
+   {
+    "product_id": 1535862,
+    "rank": 1,
+    "is_gt": true,
+    "score": 0.6256
+   },
+   {
+    "product_id": 1535884,
+    "rank": 3,
+    "is_gt": false,
+    "score": 0.5388
+   },
+   {
+    "product_id": 3625584,
+    "rank": 2,
+    "is_gt": false,
+    "score": 0.559
+   },
+   {
+    "product_id": 2683277,
+    "rank": 4,
+    "is_gt": false,
+    "score": 0.5359
+   },
+   {
+    "product_id": 978102,
+    "rank": 5,
+    "is_gt": false,
+    "score": 0.5343
+   }
+  ]
+ },
+ {
+  "sketch_id": 1566424,
+  "sketch": "data/hand_sketch_targets/sketch_1566424.png",
+  "label": "단스탠드",
+  "gt_rank": 1177,
+  "candidates": [
+   {
+    "product_id": 1658687,
+    "rank": 3,
+    "is_gt": false,
+    "score": 0.5816
+   },
+   {
+    "product_id": 422681,
+    "rank": 1,
+    "is_gt": false,
+    "score": 0.5906
+   },
+   {
+    "product_id": 10915,
+    "rank": 4,
+    "is_gt": false,
+    "score": 0.5694
+   },
+   {
+    "product_id": 1659101,
+    "rank": 5,
+    "is_gt": false,
+    "score": 0.5671
+   },
+   {
+    "product_id": 1566424,
+    "rank": 1177,
+    "is_gt": true,
+    "score": 0.3642
+   },
+   {
+    "product_id": 2993274,
+    "rank": 2,
+    "is_gt": false,
+    "score": 0.583
+   }
+  ]
+ },
+ {
+  "sketch_id": 1577513,
+  "sketch": "data/hand_sketch_targets/sketch_1577513.png",
+  "label": "단스탠드",
+  "gt_rank": 17,
+  "candidates": [
+   {
+    "product_id": 2436710,
+    "rank": 4,
+    "is_gt": false,
+    "score": 0.3821
+   },
+   {
+    "product_id": 3636751,
+    "rank": 5,
+    "is_gt": false,
+    "score": 0.3812
+   },
+   {
+    "product_id": 1577513,
+    "rank": 17,
+    "is_gt": true,
+    "score": 0.3461
+   },
+   {
+    "product_id": 2542780,
+    "rank": 1,
+    "is_gt": false,
+    "score": 0.4334
+   },
+   {
+    "product_id": 1652562,
+    "rank": 3,
+    "is_gt": false,
+    "score": 0.3859
+   },
+   {
+    "product_id": 1577518,
+    "rank": 2,
+    "is_gt": false,
+    "score": 0.3973
+   }
+  ]
+ },
+ {
+  "sketch_id": 1644246,
+  "sketch": "data/hand_sketch_targets/sketch_1644246.png",
+  "label": "단스탠드",
+  "gt_rank": 2,
+  "candidates": [
+   {
+    "product_id": 4068809,
+    "rank": 5,
+    "is_gt": false,
+    "score": 0.5385
+   },
+   {
+    "product_id": 1644246,
+    "rank": 2,
+    "is_gt": true,
+    "score": 0.5515
+   },
+   {
+    "product_id": 3104827,
+    "rank": 1,
+    "is_gt": false,
+    "score": 0.5527
+   },
+   {
+    "product_id": 3950524,
+    "rank": 3,
+    "is_gt": false,
+    "score": 0.5508
+   },
+   {
+    "product_id": 3092239,
+    "rank": 4,
+    "is_gt": false,
+    "score": 0.5418
+   }
+  ]
+ },
+ {
+  "sketch_id": 1652838,
+  "sketch": "data/hand_sketch_targets/sketch_1652838.png",
+  "label": "단스탠드",
+  "gt_rank": 1,
+  "candidates": [
+   {
+    "product_id": 1652562,
+    "rank": 5,
+    "is_gt": false,
+    "score": 0.4667
+   },
+   {
+    "product_id": 1652838,
+    "rank": 1,
+    "is_gt": true,
+    "score": 0.4977
+   },
+   {
+    "product_id": 2983092,
+    "rank": 3,
+    "is_gt": false,
+    "score": 0.481
+   },
+   {
+    "product_id": 3711053,
+    "rank": 2,
+    "is_gt": false,
+    "score": 0.4939
+   },
+   {
+    "product_id": 3987879,
+    "rank": 4,
+    "is_gt": false,
+    "score": 0.4741
+   }
+  ]
+ },
+ {
+  "sketch_id": 1658825,
+  "sketch": "data/hand_sketch_targets/sketch_1658825.png",
+  "label": "단스탠드",
+  "gt_rank": 15,
+  "candidates": [
+   {
+    "product_id": 422681,
+    "rank": 1,
+    "is_gt": false,
+    "score": 0.6753
+   },
+   {
+    "product_id": 1658687,
+    "rank": 2,
+    "is_gt": false,
+    "score": 0.6716
+   },
+   {
+    "product_id": 3203910,
+    "rank": 4,
+    "is_gt": false,
+    "score": 0.6571
+   },
+   {
+    "product_id": 1658825,
+    "rank": 15,
+    "is_gt": true,
+    "score": 0.6135
+   },
+   {
+    "product_id": 10915,
+    "rank": 5,
+    "is_gt": false,
+    "score": 0.6506
+   },
+   {
+    "product_id": 1658700,
+    "rank": 3,
+    "is_gt": false,
+    "score": 0.6572
+   }
+  ]
+ },
+ {
+  "sketch_id": 1658933,
+  "sketch": "data/hand_sketch_targets/sketch_1658933.png",
+  "label": "단스탠드",
+  "gt_rank": 8,
+  "candidates": [
+   {
+    "product_id": 2638296,
+    "rank": 2,
+    "is_gt": false,
+    "score": 0.7478
+   },
+   {
+    "product_id": 2932159,
+    "rank": 5,
+    "is_gt": false,
+    "score": 0.7311
+   },
+   {
+    "product_id": 1658637,
+    "rank": 1,
+    "is_gt": false,
+    "score": 0.7634
+   },
+   {
+    "product_id": 3105315,
+    "rank": 3,
+    "is_gt": false,
+    "score": 0.744
+   },
+   {
+    "product_id": 1658933,
+    "rank": 8,
+    "is_gt": true,
+    "score": 0.7221
+   },
+   {
+    "product_id": 1652024,
+    "rank": 4,
+    "is_gt": false,
+    "score": 0.7312
+   }
+  ]
+ },
+ {
+  "sketch_id": 1667429,
+  "sketch": "data/hand_sketch_targets/sketch_1667429.png",
+  "label": "단스탠드",
+  "gt_rank": 1,
+  "candidates": [
+   {
+    "product_id": 1658687,
+    "rank": 5,
+    "is_gt": false,
+    "score": 0.4987
+   },
+   {
+    "product_id": 1069223,
+    "rank": 4,
+    "is_gt": false,
+    "score": 0.4987
+   },
+   {
+    "product_id": 1658700,
+    "rank": 3,
+    "is_gt": false,
+    "score": 0.5161
+   },
+   {
+    "product_id": 142633,
+    "rank": 2,
+    "is_gt": false,
+    "score": 0.5219
+   },
+   {
+    "product_id": 1667429,
+    "rank": 1,
+    "is_gt": true,
+    "score": 0.601
+   }
+  ]
+ },
+ {
+  "sketch_id": 1668434,
+  "sketch": "data/hand_sketch_targets/sketch_1668434.png",
+  "label": "단스탠드",
+  "gt_rank": 20,
+  "candidates": [
+   {
+    "product_id": 3698384,
+    "rank": 2,
+    "is_gt": false,
+    "score": 0.458
+   },
+   {
+    "product_id": 3916159,
+    "rank": 5,
+    "is_gt": false,
+    "score": 0.4335
+   },
+   {
+    "product_id": 1668434,
+    "rank": 20,
+    "is_gt": true,
+    "score": 0.3749
+   },
+   {
+    "product_id": 2582477,
+    "rank": 3,
+    "is_gt": false,
+    "score": 0.4442
+   },
+   {
+    "product_id": 2983092,
+    "rank": 4,
+    "is_gt": false,
+    "score": 0.4396
+   },
+   {
+    "product_id": 3071511,
+    "rank": 1,
+    "is_gt": false,
+    "score": 0.4613
+   }
+  ]
+ },
+ {
+  "sketch_id": 1964051,
+  "sketch": "data/hand_sketch_targets/sketch_1964051.jpg",
+  "label": "단스탠드",
+  "gt_rank": 2,
+  "candidates": [
+   {
+    "product_id": 2051088,
+    "rank": 3,
+    "is_gt": false,
+    "score": 0.7377
+   },
+   {
+    "product_id": 1964051,
+    "rank": 2,
+    "is_gt": true,
+    "score": 0.7384
+   },
+   {
+    "product_id": 2017086,
+    "rank": 1,
+    "is_gt": false,
+    "score": 0.7412
+   },
+   {
+    "product_id": 4082280,
+    "rank": 4,
+    "is_gt": false,
+    "score": 0.7174
+   },
+   {
+    "product_id": 2233150,
+    "rank": 5,
+    "is_gt": false,
+    "score": 0.7165
+   }
+  ]
+ },
+ {
+  "sketch_id": 2007073,
+  "sketch": "data/hand_sketch_targets/sketch_2007073.png",
+  "label": "단스탠드",
+  "gt_rank": 15,
+  "candidates": [
+   {
+    "product_id": 2007073,
+    "rank": 15,
+    "is_gt": true,
+    "score": 0.4703
+   },
+   {
+    "product_id": 135572,
+    "rank": 4,
+    "is_gt": false,
+    "score": 0.4821
+   },
+   {
+    "product_id": 117262,
+    "rank": 5,
+    "is_gt": false,
+    "score": 0.4812
+   },
+   {
+    "product_id": 3890399,
+    "rank": 2,
+    "is_gt": false,
+    "score": 0.5107
+   },
+   {
+    "product_id": 3599361,
+    "rank": 1,
+    "is_gt": false,
+    "score": 0.5688
+   },
+   {
+    "product_id": 1302502,
+    "rank": 3,
+    "is_gt": false,
+    "score": 0.483
+   }
+  ]
+ },
+ {
+  "sketch_id": 201351,
+  "sketch": "data/hand_sketch_targets/sketch_201351.png",
+  "label": "단스탠드",
+  "gt_rank": 439,
+  "candidates": [
+   {
+    "product_id": 1964051,
+    "rank": 4,
+    "is_gt": false,
+    "score": 0.7214
+   },
+   {
+    "product_id": 782486,
+    "rank": 1,
+    "is_gt": false,
+    "score": 0.7275
+   },
+   {
+    "product_id": 201351,
+    "rank": 439,
+    "is_gt": true,
+    "score": 0.5186
+   },
+   {
+    "product_id": 1652104,
+    "rank": 3,
+    "is_gt": false,
+    "score": 0.7217
+   },
+   {
+    "product_id": 2362202,
+    "rank": 5,
+    "is_gt": false,
+    "score": 0.7163
+   },
+   {
+    "product_id": 2051088,
+    "rank": 2,
+    "is_gt": false,
+    "score": 0.7246
+   }
+  ]
+ },
+ {
+  "sketch_id": 2046530,
+  "sketch": "data/hand_sketch_targets/sketch_2046530.png",
+  "label": "단스탠드",
+  "gt_rank": 273,
+  "candidates": [
+   {
+    "product_id": 914736,
+    "rank": 4,
+    "is_gt": false,
+    "score": 0.5235
+   },
+   {
+    "product_id": 782486,
+    "rank": 2,
+    "is_gt": false,
+    "score": 0.537
+   },
+   {
+    "product_id": 422680,
+    "rank": 5,
+    "is_gt": false,
+    "score": 0.5195
+   },
+   {
+    "product_id": 36335,
+    "rank": 3,
+    "is_gt": false,
+    "score": 0.5287
+   },
+   {
+    "product_id": 1300568,
+    "rank": 1,
+    "is_gt": false,
+    "score": 0.5378
+   },
+   {
+    "product_id": 2046530,
+    "rank": 273,
+    "is_gt": true,
+    "score": 0.4278
+   }
+  ]
+ },
+ {
+  "sketch_id": 2062174,
+  "sketch": "data/hand_sketch_targets/sketch_2062174.png",
+  "label": "단스탠드",
+  "gt_rank": 1,
+  "candidates": [
+   {
+    "product_id": 2437595,
+    "rank": 5,
+    "is_gt": false,
+    "score": 0.4114
+   },
+   {
+    "product_id": 598786,
+    "rank": 3,
+    "is_gt": false,
+    "score": 0.4184
+   },
+   {
+    "product_id": 2707087,
+    "rank": 4,
+    "is_gt": false,
+    "score": 0.417
+   },
+   {
+    "product_id": 2062174,
+    "rank": 1,
+    "is_gt": true,
+    "score": 0.4391
+   },
+   {
+    "product_id": 1537612,
+    "rank": 2,
+    "is_gt": false,
+    "score": 0.4239
+   }
+  ]
+ },
+ {
+  "sketch_id": 2115396,
+  "sketch": "data/hand_sketch_targets/sketch_2115396.png",
+  "label": "단스탠드",
+  "gt_rank": 2,
+  "candidates": [
+   {
+    "product_id": 2115396,
+    "rank": 2,
+    "is_gt": true,
+    "score": 0.4569
+   },
+   {
+    "product_id": 330597,
+    "rank": 5,
+    "is_gt": false,
+    "score": 0.4372
+   },
+   {
+    "product_id": 2582490,
+    "rank": 4,
+    "is_gt": false,
+    "score": 0.443
+   },
+   {
+    "product_id": 3788110,
+    "rank": 3,
+    "is_gt": false,
+    "score": 0.4555
+   },
+   {
+    "product_id": 4158387,
+    "rank": 1,
+    "is_gt": false,
+    "score": 0.461
+   }
+  ]
+ },
+ {
+  "sketch_id": 2201218,
+  "sketch": "data/hand_sketch_targets/sketch_2201218.png",
+  "label": "단스탠드",
+  "gt_rank": 129,
+  "candidates": [
+   {
+    "product_id": 3464059,
+    "rank": 4,
+    "is_gt": false,
+    "score": 0.6863
+   },
+   {
+    "product_id": 1598198,
+    "rank": 1,
+    "is_gt": false,
+    "score": 0.6953
+   },
+   {
+    "product_id": 2201218,
+    "rank": 129,
+    "is_gt": true,
+    "score": 0.5586
+   },
+   {
+    "product_id": 2932159,
+    "rank": 2,
+    "is_gt": false,
+    "score": 0.6916
+   },
+   {
+    "product_id": 1658637,
+    "rank": 3,
+    "is_gt": false,
+    "score": 0.6866
+   },
+   {
+    "product_id": 2638296,
+    "rank": 5,
+    "is_gt": false,
+    "score": 0.685
+   }
+  ]
+ },
+ {
+  "sketch_id": 2222362,
+  "sketch": "data/hand_sketch_targets/sketch_2222362.png",
+  "label": "단스탠드",
+  "gt_rank": 125,
+  "candidates": [
+   {
+    "product_id": 2222362,
+    "rank": 125,
+    "is_gt": true,
+    "score": 0.5098
+   },
+   {
+    "product_id": 978102,
+    "rank": 1,
+    "is_gt": false,
+    "score": 0.6123
+   },
+   {
+    "product_id": 1348453,
+    "rank": 5,
+    "is_gt": false,
+    "score": 0.5972
+   },
+   {
+    "product_id": 209933,
+    "rank": 3,
+    "is_gt": false,
+    "score": 0.5994
+   },
+   {
+    "product_id": 3407830,
+    "rank": 2,
+    "is_gt": false,
+    "score": 0.6034
+   },
+   {
+    "product_id": 2967477,
+    "rank": 4,
+    "is_gt": false,
+    "score": 0.5992
+   }
+  ]
+ },
+ {
+  "sketch_id": 2233150,
+  "sketch": "data/hand_sketch_targets/sketch_2233150.png",
+  "label": "단스탠드",
+  "gt_rank": 2,
+  "candidates": [
+   {
+    "product_id": 3465113,
+    "rank": 3,
+    "is_gt": false,
+    "score": 0.7287
+   },
+   {
+    "product_id": 3311146,
+    "rank": 4,
+    "is_gt": false,
+    "score": 0.722
+   },
+   {
+    "product_id": 2233150,
+    "rank": 2,
+    "is_gt": true,
+    "score": 0.7293
+   },
+   {
+    "product_id": 1964051,
+    "rank": 5,
+    "is_gt": false,
+    "score": 0.7217
+   },
+   {
+    "product_id": 2051088,
+    "rank": 1,
+    "is_gt": false,
+    "score": 0.745
+   }
+  ]
+ },
+ {
+  "sketch_id": 2260691,
+  "sketch": "data/hand_sketch_targets/sketch_2260691.png",
+  "label": "단스탠드",
+  "gt_rank": 66,
+  "candidates": [
+   {
+    "product_id": 2831656,
+    "rank": 2,
+    "is_gt": false,
+    "score": 0.5615
+   },
+   {
+    "product_id": 2260691,
+    "rank": 66,
+    "is_gt": true,
+    "score": 0.506
+   },
+   {
+    "product_id": 2036946,
+    "rank": 1,
+    "is_gt": false,
+    "score": 0.5669
+   },
+   {
+    "product_id": 2939317,
+    "rank": 3,
+    "is_gt": false,
+    "score": 0.5601
+   },
+   {
+    "product_id": 1089390,
+    "rank": 5,
+    "is_gt": false,
+    "score": 0.555
+   },
+   {
+    "product_id": 2496123,
+    "rank": 4,
+    "is_gt": false,
+    "score": 0.5577
+   }
+  ]
+ },
+ {
+  "sketch_id": 2262467,
+  "sketch": "data/hand_sketch_targets/sketch_2262467.png",
+  "label": "단스탠드",
+  "gt_rank": 1,
+  "candidates": [
+   {
+    "product_id": 2980183,
+    "rank": 3,
+    "is_gt": false,
+    "score": 0.5475
+   },
+   {
+    "product_id": 2971667,
+    "rank": 5,
+    "is_gt": false,
+    "score": 0.546
+   },
+   {
+    "product_id": 2971675,
+    "rank": 4,
+    "is_gt": false,
+    "score": 0.5474
+   },
+   {
+    "product_id": 2262467,
+    "rank": 1,
+    "is_gt": true,
+    "score": 0.583
+   },
+   {
+    "product_id": 2980130,
+    "rank": 2,
+    "is_gt": false,
+    "score": 0.5761
+   }
+  ]
+ },
+ {
+  "sketch_id": 2267445,
+  "sketch": "data/hand_sketch_targets/sketch_2267445.png",
+  "label": "단스탠드",
+  "gt_rank": 2,
+  "candidates": [
+   {
+    "product_id": 2267445,
+    "rank": 2,
+    "is_gt": true,
+    "score": 0.625
+   },
+   {
+    "product_id": 2822339,
+    "rank": 1,
+    "is_gt": false,
+    "score": 0.6279
+   },
+   {
+    "product_id": 3765194,
+    "rank": 4,
+    "is_gt": false,
+    "score": 0.6038
+   },
+   {
+    "product_id": 2638296,
+    "rank": 3,
+    "is_gt": false,
+    "score": 0.6226
+   },
+   {
+    "product_id": 3105315,
+    "rank": 5,
+    "is_gt": false,
+    "score": 0.6011
+   }
+  ]
+ },
+ {
+  "sketch_id": 2436710,
+  "sketch": "data/hand_sketch_targets/sketch_2436710.png",
+  "label": "단스탠드",
+  "gt_rank": 2,
+  "candidates": [
+   {
+    "product_id": 2983092,
+    "rank": 5,
+    "is_gt": false,
+    "score": 0.3667
+   },
+   {
+    "product_id": 2436710,
+    "rank": 2,
+    "is_gt": true,
+    "score": 0.4209
+   },
+   {
+    "product_id": 1187134,
+    "rank": 3,
+    "is_gt": false,
+    "score": 0.373
+   },
+   {
+    "product_id": 3636751,
+    "rank": 1,
+    "is_gt": false,
+    "score": 0.4263
+   },
+   {
+    "product_id": 1652562,
+    "rank": 4,
+    "is_gt": false,
+    "score": 0.3669
+   }
+  ]
+ },
+ {
+  "sketch_id": 2437599,
+  "sketch": "data/hand_sketch_targets/sketch_2437599.png",
+  "label": "단스탠드",
+  "gt_rank": 1,
+  "candidates": [
+   {
+    "product_id": 1204647,
+    "rank": 5,
+    "is_gt": false,
+    "score": 0.679
+   },
+   {
+    "product_id": 2437601,
+    "rank": 2,
+    "is_gt": false,
+    "score": 0.7244
+   },
+   {
+    "product_id": 2437599,
+    "rank": 1,
+    "is_gt": true,
+    "score": 0.7316
+   },
+   {
+    "product_id": 181745,
+    "rank": 3,
+    "is_gt": false,
+    "score": 0.6862
+   },
+   {
+    "product_id": 2437602,
+    "rank": 4,
+    "is_gt": false,
+    "score": 0.6794
+   }
+  ]
+ },
+ {
+  "sketch_id": 253448,
+  "sketch": "data/hand_sketch_targets/sketch_253448.png",
+  "label": "단스탠드",
+  "gt_rank": 61,
+  "candidates": [
+   {
+    "product_id": 253448,
+    "rank": 61,
+    "is_gt": true,
+    "score": 0.556
+   },
+   {
+    "product_id": 1654947,
+    "rank": 3,
+    "is_gt": false,
+    "score": 0.6135
+   },
+   {
+    "product_id": 135534,
+    "rank": 1,
+    "is_gt": false,
+    "score": 0.624
+   },
+   {
+    "product_id": 3203910,
+    "rank": 5,
+    "is_gt": false,
+    "score": 0.6111
+   },
+   {
+    "product_id": 1300568,
+    "rank": 4,
+    "is_gt": false,
+    "score": 0.6133
+   },
+   {
+    "product_id": 3454602,
+    "rank": 2,
+    "is_gt": false,
+    "score": 0.6179
+   }
+  ]
+ },
+ {
+  "sketch_id": 2613675,
+  "sketch": "data/hand_sketch_targets/sketch_2613675.png",
+  "label": "단스탠드",
+  "gt_rank": 55,
+  "candidates": [
+   {
+    "product_id": 2613675,
+    "rank": 55,
+    "is_gt": true,
+    "score": 0.4831
+   },
+   {
+    "product_id": 1089390,
+    "rank": 3,
+    "is_gt": false,
+    "score": 0.5587
+   },
+   {
+    "product_id": 3071511,
+    "rank": 2,
+    "is_gt": false,
+    "score": 0.5605
+   },
+   {
+    "product_id": 2796183,
+    "rank": 5,
+    "is_gt": false,
+    "score": 0.5516
+   },
+   {
+    "product_id": 3698384,
+    "rank": 1,
+    "is_gt": false,
+    "score": 0.5749
+   },
+   {
+    "product_id": 1204647,
+    "rank": 4,
+    "is_gt": false,
+    "score": 0.5535
+   }
+  ]
+ },
+ {
+  "sketch_id": 2643574,
+  "sketch": "data/hand_sketch_targets/sketch_2643574.png",
+  "label": "단스탠드",
+  "gt_rank": 47,
+  "candidates": [
+   {
+    "product_id": 10915,
+    "rank": 2,
+    "is_gt": false,
+    "score": 0.6412
+   },
+   {
+    "product_id": 2643574,
+    "rank": 47,
+    "is_gt": true,
+    "score": 0.5802
+   },
+   {
+    "product_id": 448807,
+    "rank": 1,
+    "is_gt": false,
+    "score": 0.6429
+   },
+   {
+    "product_id": 782486,
+    "rank": 3,
+    "is_gt": false,
+    "score": 0.6377
+   },
+   {
+    "product_id": 3203910,
+    "rank": 5,
+    "is_gt": false,
+    "score": 0.6261
+   },
+   {
+    "product_id": 1658687,
+    "rank": 4,
+    "is_gt": false,
+    "score": 0.6273
+   }
+  ]
+ },
+ {
+  "sketch_id": 2693448,
+  "sketch": "data/hand_sketch_targets/sketch_2693448.png",
+  "label": "단스탠드",
+  "gt_rank": 13,
+  "candidates": [
+   {
+    "product_id": 2831656,
+    "rank": 2,
+    "is_gt": false,
+    "score": 0.5453
+   },
+   {
+    "product_id": 2693448,
+    "rank": 13,
+    "is_gt": true,
+    "score": 0.5219
+   },
+   {
+    "product_id": 2707087,
+    "rank": 3,
+    "is_gt": false,
+    "score": 0.5442
+   },
+   {
+    "product_id": 1658687,
+    "rank": 4,
+    "is_gt": false,
+    "score": 0.5332
+   },
+   {
+    "product_id": 2410343,
+    "rank": 5,
+    "is_gt": false,
+    "score": 0.5307
+   },
+   {
+    "product_id": 2496123,
+    "rank": 1,
+    "is_gt": false,
+    "score": 0.5623
+   }
+  ]
+ },
+ {
+  "sketch_id": 2694295,
+  "sketch": "data/hand_sketch_targets/sketch_2694295.png",
+  "label": "단스탠드",
+  "gt_rank": 7,
+  "candidates": [
+   {
+    "product_id": 3625584,
+    "rank": 5,
+    "is_gt": false,
+    "score": 0.5378
+   },
+   {
+    "product_id": 3129218,
+    "rank": 3,
+    "is_gt": false,
+    "score": 0.5396
+   },
+   {
+    "product_id": 4091649,
+    "rank": 1,
+    "is_gt": false,
+    "score": 0.5421
+   },
+   {
+    "product_id": 4091694,
+    "rank": 2,
+    "is_gt": false,
+    "score": 0.5399
+   },
+   {
+    "product_id": 2694295,
+    "rank": 7,
+    "is_gt": true,
+    "score": 0.5338
+   },
+   {
+    "product_id": 3139774,
+    "rank": 4,
+    "is_gt": false,
+    "score": 0.5387
+   }
+  ]
+ },
+ {
+  "sketch_id": 2732880,
+  "sketch": "data/hand_sketch_targets/sketch_2732880.png",
+  "label": "단스탠드",
+  "gt_rank": 7,
+  "candidates": [
+   {
+    "product_id": 2822339,
+    "rank": 2,
+    "is_gt": false,
+    "score": 0.6062
+   },
+   {
+    "product_id": 3788110,
+    "rank": 1,
+    "is_gt": false,
+    "score": 0.6126
+   },
+   {
+    "product_id": 2542780,
+    "rank": 5,
+    "is_gt": false,
+    "score": 0.5748
+   },
+   {
+    "product_id": 2982877,
+    "rank": 4,
+    "is_gt": false,
+    "score": 0.5834
+   },
+   {
+    "product_id": 3820254,
+    "rank": 3,
+    "is_gt": false,
+    "score": 0.6003
+   },
+   {
+    "product_id": 2732880,
+    "rank": 7,
+    "is_gt": true,
+    "score": 0.5678
+   }
+  ]
+ },
+ {
+  "sketch_id": 2762347,
+  "sketch": "data/hand_sketch_targets/sketch_2762347.png",
+  "label": "단스탠드",
+  "gt_rank": 233,
+  "candidates": [
+   {
+    "product_id": 3105315,
+    "rank": 3,
+    "is_gt": false,
+    "score": 0.7483
+   },
+   {
+    "product_id": 1652024,
+    "rank": 5,
+    "is_gt": false,
+    "score": 0.7453
+   },
+   {
+    "product_id": 2932159,
+    "rank": 2,
+    "is_gt": false,
+    "score": 0.751
+   },
+   {
+    "product_id": 1655600,
+    "rank": 4,
+    "is_gt": false,
+    "score": 0.7464
+   },
+   {
+    "product_id": 2762347,
+    "rank": 233,
+    "is_gt": true,
+    "score": 0.547
+   },
+   {
+    "product_id": 1658637,
+    "rank": 1,
+    "is_gt": false,
+    "score": 0.7567
+   }
+  ]
+ },
+ {
+  "sketch_id": 2840295,
+  "sketch": "data/hand_sketch_targets/sketch_2840295.png",
+  "label": "단스탠드",
+  "gt_rank": 45,
+  "candidates": [
+   {
+    "product_id": 3698384,
+    "rank": 1,
+    "is_gt": false,
+    "score": 0.6068
+   },
+   {
+    "product_id": 3311132,
+    "rank": 5,
+    "is_gt": false,
+    "score": 0.5337
+   },
+   {
+    "product_id": 3829310,
+    "rank": 2,
+    "is_gt": false,
+    "score": 0.5695
+   },
+   {
+    "product_id": 2955363,
+    "rank": 4,
+    "is_gt": false,
+    "score": 0.5553
+   },
+   {
+    "product_id": 2840295,
+    "rank": 45,
+    "is_gt": true,
+    "score": 0.4906
+   },
+   {
+    "product_id": 3983847,
+    "rank": 3,
+    "is_gt": false,
+    "score": 0.5589
+   }
+  ]
+ },
+ {
+  "sketch_id": 2919093,
+  "sketch": "data/hand_sketch_targets/sketch_2919093.png",
+  "label": "단스탠드",
+  "gt_rank": 1,
+  "candidates": [
+   {
+    "product_id": 2919093,
+    "rank": 1,
+    "is_gt": true,
+    "score": 0.5459
+   },
+   {
+    "product_id": 1659101,
+    "rank": 4,
+    "is_gt": false,
+    "score": 0.513
+   },
+   {
+    "product_id": 2796197,
+    "rank": 2,
+    "is_gt": false,
+    "score": 0.5202
+   },
+   {
+    "product_id": 2993549,
+    "rank": 5,
+    "is_gt": false,
+    "score": 0.509
+   },
+   {
+    "product_id": 354217,
+    "rank": 3,
+    "is_gt": false,
+    "score": 0.5133
+   }
+  ]
+ },
+ {
+  "sketch_id": 2932252,
+  "sketch": "data/hand_sketch_targets/sketch_2932252.png",
+  "label": "단스탠드",
+  "gt_rank": 4,
+  "candidates": [
+   {
+    "product_id": 3636751,
+    "rank": 2,
+    "is_gt": false,
+    "score": 0.6284
+   },
+   {
+    "product_id": 3698384,
+    "rank": 1,
+    "is_gt": false,
+    "score": 0.6409
+   },
+   {
+    "product_id": 1089390,
+    "rank": 3,
+    "is_gt": false,
+    "score": 0.6192
+   },
+   {
+    "product_id": 3071511,
+    "rank": 5,
+    "is_gt": false,
+    "score": 0.5947
+   },
+   {
+    "product_id": 2932252,
+    "rank": 4,
+    "is_gt": true,
+    "score": 0.6141
+   }
+  ]
+ },
+ {
+  "sketch_id": 2941234,
+  "sketch": "data/hand_sketch_targets/sketch_2941234.png",
+  "label": "단스탠드",
+  "gt_rank": 830,
+  "candidates": [
+   {
+    "product_id": 1348453,
+    "rank": 1,
+    "is_gt": false,
+    "score": 0.7473
+   },
+   {
+    "product_id": 1113331,
+    "rank": 3,
+    "is_gt": false,
+    "score": 0.7385
+   },
+   {
+    "product_id": 4205887,
+    "rank": 2,
+    "is_gt": false,
+    "score": 0.7435
+   },
+   {
+    "product_id": 2939317,
+    "rank": 5,
+    "is_gt": false,
+    "score": 0.7369
+   },
+   {
+    "product_id": 2941234,
+    "rank": 830,
+    "is_gt": true,
+    "score": 0.4323
+   },
+   {
+    "product_id": 181745,
+    "rank": 4,
+    "is_gt": false,
+    "score": 0.7384
+   }
+  ]
+ },
+ {
+  "sketch_id": 2946473,
+  "sketch": "data/hand_sketch_targets/sketch_2946473.jpg",
+  "label": "단스탠드",
+  "gt_rank": 1,
+  "candidates": [
+   {
+    "product_id": 2946473,
+    "rank": 1,
+    "is_gt": true,
+    "score": 0.7504
+   },
+   {
+    "product_id": 4205887,
+    "rank": 3,
+    "is_gt": false,
+    "score": 0.7312
+   },
+   {
+    "product_id": 1333948,
+    "rank": 4,
+    "is_gt": false,
+    "score": 0.7152
+   },
+   {
+    "product_id": 181745,
+    "rank": 2,
+    "is_gt": false,
+    "score": 0.7465
+   },
+   {
+    "product_id": 267959,
+    "rank": 5,
+    "is_gt": false,
+    "score": 0.715
+   }
+  ]
+ },
+ {
+  "sketch_id": 2960957,
+  "sketch": "data/hand_sketch_targets/sketch_2960957.png",
+  "label": "단스탠드",
+  "gt_rank": 1,
+  "candidates": [
+   {
+    "product_id": 3201892,
+    "rank": 2,
+    "is_gt": false,
+    "score": 0.3914
+   },
+   {
+    "product_id": 2960957,
+    "rank": 1,
+    "is_gt": true,
+    "score": 0.4386
+   },
+   {
+    "product_id": 3450970,
+    "rank": 3,
+    "is_gt": false,
+    "score": 0.3878
+   },
+   {
+    "product_id": 1577518,
+    "rank": 5,
+    "is_gt": false,
+    "score": 0.38
+   },
+   {
+    "product_id": 1007496,
+    "rank": 4,
+    "is_gt": false,
+    "score": 0.3804
+   }
+  ]
+ },
+ {
+  "sketch_id": 2971675,
+  "sketch": "data/hand_sketch_targets/sketch_2971675.png",
+  "label": "단스탠드",
+  "gt_rank": 1,
+  "candidates": [
+   {
+    "product_id": 2971675,
+    "rank": 1,
+    "is_gt": true,
+    "score": 0.6588
+   },
+   {
+    "product_id": 2980130,
+    "rank": 4,
+    "is_gt": false,
+    "score": 0.6242
+   },
+   {
+    "product_id": 2262467,
+    "rank": 5,
+    "is_gt": false,
+    "score": 0.6202
+   },
+   {
+    "product_id": 2979731,
+    "rank": 3,
+    "is_gt": false,
+    "score": 0.6369
+   },
+   {
+    "product_id": 2971667,
+    "rank": 2,
+    "is_gt": false,
+    "score": 0.651
+   }
+  ]
+ },
+ {
+  "sketch_id": 2979679,
+  "sketch": "data/hand_sketch_targets/sketch_2979679.png",
+  "label": "단스탠드",
+  "gt_rank": 9,
+  "candidates": [
+   {
+    "product_id": 2971667,
+    "rank": 3,
+    "is_gt": false,
+    "score": 0.5951
+   },
+   {
+    "product_id": 3024145,
+    "rank": 5,
+    "is_gt": false,
+    "score": 0.5734
+   },
+   {
+    "product_id": 754211,
+    "rank": 4,
+    "is_gt": false,
+    "score": 0.5765
+   },
+   {
+    "product_id": 2979731,
+    "rank": 2,
+    "is_gt": false,
+    "score": 0.6006
+   },
+   {
+    "product_id": 2979679,
+    "rank": 9,
+    "is_gt": true,
+    "score": 0.5653
+   },
+   {
+    "product_id": 2971675,
+    "rank": 1,
+    "is_gt": false,
+    "score": 0.6099
+   }
+  ]
+ },
+ {
+  "sketch_id": 2982760,
+  "sketch": "data/hand_sketch_targets/sketch_2982760.png",
+  "label": "단스탠드",
+  "gt_rank": 1,
+  "candidates": [
+   {
+    "product_id": 3890689,
+    "rank": 2,
+    "is_gt": false,
+    "score": 0.433
+   },
+   {
+    "product_id": 2982760,
+    "rank": 1,
+    "is_gt": true,
+    "score": 0.5021
+   },
+   {
+    "product_id": 2582477,
+    "rank": 5,
+    "is_gt": false,
+    "score": 0.4025
+   },
+   {
+    "product_id": 3697363,
+    "rank": 4,
+    "is_gt": false,
+    "score": 0.4221
+   },
+   {
+    "product_id": 3071511,
+    "rank": 3,
+    "is_gt": false,
+    "score": 0.4312
+   }
+  ]
+ },
+ {
+  "sketch_id": 3084533,
+  "sketch": "data/hand_sketch_targets/sketch_3084533.jpg",
+  "label": "단스탠드",
+  "gt_rank": 12,
+  "candidates": [
+   {
+    "product_id": 3084533,
+    "rank": 12,
+    "is_gt": true,
+    "score": 0.7049
+   },
+   {
+    "product_id": 2946473,
+    "rank": 5,
+    "is_gt": false,
+    "score": 0.7271
+   },
+   {
+    "product_id": 1089390,
+    "rank": 4,
+    "is_gt": false,
+    "score": 0.7303
+   },
+   {
+    "product_id": 181745,
+    "rank": 1,
+    "is_gt": false,
+    "score": 0.7391
+   },
+   {
+    "product_id": 4205887,
+    "rank": 2,
+    "is_gt": false,
+    "score": 0.7379
+   },
+   {
+    "product_id": 3407830,
+    "rank": 3,
+    "is_gt": false,
+    "score": 0.7334
+   }
+  ]
+ },
+ {
+  "sketch_id": 3091153,
+  "sketch": "data/hand_sketch_targets/sketch_3091153.jpg",
+  "label": "단스탠드",
+  "gt_rank": 2,
+  "candidates": [
+   {
+    "product_id": 4169997,
+    "rank": 4,
+    "is_gt": false,
+    "score": 0.4575
+   },
+   {
+    "product_id": 3071511,
+    "rank": 1,
+    "is_gt": false,
+    "score": 0.4844
+   },
+   {
+    "product_id": 2993549,
+    "rank": 5,
+    "is_gt": false,
+    "score": 0.4556
+   },
+   {
+    "product_id": 3091153,
+    "rank": 2,
+    "is_gt": true,
+    "score": 0.4722
+   },
+   {
+    "product_id": 3698384,
+    "rank": 3,
+    "is_gt": false,
+    "score": 0.4701
+   }
+  ]
+ },
+ {
+  "sketch_id": 313077,
+  "sketch": "data/hand_sketch_targets/sketch_313077.png",
+  "label": "단스탠드",
+  "gt_rank": 23,
+  "candidates": [
+   {
+    "product_id": 303875,
+    "rank": 5,
+    "is_gt": false,
+    "score": 0.6481
+   },
+   {
+    "product_id": 226638,
+    "rank": 3,
+    "is_gt": false,
+    "score": 0.66
+   },
+   {
+    "product_id": 2045086,
+    "rank": 4,
+    "is_gt": false,
+    "score": 0.6496
+   },
+   {
+    "product_id": 313077,
+    "rank": 23,
+    "is_gt": true,
+    "score": 0.6248
+   },
+   {
+    "product_id": 422680,
+    "rank": 2,
+    "is_gt": false,
+    "score": 0.6606
+   },
+   {
+    "product_id": 782486,
+    "rank": 1,
+    "is_gt": false,
+    "score": 0.672
+   }
+  ]
+ },
+ {
+  "sketch_id": 3135291,
+  "sketch": "data/hand_sketch_targets/sketch_3135291.png",
+  "label": "단스탠드",
+  "gt_rank": 1,
+  "candidates": [
+   {
+    "product_id": 691226,
+    "rank": 4,
+    "is_gt": false,
+    "score": 0.5162
+   },
+   {
+    "product_id": 2806230,
+    "rank": 3,
+    "is_gt": false,
+    "score": 0.5169
+   },
+   {
+    "product_id": 116987,
+    "rank": 2,
+    "is_gt": false,
+    "score": 0.5188
+   },
+   {
+    "product_id": 1568790,
+    "rank": 5,
+    "is_gt": false,
+    "score": 0.4956
+   },
+   {
+    "product_id": 3135291,
+    "rank": 1,
+    "is_gt": true,
+    "score": 0.5339
+   }
+  ]
+ },
+ {
+  "sketch_id": 3170883,
+  "sketch": "data/hand_sketch_targets/sketch_3170883.png",
+  "label": "단스탠드",
+  "gt_rank": 7,
+  "candidates": [
+   {
+    "product_id": 2062942,
+    "rank": 3,
+    "is_gt": false,
+    "score": 0.3908
+   },
+   {
+    "product_id": 1577518,
+    "rank": 5,
+    "is_gt": false,
+    "score": 0.3709
+   },
+   {
+    "product_id": 3071511,
+    "rank": 1,
+    "is_gt": false,
+    "score": 0.4209
+   },
+   {
+    "product_id": 2077101,
+    "rank": 2,
+    "is_gt": false,
+    "score": 0.3938
+   },
+   {
+    "product_id": 3697363,
+    "rank": 4,
+    "is_gt": false,
+    "score": 0.3832
+   },
+   {
+    "product_id": 3170883,
+    "rank": 7,
+    "is_gt": true,
+    "score": 0.3657
+   }
+  ]
+ },
+ {
+  "sketch_id": 3274944,
+  "sketch": "data/hand_sketch_targets/sketch_3274944.png",
+  "label": "단스탠드",
+  "gt_rank": 39,
+  "candidates": [
+   {
+    "product_id": 3274944,
+    "rank": 39,
+    "is_gt": true,
+    "score": 0.3539
+   },
+   {
+    "product_id": 495219,
+    "rank": 3,
+    "is_gt": false,
+    "score": 0.4002
+   },
+   {
+    "product_id": 4088513,
+    "rank": 1,
+    "is_gt": false,
+    "score": 0.4221
+   },
+   {
+    "product_id": 3987879,
+    "rank": 4,
+    "is_gt": false,
+    "score": 0.3954
+   },
+   {
+    "product_id": 116574,
+    "rank": 2,
+    "is_gt": false,
+    "score": 0.4161
+   },
+   {
+    "product_id": 116573,
+    "rank": 5,
+    "is_gt": false,
+    "score": 0.3952
+   }
+  ]
+ },
+ {
+  "sketch_id": 3318662,
+  "sketch": "data/hand_sketch_targets/sketch_3318662.png",
+  "label": "단스탠드",
+  "gt_rank": 1,
+  "candidates": [
+   {
+    "product_id": 3105413,
+    "rank": 4,
+    "is_gt": false,
+    "score": 0.4617
+   },
+   {
+    "product_id": 459659,
+    "rank": 3,
+    "is_gt": false,
+    "score": 0.4875
+   },
+   {
+    "product_id": 3318566,
+    "rank": 2,
+    "is_gt": false,
+    "score": 0.4931
+   },
+   {
+    "product_id": 3318662,
+    "rank": 1,
+    "is_gt": true,
+    "score": 0.5282
+   },
+   {
+    "product_id": 2719035,
+    "rank": 5,
+    "is_gt": false,
+    "score": 0.4604
+   }
+  ]
+ },
+ {
+  "sketch_id": 3372795,
+  "sketch": "data/hand_sketch_targets/sketch_3372795.png",
+  "label": "단스탠드",
+  "gt_rank": 78,
+  "candidates": [
+   {
+    "product_id": 3372795,
+    "rank": 78,
+    "is_gt": true,
+    "score": 0.5575
+   },
+   {
+    "product_id": 1652013,
+    "rank": 3,
+    "is_gt": false,
+    "score": 0.6337
+   },
+   {
+    "product_id": 2982810,
+    "rank": 1,
+    "is_gt": false,
+    "score": 0.6523
+   },
+   {
+    "product_id": 2233150,
+    "rank": 4,
+    "is_gt": false,
+    "score": 0.6324
+   },
+   {
+    "product_id": 3024145,
+    "rank": 5,
+    "is_gt": false,
+    "score": 0.6323
+   },
+   {
+    "product_id": 1652104,
+    "rank": 2,
+    "is_gt": false,
+    "score": 0.6515
+   }
+  ]
+ },
+ {
+  "sketch_id": 3412100,
+  "sketch": "data/hand_sketch_targets/sketch_3412100.png",
+  "label": "단스탠드",
+  "gt_rank": 1,
+  "candidates": [
+   {
+    "product_id": 3105398,
+    "rank": 5,
+    "is_gt": false,
+    "score": 0.3981
+   },
+   {
+    "product_id": 3412100,
+    "rank": 1,
+    "is_gt": true,
+    "score": 0.5082
+   },
+   {
+    "product_id": 2719035,
+    "rank": 4,
+    "is_gt": false,
+    "score": 0.4019
+   },
+   {
+    "product_id": 3318566,
+    "rank": 2,
+    "is_gt": false,
+    "score": 0.4095
+   },
+   {
+    "product_id": 2026427,
+    "rank": 3,
+    "is_gt": false,
+    "score": 0.4021
+   }
+  ]
+ },
+ {
+  "sketch_id": 3430629,
+  "sketch": "data/hand_sketch_targets/sketch_3430629.png",
+  "label": "단스탠드",
+  "gt_rank": 22,
+  "candidates": [
+   {
+    "product_id": 4005265,
+    "rank": 1,
+    "is_gt": false,
+    "score": 0.4814
+   },
+   {
+    "product_id": 3420072,
+    "rank": 5,
+    "is_gt": false,
+    "score": 0.4387
+   },
+   {
+    "product_id": 3430629,
+    "rank": 22,
+    "is_gt": true,
+    "score": 0.4026
+   },
+   {
+    "product_id": 3248250,
+    "rank": 4,
+    "is_gt": false,
+    "score": 0.4389
+   },
+   {
+    "product_id": 3636751,
+    "rank": 2,
+    "is_gt": false,
+    "score": 0.4596
+   },
+   {
+    "product_id": 3698384,
+    "rank": 3,
+    "is_gt": false,
+    "score": 0.4558
+   }
+  ]
+ },
+ {
+  "sketch_id": 3443795,
+  "sketch": "data/hand_sketch_targets/sketch_3443795.png",
+  "label": "단스탠드",
+  "gt_rank": 9,
+  "candidates": [
+   {
+    "product_id": 3071511,
+    "rank": 2,
+    "is_gt": false,
+    "score": 0.4171
+   },
+   {
+    "product_id": 3636751,
+    "rank": 5,
+    "is_gt": false,
+    "score": 0.3973
+   },
+   {
+    "product_id": 3443795,
+    "rank": 9,
+    "is_gt": true,
+    "score": 0.3726
+   },
+   {
+    "product_id": 3443801,
+    "rank": 1,
+    "is_gt": false,
+    "score": 0.4228
+   },
+   {
+    "product_id": 3698384,
+    "rank": 4,
+    "is_gt": false,
+    "score": 0.4071
+   },
+   {
+    "product_id": 2062942,
+    "rank": 3,
+    "is_gt": false,
+    "score": 0.4093
+   }
+  ]
+ },
+ {
+  "sketch_id": 3454680,
+  "sketch": "data/hand_sketch_targets/sketch_3454680.png",
+  "label": "단스탠드",
+  "gt_rank": 235,
+  "candidates": [
+   {
+    "product_id": 1655600,
+    "rank": 2,
+    "is_gt": false,
+    "score": 0.6728
+   },
+   {
+    "product_id": 2638296,
+    "rank": 5,
+    "is_gt": false,
+    "score": 0.6644
+   },
+   {
+    "product_id": 3454680,
+    "rank": 235,
+    "is_gt": true,
+    "score": 0.5055
+   },
+   {
+    "product_id": 1659096,
+    "rank": 4,
+    "is_gt": false,
+    "score": 0.6664
+   },
+   {
+    "product_id": 2932159,
+    "rank": 1,
+    "is_gt": false,
+    "score": 0.6942
+   },
+   {
+    "product_id": 1658637,
+    "rank": 3,
+    "is_gt": false,
+    "score": 0.6705
+   }
+  ]
+ },
+ {
+  "sketch_id": 3495317,
+  "sketch": "data/hand_sketch_targets/sketch_3495317.png",
+  "label": "단스탠드",
+  "gt_rank": 1,
+  "candidates": [
+   {
+    "product_id": 1644246,
+    "rank": 3,
+    "is_gt": false,
+    "score": 0.3831
+   },
+   {
+    "product_id": 3912135,
+    "rank": 4,
+    "is_gt": false,
+    "score": 0.3747
+   },
+   {
+    "product_id": 3372681,
+    "rank": 2,
+    "is_gt": false,
+    "score": 0.3896
+   },
+   {
+    "product_id": 3495317,
+    "rank": 1,
+    "is_gt": true,
+    "score": 0.5306
+   },
+   {
+    "product_id": 3802374,
+    "rank": 5,
+    "is_gt": false,
+    "score": 0.3673
+   }
+  ]
+ },
+ {
+  "sketch_id": 3518526,
+  "sketch": "data/hand_sketch_targets/sketch_3518526.png",
+  "label": "단스탠드",
+  "gt_rank": 2,
+  "candidates": [
+   {
+    "product_id": 3624558,
+    "rank": 4,
+    "is_gt": false,
+    "score": 0.4691
+   },
+   {
+    "product_id": 422680,
+    "rank": 3,
+    "is_gt": false,
+    "score": 0.4706
+   },
+   {
+    "product_id": 3518526,
+    "rank": 2,
+    "is_gt": true,
+    "score": 0.5661
+   },
+   {
+    "product_id": 3139774,
+    "rank": 5,
+    "is_gt": false,
+    "score": 0.4644
+   },
+   {
+    "product_id": 671020,
+    "rank": 1,
+    "is_gt": false,
+    "score": 0.588
+   }
+  ]
+ },
+ {
+  "sketch_id": 354225,
+  "sketch": "data/hand_sketch_targets/sketch_354225.png",
+  "label": "단스탠드",
+  "gt_rank": 152,
+  "candidates": [
+   {
+    "product_id": 3450970,
+    "rank": 4,
+    "is_gt": false,
+    "score": 0.4932
+   },
+   {
+    "product_id": 3071511,
+    "rank": 5,
+    "is_gt": false,
+    "score": 0.4737
+   },
+   {
+    "product_id": 2542780,
+    "rank": 3,
+    "is_gt": false,
+    "score": 0.4986
+   },
+   {
+    "product_id": 3082315,
+    "rank": 2,
+    "is_gt": false,
+    "score": 0.5036
+   },
+   {
+    "product_id": 354225,
+    "rank": 152,
+    "is_gt": true,
+    "score": 0.404
+   },
+   {
+    "product_id": 3372750,
+    "rank": 1,
+    "is_gt": false,
+    "score": 0.5071
+   }
+  ]
+ },
+ {
+  "sketch_id": 3557548,
+  "sketch": "data/hand_sketch_targets/sketch_3557548.png",
+  "label": "단스탠드",
+  "gt_rank": 2,
+  "candidates": [
+   {
+    "product_id": 3557548,
+    "rank": 2,
+    "is_gt": true,
+    "score": 0.4216
+   },
+   {
+    "product_id": 2529188,
+    "rank": 4,
+    "is_gt": false,
+    "score": 0.4103
+   },
+   {
+    "product_id": 1178893,
+    "rank": 3,
+    "is_gt": false,
+    "score": 0.4159
+   },
+   {
+    "product_id": 3711053,
+    "rank": 1,
+    "is_gt": false,
+    "score": 0.4506
+   },
+   {
+    "product_id": 3649401,
+    "rank": 5,
+    "is_gt": false,
+    "score": 0.4007
+   }
+  ]
+ },
+ {
+  "sketch_id": 3569926,
+  "sketch": "data/hand_sketch_targets/sketch_3569926.png",
+  "label": "단스탠드",
+  "gt_rank": 56,
+  "candidates": [
+   {
+    "product_id": 1113331,
+    "rank": 3,
+    "is_gt": false,
+    "score": 0.7418
+   },
+   {
+    "product_id": 181745,
+    "rank": 4,
+    "is_gt": false,
+    "score": 0.7415
+   },
+   {
+    "product_id": 1348453,
+    "rank": 1,
+    "is_gt": false,
+    "score": 0.7432
+   },
+   {
+    "product_id": 3569926,
+    "rank": 56,
+    "is_gt": true,
+    "score": 0.6614
+   },
+   {
+    "product_id": 3155938,
+    "rank": 2,
+    "is_gt": false,
+    "score": 0.7427
+   },
+   {
+    "product_id": 4205887,
+    "rank": 5,
+    "is_gt": false,
+    "score": 0.7392
+   }
+  ]
+ },
+ {
+  "sketch_id": 3570369,
+  "sketch": "data/hand_sketch_targets/sketch_3570369.png",
+  "label": "단스탠드",
+  "gt_rank": 181,
+  "candidates": [
+   {
+    "product_id": 2732880,
+    "rank": 3,
+    "is_gt": false,
+    "score": 0.3936
+   },
+   {
+    "product_id": 2822339,
+    "rank": 1,
+    "is_gt": false,
+    "score": 0.4267
+   },
+   {
+    "product_id": 3570369,
+    "rank": 181,
+    "is_gt": true,
+    "score": 0.3119
+   },
+   {
+    "product_id": 947150,
+    "rank": 5,
+    "is_gt": false,
+    "score": 0.3911
+   },
+   {
+    "product_id": 3454591,
+    "rank": 4,
+    "is_gt": false,
+    "score": 0.392
+   },
+   {
+    "product_id": 2983092,
+    "rank": 2,
+    "is_gt": false,
+    "score": 0.3963
+   }
+  ]
+ },
+ {
+  "sketch_id": 3577447,
+  "sketch": "data/hand_sketch_targets/sketch_3577447.png",
+  "label": "단스탠드",
+  "gt_rank": 126,
+  "candidates": [
+   {
+    "product_id": 1089390,
+    "rank": 5,
+    "is_gt": false,
+    "score": 0.6473
+   },
+   {
+    "product_id": 3407830,
+    "rank": 1,
+    "is_gt": false,
+    "score": 0.6625
+   },
+   {
+    "product_id": 1348453,
+    "rank": 2,
+    "is_gt": false,
+    "score": 0.6589
+   },
+   {
+    "product_id": 4205887,
+    "rank": 3,
+    "is_gt": false,
+    "score": 0.6476
+   },
+   {
+    "product_id": 3577447,
+    "rank": 126,
+    "is_gt": true,
+    "score": 0.5398
+   },
+   {
+    "product_id": 181745,
+    "rank": 4,
+    "is_gt": false,
+    "score": 0.6474
+   }
+  ]
+ },
+ {
+  "sketch_id": 3606182,
+  "sketch": "data/hand_sketch_targets/sketch_3606182.png",
+  "label": "단스탠드",
+  "gt_rank": 5,
+  "candidates": [
+   {
+    "product_id": 1161906,
+    "rank": 2,
+    "is_gt": false,
+    "score": 0.5753
+   },
+   {
+    "product_id": 4082633,
+    "rank": 3,
+    "is_gt": false,
+    "score": 0.5554
+   },
+   {
+    "product_id": 3454134,
+    "rank": 4,
+    "is_gt": false,
+    "score": 0.5472
+   },
+   {
+    "product_id": 2993549,
+    "rank": 1,
+    "is_gt": false,
+    "score": 0.6138
+   },
+   {
+    "product_id": 3606182,
+    "rank": 5,
+    "is_gt": true,
+    "score": 0.5442
+   }
+  ]
+ },
+ {
+  "sketch_id": 36335,
+  "sketch": "data/hand_sketch_targets/sketch_36335.jpg",
+  "label": "단스탠드",
+  "gt_rank": 23,
+  "candidates": [
+   {
+    "product_id": 1428172,
+    "rank": 4,
+    "is_gt": false,
+    "score": 0.5468
+   },
+   {
+    "product_id": 1656006,
+    "rank": 5,
+    "is_gt": false,
+    "score": 0.5377
+   },
+   {
+    "product_id": 36330,
+    "rank": 3,
+    "is_gt": false,
+    "score": 0.551
+   },
+   {
+    "product_id": 3465113,
+    "rank": 2,
+    "is_gt": false,
+    "score": 0.5513
+   },
+   {
+    "product_id": 36335,
+    "rank": 23,
+    "is_gt": true,
+    "score": 0.5197
+   },
+   {
+    "product_id": 2957180,
+    "rank": 1,
+    "is_gt": false,
+    "score": 0.5752
+   }
+  ]
+ },
+ {
+  "sketch_id": 3649401,
+  "sketch": "data/hand_sketch_targets/sketch_3649401.jpg",
+  "label": "단스탠드",
+  "gt_rank": 1,
+  "candidates": [
+   {
+    "product_id": 2830307,
+    "rank": 4,
+    "is_gt": false,
+    "score": 0.4738
+   },
+   {
+    "product_id": 3649401,
+    "rank": 1,
+    "is_gt": true,
+    "score": 0.5255
+   },
+   {
+    "product_id": 1178893,
+    "rank": 5,
+    "is_gt": false,
+    "score": 0.464
+   },
+   {
+    "product_id": 3248250,
+    "rank": 3,
+    "is_gt": false,
+    "score": 0.4741
+   },
+   {
+    "product_id": 4005265,
+    "rank": 2,
+    "is_gt": false,
+    "score": 0.501
+   }
+  ]
+ },
+ {
+  "sketch_id": 3680366,
+  "sketch": "data/hand_sketch_targets/sketch_3680366.png",
+  "label": "단스탠드",
+  "gt_rank": 91,
+  "candidates": [
+   {
+    "product_id": 267959,
+    "rank": 2,
+    "is_gt": false,
+    "score": 0.6524
+   },
+   {
+    "product_id": 209933,
+    "rank": 5,
+    "is_gt": false,
+    "score": 0.6452
+   },
+   {
+    "product_id": 1348453,
+    "rank": 4,
+    "is_gt": false,
+    "score": 0.6483
+   },
+   {
+    "product_id": 978102,
+    "rank": 1,
+    "is_gt": false,
+    "score": 0.7113
+   },
+   {
+    "product_id": 2437601,
+    "rank": 3,
+    "is_gt": false,
+    "score": 0.6496
+   },
+   {
+    "product_id": 3680366,
+    "rank": 91,
+    "is_gt": true,
+    "score": 0.5599
+   }
+  ]
+ },
+ {
+  "sketch_id": 3698384,
+  "sketch": "data/hand_sketch_targets/sketch_3698384.png",
+  "label": "단스탠드",
+  "gt_rank": 1,
+  "candidates": [
+   {
+    "product_id": 3916159,
+    "rank": 3,
+    "is_gt": false,
+    "score": 0.601
+   },
+   {
+    "product_id": 3071511,
+    "rank": 2,
+    "is_gt": false,
+    "score": 0.602
+   },
+   {
+    "product_id": 2796183,
+    "rank": 4,
+    "is_gt": false,
+    "score": 0.5818
+   },
+   {
+    "product_id": 2911088,
+    "rank": 5,
+    "is_gt": false,
+    "score": 0.5817
+   },
+   {
+    "product_id": 3698384,
+    "rank": 1,
+    "is_gt": true,
+    "score": 0.6875
+   }
+  ]
+ },
+ {
+  "sketch_id": 3748793,
+  "sketch": "data/hand_sketch_targets/sketch_3748793.png",
+  "label": "단스탠드",
+  "gt_rank": 132,
+  "candidates": [
+   {
+    "product_id": 1658687,
+    "rank": 2,
+    "is_gt": false,
+    "score": 0.7056
+   },
+   {
+    "product_id": 3748793,
+    "rank": 132,
+    "is_gt": true,
+    "score": 0.5856
+   },
+   {
+    "product_id": 782486,
+    "rank": 3,
+    "is_gt": false,
+    "score": 0.7001
+   },
+   {
+    "product_id": 1300568,
+    "rank": 1,
+    "is_gt": false,
+    "score": 0.7177
+   },
+   {
+    "product_id": 36335,
+    "rank": 4,
+    "is_gt": false,
+    "score": 0.6915
+   },
+   {
+    "product_id": 3465113,
+    "rank": 5,
+    "is_gt": false,
+    "score": 0.6903
+   }
+  ]
+ },
+ {
+  "sketch_id": 3776698,
+  "sketch": "data/hand_sketch_targets/sketch_3776698.png",
+  "label": "단스탠드",
+  "gt_rank": 51,
+  "candidates": [
+   {
+    "product_id": 422681,
+    "rank": 4,
+    "is_gt": false,
+    "score": 0.6872
+   },
+   {
+    "product_id": 1659101,
+    "rank": 1,
+    "is_gt": false,
+    "score": 0.6988
+   },
+   {
+    "product_id": 1658687,
+    "rank": 3,
+    "is_gt": false,
+    "score": 0.6888
+   },
+   {
+    "product_id": 3776698,
+    "rank": 51,
+    "is_gt": true,
+    "score": 0.6221
+   },
+   {
+    "product_id": 1658700,
+    "rank": 5,
+    "is_gt": false,
+    "score": 0.6867
+   },
+   {
+    "product_id": 3465113,
+    "rank": 2,
+    "is_gt": false,
+    "score": 0.6986
+   }
+  ]
+ },
+ {
+  "sketch_id": 3788015,
+  "sketch": "data/hand_sketch_targets/sketch_3788015.png",
+  "label": "단스탠드",
+  "gt_rank": 1,
+  "candidates": [
+   {
+    "product_id": 3788015,
+    "rank": 1,
+    "is_gt": true,
+    "score": 0.4349
+   },
+   {
+    "product_id": 3372750,
+    "rank": 5,
+    "is_gt": false,
+    "score": 0.4004
+   },
+   {
+    "product_id": 3468252,
+    "rank": 2,
+    "is_gt": false,
+    "score": 0.4149
+   },
+   {
+    "product_id": 1396384,
+    "rank": 3,
+    "is_gt": false,
+    "score": 0.4084
+   },
+   {
+    "product_id": 2044636,
+    "rank": 4,
+    "is_gt": false,
+    "score": 0.4061
+   }
+  ]
+ },
+ {
+  "sketch_id": 3893874,
+  "sketch": "data/hand_sketch_targets/sketch_3893874.png",
+  "label": "단스탠드",
+  "gt_rank": 17,
+  "candidates": [
+   {
+    "product_id": 3091153,
+    "rank": 5,
+    "is_gt": false,
+    "score": 0.5821
+   },
+   {
+    "product_id": 2796183,
+    "rank": 4,
+    "is_gt": false,
+    "score": 0.5902
+   },
+   {
+    "product_id": 3893874,
+    "rank": 17,
+    "is_gt": true,
+    "score": 0.5534
+   },
+   {
+    "product_id": 3698384,
+    "rank": 1,
+    "is_gt": false,
+    "score": 0.6292
+   },
+   {
+    "product_id": 2830912,
+    "rank": 3,
+    "is_gt": false,
+    "score": 0.593
+   },
+   {
+    "product_id": 3071511,
+    "rank": 2,
+    "is_gt": false,
+    "score": 0.5986
+   }
+  ]
+ },
+ {
+  "sketch_id": 3983847,
+  "sketch": "data/hand_sketch_targets/sketch_3983847.png",
+  "label": "단스탠드",
+  "gt_rank": 1,
+  "candidates": [
+   {
+    "product_id": 2830912,
+    "rank": 4,
+    "is_gt": false,
+    "score": 0.5758
+   },
+   {
+    "product_id": 3983847,
+    "rank": 1,
+    "is_gt": true,
+    "score": 0.6182
+   },
+   {
+    "product_id": 2911088,
+    "rank": 5,
+    "is_gt": false,
+    "score": 0.5691
+   },
+   {
+    "product_id": 2796183,
+    "rank": 3,
+    "is_gt": false,
+    "score": 0.5806
+   },
+   {
+    "product_id": 3071511,
+    "rank": 2,
+    "is_gt": false,
+    "score": 0.6161
+   }
+  ]
+ },
+ {
+  "sketch_id": 3989489,
+  "sketch": "data/hand_sketch_targets/sketch_3989489.png",
+  "label": "단스탠드",
+  "gt_rank": 45,
+  "candidates": [
+   {
+    "product_id": 1658687,
+    "rank": 4,
+    "is_gt": false,
+    "score": 0.7082
+   },
+   {
+    "product_id": 3989489,
+    "rank": 45,
+    "is_gt": true,
+    "score": 0.6461
+   },
+   {
+    "product_id": 1658700,
+    "rank": 2,
+    "is_gt": false,
+    "score": 0.7145
+   },
+   {
+    "product_id": 3465113,
+    "rank": 1,
+    "is_gt": false,
+    "score": 0.7153
+   },
+   {
+    "product_id": 1964051,
+    "rank": 5,
+    "is_gt": false,
+    "score": 0.7022
+   },
+   {
+    "product_id": 1069223,
+    "rank": 3,
+    "is_gt": false,
+    "score": 0.7125
+   }
+  ]
+ },
+ {
+  "sketch_id": 400237,
+  "sketch": "data/hand_sketch_targets/sketch_400237.png",
+  "label": "단스탠드",
+  "gt_rank": 62,
+  "candidates": [
+   {
+    "product_id": 400237,
+    "rank": 62,
+    "is_gt": true,
+    "score": 0.572
+   },
+   {
+    "product_id": 10915,
+    "rank": 1,
+    "is_gt": false,
+    "score": 0.6813
+   },
+   {
+    "product_id": 303875,
+    "rank": 5,
+    "is_gt": false,
+    "score": 0.6384
+   },
+   {
+    "product_id": 1658687,
+    "rank": 2,
+    "is_gt": false,
+    "score": 0.6726
+   },
+   {
+    "product_id": 914736,
+    "rank": 3,
+    "is_gt": false,
+    "score": 0.6407
+   },
+   {
+    "product_id": 3203910,
+    "rank": 4,
+    "is_gt": false,
+    "score": 0.6397
+   }
+  ]
+ },
+ {
+  "sketch_id": 4005265,
+  "sketch": "data/hand_sketch_targets/sketch_4005265.png",
+  "label": "단스탠드",
+  "gt_rank": 1,
+  "candidates": [
+   {
+    "product_id": 3649401,
+    "rank": 4,
+    "is_gt": false,
+    "score": 0.5274
+   },
+   {
+    "product_id": 3698384,
+    "rank": 2,
+    "is_gt": false,
+    "score": 0.5455
+   },
+   {
+    "product_id": 4005265,
+    "rank": 1,
+    "is_gt": true,
+    "score": 0.6045
+   },
+   {
+    "product_id": 2831656,
+    "rank": 5,
+    "is_gt": false,
+    "score": 0.523
+   },
+   {
+    "product_id": 3636751,
+    "rank": 3,
+    "is_gt": false,
+    "score": 0.544
+   }
+  ]
+ },
+ {
+  "sketch_id": 4058439,
+  "sketch": "data/hand_sketch_targets/sketch_4058439.png",
+  "label": "단스탠드",
+  "gt_rank": 38,
+  "candidates": [
+   {
+    "product_id": 2982930,
+    "rank": 2,
+    "is_gt": false,
+    "score": 0.5321
+   },
+   {
+    "product_id": 2796183,
+    "rank": 5,
+    "is_gt": false,
+    "score": 0.5237
+   },
+   {
+    "product_id": 3421722,
+    "rank": 1,
+    "is_gt": false,
+    "score": 0.5334
+   },
+   {
+    "product_id": 4058439,
+    "rank": 38,
+    "is_gt": true,
+    "score": 0.4678
+   },
+   {
+    "product_id": 2830912,
+    "rank": 4,
+    "is_gt": false,
+    "score": 0.5238
+   },
+   {
+    "product_id": 2278041,
+    "rank": 3,
+    "is_gt": false,
+    "score": 0.5301
+   }
+  ]
+ },
+ {
+  "sketch_id": 4068480,
+  "sketch": "data/hand_sketch_targets/sketch_4068480.png",
+  "label": "단스탠드",
+  "gt_rank": 976,
+  "candidates": [
+   {
+    "product_id": 422680,
+    "rank": 4,
+    "is_gt": false,
+    "score": 0.5237
+   },
+   {
+    "product_id": 359180,
+    "rank": 1,
+    "is_gt": false,
+    "score": 0.5523
+   },
+   {
+    "product_id": 3111695,
+    "rank": 2,
+    "is_gt": false,
+    "score": 0.542
+   },
+   {
+    "product_id": 4068480,
+    "rank": 976,
+    "is_gt": true,
+    "score": 0.3702
+   },
+   {
+    "product_id": 3450956,
+    "rank": 5,
+    "is_gt": false,
+    "score": 0.5202
+   },
+   {
+    "product_id": 330597,
+    "rank": 3,
+    "is_gt": false,
+    "score": 0.5304
+   }
+  ]
+ },
+ {
+  "sketch_id": 4068809,
+  "sketch": "data/hand_sketch_targets/sketch_4068809.png",
+  "label": "단스탠드",
+  "gt_rank": 1,
+  "candidates": [
+   {
+    "product_id": 3912135,
+    "rank": 3,
+    "is_gt": false,
+    "score": 0.479
+   },
+   {
+    "product_id": 4068809,
+    "rank": 1,
+    "is_gt": true,
+    "score": 0.6538
+   },
+   {
+    "product_id": 3169566,
+    "rank": 4,
+    "is_gt": false,
+    "score": 0.4555
+   },
+   {
+    "product_id": 3092239,
+    "rank": 5,
+    "is_gt": false,
+    "score": 0.4528
+   },
+   {
+    "product_id": 3765194,
+    "rank": 2,
+    "is_gt": false,
+    "score": 0.4855
+   }
+  ]
+ },
+ {
+  "sketch_id": 4133091,
+  "sketch": "data/hand_sketch_targets/sketch_4133091.png",
+  "label": "단스탠드",
+  "gt_rank": 12,
+  "candidates": [
+   {
+    "product_id": 4133091,
+    "rank": 12,
+    "is_gt": true,
+    "score": 0.5282
+   },
+   {
+    "product_id": 4082633,
+    "rank": 2,
+    "is_gt": false,
+    "score": 0.5598
+   },
+   {
+    "product_id": 4028011,
+    "rank": 4,
+    "is_gt": false,
+    "score": 0.547
+   },
+   {
+    "product_id": 2993549,
+    "rank": 1,
+    "is_gt": false,
+    "score": 0.5634
+   },
+   {
+    "product_id": 3454134,
+    "rank": 3,
+    "is_gt": false,
+    "score": 0.5475
+   },
+   {
+    "product_id": 3771147,
+    "rank": 5,
+    "is_gt": false,
+    "score": 0.5469
+   }
+  ]
+ },
+ {
+  "sketch_id": 4136115,
+  "sketch": "data/hand_sketch_targets/sketch_4136115.png",
+  "label": "단스탠드",
+  "gt_rank": 42,
+  "candidates": [
+   {
+    "product_id": 3649401,
+    "rank": 1,
+    "is_gt": false,
+    "score": 0.4887
+   },
+   {
+    "product_id": 4136115,
+    "rank": 42,
+    "is_gt": true,
+    "score": 0.3476
+   },
+   {
+    "product_id": 4005265,
+    "rank": 3,
+    "is_gt": false,
+    "score": 0.4684
+   },
+   {
+    "product_id": 3711053,
+    "rank": 5,
+    "is_gt": false,
+    "score": 0.4236
+   },
+   {
+    "product_id": 3557548,
+    "rank": 4,
+    "is_gt": false,
+    "score": 0.4347
+   },
+   {
+    "product_id": 1178893,
+    "rank": 2,
+    "is_gt": false,
+    "score": 0.4721
+   }
+  ]
+ },
+ {
+  "sketch_id": 422680,
+  "sketch": "data/hand_sketch_targets/sketch_422680.png",
+  "label": "단스탠드",
+  "gt_rank": 1,
+  "candidates": [
+   {
+    "product_id": 303873,
+    "rank": 2,
+    "is_gt": false,
+    "score": 0.7235
+   },
+   {
+    "product_id": 422680,
+    "rank": 1,
+    "is_gt": true,
+    "score": 0.7459
+   },
+   {
+    "product_id": 303875,
+    "rank": 4,
+    "is_gt": false,
+    "score": 0.7124
+   },
+   {
+    "product_id": 2090642,
+    "rank": 5,
+    "is_gt": false,
+    "score": 0.7112
+   },
+   {
+    "product_id": 782486,
+    "rank": 3,
+    "is_gt": false,
+    "score": 0.7201
+   }
+  ]
+ },
+ {
+  "sketch_id": 422761,
+  "sketch": "data/hand_sketch_targets/sketch_422761.png",
+  "label": "단스탠드",
+  "gt_rank": 385,
+  "candidates": [
+   {
+    "product_id": 3024145,
+    "rank": 2,
+    "is_gt": false,
+    "score": 0.6379
+   },
+   {
+    "product_id": 2051088,
+    "rank": 1,
+    "is_gt": false,
+    "score": 0.6463
+   },
+   {
+    "product_id": 946003,
+    "rank": 5,
+    "is_gt": false,
+    "score": 0.6114
+   },
+   {
+    "product_id": 422754,
+    "rank": 4,
+    "is_gt": false,
+    "score": 0.612
+   },
+   {
+    "product_id": 422761,
+    "rank": 385,
+    "is_gt": true,
+    "score": 0.461
+   },
+   {
+    "product_id": 3203910,
+    "rank": 3,
+    "is_gt": false,
+    "score": 0.6362
+   }
+  ]
+ },
+ {
+  "sketch_id": 48222,
+  "sketch": "data/hand_sketch_targets/sketch_48222.jpg",
+  "label": "단스탠드",
+  "gt_rank": 81,
+  "candidates": [
+   {
+    "product_id": 914736,
+    "rank": 1,
+    "is_gt": false,
+    "score": 0.6312
+   },
+   {
+    "product_id": 609082,
+    "rank": 5,
+    "is_gt": false,
+    "score": 0.6067
+   },
+   {
+    "product_id": 1658687,
+    "rank": 3,
+    "is_gt": false,
+    "score": 0.6129
+   },
+   {
+    "product_id": 1300568,
+    "rank": 2,
+    "is_gt": false,
+    "score": 0.6169
+   },
+   {
+    "product_id": 48222,
+    "rank": 81,
+    "is_gt": true,
+    "score": 0.5518
+   },
+   {
+    "product_id": 36335,
+    "rank": 4,
+    "is_gt": false,
+    "score": 0.6094
+   }
+  ]
+ },
+ {
+  "sketch_id": 48222,
+  "sketch": "data/hand_sketch_targets/sketch_48222.png",
+  "label": "단스탠드",
+  "gt_rank": 76,
+  "candidates": [
+   {
+    "product_id": 1658687,
+    "rank": 1,
+    "is_gt": false,
+    "score": 0.6885
+   },
+   {
+    "product_id": 36335,
+    "rank": 5,
+    "is_gt": false,
+    "score": 0.6692
+   },
+   {
+    "product_id": 1300568,
+    "rank": 3,
+    "is_gt": false,
+    "score": 0.6787
+   },
+   {
+    "product_id": 782486,
+    "rank": 2,
+    "is_gt": false,
+    "score": 0.6795
+   },
+   {
+    "product_id": 48222,
+    "rank": 76,
+    "is_gt": true,
+    "score": 0.6004
+   },
+   {
+    "product_id": 10915,
+    "rank": 4,
+    "is_gt": false,
+    "score": 0.6711
+   }
+  ]
+ },
+ {
+  "sketch_id": 49265,
+  "sketch": "data/hand_sketch_targets/sketch_49265.png",
+  "label": "단스탠드",
+  "gt_rank": 8,
+  "candidates": [
+   {
+    "product_id": 2964930,
+    "rank": 2,
+    "is_gt": false,
+    "score": 0.441
+   },
+   {
+    "product_id": 116579,
+    "rank": 5,
+    "is_gt": false,
+    "score": 0.4091
+   },
+   {
+    "product_id": 3136558,
+    "rank": 3,
+    "is_gt": false,
+    "score": 0.4348
+   },
+   {
+    "product_id": 4088513,
+    "rank": 4,
+    "is_gt": false,
+    "score": 0.4106
+   },
+   {
+    "product_id": 3136551,
+    "rank": 1,
+    "is_gt": false,
+    "score": 0.4469
+   },
+   {
+    "product_id": 49265,
+    "rank": 8,
+    "is_gt": true,
+    "score": 0.3891
+   }
+  ]
+ },
+ {
+  "sketch_id": 49342,
+  "sketch": "data/hand_sketch_targets/sketch_49342.jpg",
+  "label": "단스탠드",
+  "gt_rank": 114,
+  "candidates": [
+   {
+    "product_id": 1652838,
+    "rank": 3,
+    "is_gt": false,
+    "score": 0.4357
+   },
+   {
+    "product_id": 3450970,
+    "rank": 1,
+    "is_gt": false,
+    "score": 0.4556
+   },
+   {
+    "product_id": 49342,
+    "rank": 114,
+    "is_gt": true,
+    "score": 0.3479
+   },
+   {
+    "product_id": 3835337,
+    "rank": 5,
+    "is_gt": false,
+    "score": 0.4317
+   },
+   {
+    "product_id": 3372750,
+    "rank": 2,
+    "is_gt": false,
+    "score": 0.4545
+   },
+   {
+    "product_id": 3071511,
+    "rank": 4,
+    "is_gt": false,
+    "score": 0.432
+   }
+  ]
+ },
+ {
+  "sketch_id": 49346,
+  "sketch": "data/hand_sketch_targets/sketch_49346.jpg",
+  "label": "단스탠드",
+  "gt_rank": 56,
+  "candidates": [
+   {
+    "product_id": 116573,
+    "rank": 1,
+    "is_gt": false,
+    "score": 0.3825
+   },
+   {
+    "product_id": 3569168,
+    "rank": 4,
+    "is_gt": false,
+    "score": 0.3595
+   },
+   {
+    "product_id": 2822339,
+    "rank": 3,
+    "is_gt": false,
+    "score": 0.36
+   },
+   {
+    "product_id": 49346,
+    "rank": 56,
+    "is_gt": true,
+    "score": 0.3033
+   },
+   {
+    "product_id": 3455382,
+    "rank": 2,
+    "is_gt": false,
+    "score": 0.361
+   },
+   {
+    "product_id": 2957180,
+    "rank": 5,
+    "is_gt": false,
+    "score": 0.3582
+   }
+  ]
+ },
+ {
+  "sketch_id": 49375,
+  "sketch": "data/hand_sketch_targets/sketch_49375.jpg",
+  "label": "단스탠드",
+  "gt_rank": 932,
+  "candidates": [
+   {
+    "product_id": 782486,
+    "rank": 5,
+    "is_gt": false,
+    "score": 0.5699
+   },
+   {
+    "product_id": 49375,
+    "rank": 932,
+    "is_gt": true,
+    "score": 0.3777
+   },
+   {
+    "product_id": 1300568,
+    "rank": 1,
+    "is_gt": false,
+    "score": 0.5836
+   },
+   {
+    "product_id": 2051088,
+    "rank": 2,
+    "is_gt": false,
+    "score": 0.5811
+   },
+   {
+    "product_id": 3465113,
+    "rank": 4,
+    "is_gt": false,
+    "score": 0.5724
+   },
+   {
+    "product_id": 1652104,
+    "rank": 3,
+    "is_gt": false,
+    "score": 0.5798
+   }
+  ]
+ },
+ {
+  "sketch_id": 507698,
+  "sketch": "data/hand_sketch_targets/sketch_507698.png",
+  "label": "단스탠드",
+  "gt_rank": 21,
+  "candidates": [
+   {
+    "product_id": 303873,
+    "rank": 4,
+    "is_gt": false,
+    "score": 0.6943
+   },
+   {
+    "product_id": 507699,
+    "rank": 3,
+    "is_gt": false,
+    "score": 0.6963
+   },
+   {
+    "product_id": 995670,
+    "rank": 5,
+    "is_gt": false,
+    "score": 0.6784
+   },
+   {
+    "product_id": 507698,
+    "rank": 21,
+    "is_gt": true,
+    "score": 0.6298
+   },
+   {
+    "product_id": 303875,
+    "rank": 1,
+    "is_gt": false,
+    "score": 0.7127
+   },
+   {
+    "product_id": 573792,
+    "rank": 2,
+    "is_gt": false,
+    "score": 0.698
+   }
+  ]
+ },
+ {
+  "sketch_id": 58255,
+  "sketch": "data/hand_sketch_targets/sketch_58255.png",
+  "label": "단스탠드",
+  "gt_rank": 1,
+  "candidates": [
+   {
+    "product_id": 3624558,
+    "rank": 5,
+    "is_gt": false,
+    "score": 0.3902
+   },
+   {
+    "product_id": 2252429,
+    "rank": 2,
+    "is_gt": false,
+    "score": 0.4152
+   },
+   {
+    "product_id": 3530950,
+    "rank": 3,
+    "is_gt": false,
+    "score": 0.4076
+   },
+   {
+    "product_id": 2165491,
+    "rank": 4,
+    "is_gt": false,
+    "score": 0.3949
+   },
+   {
+    "product_id": 58255,
+    "rank": 1,
+    "is_gt": true,
+    "score": 0.4154
+   }
+  ]
+ },
+ {
+  "sketch_id": 59795,
+  "sketch": "data/hand_sketch_targets/sketch_59795.png",
+  "label": "단스탠드",
+  "gt_rank": 6,
+  "candidates": [
+   {
+    "product_id": 2586958,
+    "rank": 3,
+    "is_gt": false,
+    "score": 0.5429
+   },
+   {
+    "product_id": 2582486,
+    "rank": 4,
+    "is_gt": false,
+    "score": 0.5394
+   },
+   {
+    "product_id": 2586949,
+    "rank": 5,
+    "is_gt": false,
+    "score": 0.5372
+   },
+   {
+    "product_id": 59795,
+    "rank": 6,
+    "is_gt": true,
+    "score": 0.5287
+   },
+   {
+    "product_id": 3082315,
+    "rank": 1,
+    "is_gt": false,
+    "score": 0.6003
+   },
+   {
+    "product_id": 1816506,
+    "rank": 2,
+    "is_gt": false,
+    "score": 0.5615
+   }
+  ]
+ },
+ {
+  "sketch_id": 600093,
+  "sketch": "data/hand_sketch_targets/sketch_600093.png",
+  "label": "단스탠드",
+  "gt_rank": 46,
+  "candidates": [
+   {
+    "product_id": 995670,
+    "rank": 3,
+    "is_gt": false,
+    "score": 0.6362
+   },
+   {
+    "product_id": 303873,
+    "rank": 2,
+    "is_gt": false,
+    "score": 0.662
+   },
+   {
+    "product_id": 448807,
+    "rank": 5,
+    "is_gt": false,
+    "score": 0.6285
+   },
+   {
+    "product_id": 600093,
+    "rank": 46,
+    "is_gt": true,
+    "score": 0.5197
+   },
+   {
+    "product_id": 303875,
+    "rank": 4,
+    "is_gt": false,
+    "score": 0.6306
+   },
+   {
+    "product_id": 2899881,
+    "rank": 1,
+    "is_gt": false,
+    "score": 0.6629
+   }
+  ]
+ },
+ {
+  "sketch_id": 666711,
+  "sketch": "data/hand_sketch_targets/sketch_666711.png",
+  "label": "단스탠드",
+  "gt_rank": 17,
+  "candidates": [
+   {
+    "product_id": 303875,
+    "rank": 1,
+    "is_gt": false,
+    "score": 0.6999
+   },
+   {
+    "product_id": 782486,
+    "rank": 4,
+    "is_gt": false,
+    "score": 0.6922
+   },
+   {
+    "product_id": 507699,
+    "rank": 3,
+    "is_gt": false,
+    "score": 0.6957
+   },
+   {
+    "product_id": 666711,
+    "rank": 17,
+    "is_gt": true,
+    "score": 0.665
+   },
+   {
+    "product_id": 507702,
+    "rank": 5,
+    "is_gt": false,
+    "score": 0.6844
+   },
+   {
+    "product_id": 573792,
+    "rank": 2,
+    "is_gt": false,
+    "score": 0.6981
+   }
+  ]
+ },
+ {
+  "sketch_id": 744742,
+  "sketch": "data/hand_sketch_targets/sketch_744742.png",
+  "label": "단스탠드",
+  "gt_rank": 556,
+  "candidates": [
+   {
+    "product_id": 422754,
+    "rank": 3,
+    "is_gt": false,
+    "score": 0.6169
+   },
+   {
+    "product_id": 2051088,
+    "rank": 2,
+    "is_gt": false,
+    "score": 0.6248
+   },
+   {
+    "product_id": 744742,
+    "rank": 556,
+    "is_gt": true,
+    "score": 0.4371
+   },
+   {
+    "product_id": 3203910,
+    "rank": 4,
+    "is_gt": false,
+    "score": 0.6086
+   },
+   {
+    "product_id": 3024145,
+    "rank": 1,
+    "is_gt": false,
+    "score": 0.6254
+   },
+   {
+    "product_id": 2233150,
+    "rank": 5,
+    "is_gt": false,
+    "score": 0.6026
+   }
+  ]
+ },
+ {
+  "sketch_id": 794893,
+  "sketch": "data/hand_sketch_targets/sketch_794893.png",
+  "label": "단스탠드",
+  "gt_rank": 27,
+  "candidates": [
+   {
+    "product_id": 1014315,
+    "rank": 4,
+    "is_gt": false,
+    "score": 0.6302
+   },
+   {
+    "product_id": 1658687,
+    "rank": 5,
+    "is_gt": false,
+    "score": 0.6235
+   },
+   {
+    "product_id": 794893,
+    "rank": 27,
+    "is_gt": true,
+    "score": 0.5959
+   },
+   {
+    "product_id": 914736,
+    "rank": 3,
+    "is_gt": false,
+    "score": 0.6306
+   },
+   {
+    "product_id": 2982810,
+    "rank": 2,
+    "is_gt": false,
+    "score": 0.6317
+   },
+   {
+    "product_id": 507702,
+    "rank": 1,
+    "is_gt": false,
+    "score": 0.6393
+   }
+  ]
+ },
+ {
+  "sketch_id": 899001,
+  "sketch": "data/hand_sketch_targets/sketch_899001.png",
+  "label": "단스탠드",
+  "gt_rank": 2,
+  "candidates": [
+   {
+    "product_id": 899001,
+    "rank": 2,
+    "is_gt": true,
+    "score": 0.6326
+   },
+   {
+    "product_id": 899002,
+    "rank": 1,
+    "is_gt": false,
+    "score": 0.6336
+   },
+   {
+    "product_id": 1403614,
+    "rank": 5,
+    "is_gt": false,
+    "score": 0.595
+   },
+   {
+    "product_id": 1659096,
+    "rank": 4,
+    "is_gt": false,
+    "score": 0.6014
+   },
+   {
+    "product_id": 2932159,
+    "rank": 3,
+    "is_gt": false,
+    "score": 0.6135
+   }
+  ]
+ },
+ {
+  "sketch_id": 911989,
+  "sketch": "data/hand_sketch_targets/sketch_911989.png",
+  "label": "단스탠드",
+  "gt_rank": 15,
+  "candidates": [
+   {
+    "product_id": 2613724,
+    "rank": 1,
+    "is_gt": false,
+    "score": 0.7107
+   },
+   {
+    "product_id": 911989,
+    "rank": 15,
+    "is_gt": true,
+    "score": 0.6505
+   },
+   {
+    "product_id": 1089390,
+    "rank": 5,
+    "is_gt": false,
+    "score": 0.665
+   },
+   {
+    "product_id": 3407830,
+    "rank": 2,
+    "is_gt": false,
+    "score": 0.6695
+   },
+   {
+    "product_id": 433163,
+    "rank": 3,
+    "is_gt": false,
+    "score": 0.6682
+   },
+   {
+    "product_id": 13178,
+    "rank": 4,
+    "is_gt": false,
+    "score": 0.6678
+   }
+  ]
+ },
+ {
+  "sketch_id": 915232,
+  "sketch": "data/hand_sketch_targets/sketch_915232.png",
+  "label": "단스탠드",
+  "gt_rank": 314,
+  "candidates": [
+   {
+    "product_id": 915232,
+    "rank": 314,
+    "is_gt": true,
+    "score": 0.4913
+   },
+   {
+    "product_id": 1658687,
+    "rank": 3,
+    "is_gt": false,
+    "score": 0.6275
+   },
+   {
+    "product_id": 1659101,
+    "rank": 1,
+    "is_gt": false,
+    "score": 0.6421
+   },
+   {
+    "product_id": 1069223,
+    "rank": 5,
+    "is_gt": false,
+    "score": 0.6112
+   },
+   {
+    "product_id": 36334,
+    "rank": 4,
+    "is_gt": false,
+    "score": 0.6134
+   },
+   {
+    "product_id": 422681,
+    "rank": 2,
+    "is_gt": false,
+    "score": 0.6287
+   }
+  ]
+ },
+ {
+  "sketch_id": 941933,
+  "sketch": "data/hand_sketch_targets/sketch_941933.png",
+  "label": "단스탠드",
+  "gt_rank": 36,
+  "candidates": [
+   {
+    "product_id": 941933,
+    "rank": 36,
+    "is_gt": true,
+    "score": 0.6681
+   },
+   {
+    "product_id": 4082280,
+    "rank": 5,
+    "is_gt": false,
+    "score": 0.7285
+   },
+   {
+    "product_id": 2051088,
+    "rank": 4,
+    "is_gt": false,
+    "score": 0.737
+   },
+   {
+    "product_id": 1658687,
+    "rank": 3,
+    "is_gt": false,
+    "score": 0.7414
+   },
+   {
+    "product_id": 1069223,
+    "rank": 2,
+    "is_gt": false,
+    "score": 0.7432
+   },
+   {
+    "product_id": 3465113,
+    "rank": 1,
+    "is_gt": false,
+    "score": 0.7495
+   }
+  ]
+ },
+ {
+  "sketch_id": 946003,
+  "sketch": "data/hand_sketch_targets/sketch_946003.png",
+  "label": "단스탠드",
+  "gt_rank": 2,
+  "candidates": [
+   {
+    "product_id": 3024145,
+    "rank": 4,
+    "is_gt": false,
+    "score": 0.6458
+   },
+   {
+    "product_id": 3465113,
+    "rank": 5,
+    "is_gt": false,
+    "score": 0.6437
+   },
+   {
+    "product_id": 946003,
+    "rank": 2,
+    "is_gt": true,
+    "score": 0.655
+   },
+   {
+    "product_id": 2051088,
+    "rank": 1,
+    "is_gt": false,
+    "score": 0.6555
+   },
+   {
+    "product_id": 3203910,
+    "rank": 3,
+    "is_gt": false,
+    "score": 0.6497
+   }
+  ]
+ }
+]
