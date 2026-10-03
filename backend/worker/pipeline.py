@@ -3,9 +3,12 @@
 임베딩 계산 자체는 analysis/pipeline.py(검증된 오프라인 실험 코드)를 그대로 재사용하고,
 여기서는 그 임베딩을 Postgres(pgvector)에 넣고 빼는 부분만 담당한다.
 
-카탈로그가 6074개 규모에서 CLIP 임베딩 공간이 압축돼있다는 게(HANDOFF.md §10-2) 이미
-알려진 한계라, 속성 필터(비율)로 후보를 먼저 좁히는 절차는 analysis/pipeline.py의
-_filter_with_widening과 동일한 정책(widen_policy=last_step_exception)을 SQL로 재현한다.
+검색은 비율 속성 필터 없이 카탈로그 전체(카테고리를 고르면 그 안)를 CLIP+DINOv3 점수로 랭킹한다.
+analysis/pipeline.py의 DEFAULT_USE_ATTRIBUTE_FILTER=False와 같은 결정 -- 근거는 그쪽 주석 참고
+(스탠드 분석에서 필터가 Top-10을 -4.5%p 깎았음). 게다가 여기선 상품 비율(원본사진)과 쿼리
+비율(정규화한 손그림)을 서로 다른 입력으로 계산하고 있어서 필터가 더 부정확했다.
+필터 SQL(_pick_ratio_band, analysis의 widen_policy=last_step_exception 이식)은 USE_RATIO_FILTER로
+다시 켤 수 있게 남겨두고, products.ratio 컬럼도 계속 채운다.
 """
 
 import io
@@ -17,6 +20,7 @@ WIDEN_STEPS = (0.2, 0.35, 0.6, 1.0)
 MIN_CANDIDATES = 15
 CLIP_WEIGHT = 0.3
 DINO_WEIGHT = 0.7
+USE_RATIO_FILTER = False  # 위 모듈 docstring 참고
 
 
 async def _count_candidates(conn: asyncpg.Connection, q_ratio: float, tol: float, patterns) -> int:
@@ -48,7 +52,8 @@ async def _pick_ratio_band(conn: asyncpg.Connection, q_ratio: float, patterns=No
 async def search(conn: asyncpg.Connection, q_clip: str, q_dino: str, q_ratio: float, k: int = 10,
                  patterns: list[str] | None = None):
     """CLIP+DINOv3 앙상블(0.3:0.7)로 재랭킹된 상위 k개 상품 반환. patterns 주면 그 카테고리 안에서만."""
-    lo, hi = await _pick_ratio_band(conn, q_ratio, patterns)
+    # 필터를 끄면 None을 넘겨 비율 조건 자체를 건너뜀(ratio가 null인 상품도 후보에 포함)
+    lo, hi = await _pick_ratio_band(conn, q_ratio, patterns) if USE_RATIO_FILTER else (None, None)
     rows = await conn.fetch(
         """
         select id, name, price::float8 as price, storage_path,  -- numeric->Decimal은 json 직렬화 안 됨
@@ -56,7 +61,7 @@ async def search(conn: asyncpg.Connection, q_clip: str, q_dino: str, q_ratio: fl
                (1 - (embedding_dino <=> $2)) as dino_sim,
                ($3 * (1 - (embedding_clip <=> $1))) + ($4 * (1 - (embedding_dino <=> $2))) as score
         from products
-        where status = 'active' and ratio between $5 and $6
+        where status = 'active' and ($5::float8 is null or ratio between $5 and $6::float8)
           and ($8::text[] is null or name like any($8::text[]))
         order by score desc
         limit $7

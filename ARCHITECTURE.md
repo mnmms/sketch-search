@@ -39,8 +39,8 @@ job_type 구분자로 하나의 큐/워커 풀을 두 플로우가 공유.
 
 ### 3. Inference Worker
 - **Model Loader**: PiDiNet + CLIP + DINOv3, filelock으로 동시 다운로드 안전 처리
-- **sketch_search 파이프라인**: 스케치 정규화 → 속성 필터(비율, 자동 완화) → CLIP(0.3, 스케치화된 카탈로그) + DINOv3(0.7, 원본사진 카탈로그) 앙상블 재랭킹
-- **product_ingest 파이프라인**: 비율 계산 → CLIP+DINOv3 임베딩(DINOv3는 원본사진 그대로 사용) → `products` UPDATE(`status`: processing → active)
+- **sketch_search 파이프라인**: 스케치 정규화 → (카테고리를 고르면 그 안에서) CLIP(0.3, 스케치화된 카탈로그) + DINOv3(0.7, 원본사진 카탈로그) 앙상블 랭킹. 비율 속성 필터는 2026-10-03부터 기본 꺼짐(`backend/worker/pipeline.py`의 `USE_RATIO_FILTER`)
+- **product_ingest 파이프라인**: 비율 계산(현재 검색엔 안 쓰지만 컬럼은 계속 채움) → CLIP+DINOv3 임베딩(DINOv3는 원본사진 그대로 사용) → `products` UPDATE(`status`: processing → active)
 
 ### 4. Supabase 스키마
 
@@ -98,7 +98,7 @@ Realtime 없이 클라이언트 폴링(`GET /jobs/{id}`)만 사용.
 | CLIP (ViT-B/32) | 의미 기반 임베딩 | Radford et al., ICML 2021, [arXiv:2103.00020](https://arxiv.org/abs/2103.00020) |
 | DINOv3 (ViT-L/16) | 형태/기하 기반 임베딩 (CLIP 보완) | Siméoni et al., Meta AI 2025, [arXiv:2508.10104](https://arxiv.org/abs/2508.10104) |
 
-최종 채택: 속성 필터(비율, 자동 완화) + **CLIP:DINOv3 = 0.3:0.7 앙상블**. DINOv3 쪽 카탈로그
+최종 채택: **CLIP:DINOv3 = 0.3:0.7 앙상블** (비율 속성 필터는 2026-10-03에 기본 꺼짐 -- 스탠드 손그림 224개 분석에서 필터가 Top-10을 4.5%p 깎았음, [`EXPERIMENTS.md`](EXPERIMENTS.md) 19단계). DINOv3 쪽 카탈로그
 임베딩은 CLIP과 달리 PiDiNet 스케치화를 거치지 않은 원본사진 그대로 사용(실측상 스케치화하면
 오히려 성능이 떨어짐). 처음엔 DINOv2를 썼었는데(2026-09-17까지) DINOv3로 교체 재검증해서
 Top-5/10이 대략 2배 개선됨(2026-09-18).
@@ -119,7 +119,7 @@ Top-5/10이 대략 2배 개선됨(2026-09-18).
 
 ## 알려진 한계
 
-- 속성 필터 조기종료 로직: `widen_policy="last_step_exception"` 적용으로 마지막 widen 단계에서 우연히 조건 충족돼 폴백 못 하는 케이스는 해결(Top-10 64.7%→70.6%). 단, 좁은 tol에서 무관한 후보가 먼저 채워져 조기종료하는 반대 케이스(1964051)는 필터 정책만으론 전체 성능 훼손 없이 못 고침 — 미해결로 남음
+- (필터를 끄면서 아래 두 항목은 현재 검색 경로에선 해당 없음, 필터를 다시 켤 때 참고) 속성 필터 조기종료 로직: `widen_policy="last_step_exception"` 적용으로 마지막 widen 단계에서 우연히 조건 충족돼 폴백 못 하는 케이스는 해결(Top-10 64.7%→70.6%). 단, 좁은 tol에서 무관한 후보가 먼저 채워져 조기종료하는 반대 케이스(1964051)는 필터 정책만으론 전체 성능 훼손 없이 못 고침 — 미해결로 남음
 - 합성 이미지(마케팅 비교샷) 비율 계산 오류 (미해결, 문서화만)
 - CLIP 임베딩이 카탈로그 내에서 압축됨(유사도 0.81~0.95) — 세밀 구분 약함
 - `feature/more-data` 690개 카탈로그에 배지 이미지 크롤러 버그 재발 (66/690)

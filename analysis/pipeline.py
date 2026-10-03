@@ -58,6 +58,13 @@ WIDEN_STEPS = (0.2, 0.35, 0.6, 1.0)  # 순서대로 시도, 그래도 부족하�
 # 멈추는 조건으로 안 침" 특성상 스텝 추가가 무필터 폴백 대신 진짜 필터링을 발동시켜버림.
 WIDE_TOL_STEPS = (0.2, 0.35, 0.6, 1.0, 1.5, 2.0)
 WIDE_TOL_CATEGORIES = {"단스탠드"}
+# 비율 속성 필터 기본 꺼짐(2026-10-03). 장/단스탠드 손그림 224개 x 카탈로그 2,375개 분석에서 필터를 켜면
+# Top-10 36.2%->31.7%(-4.5%p, 95% CI -7.6~-1.3)로 오히려 손해였고 정답 탈락도 7.6%(17개)였다. 손그림 비율과
+# 정답 상품 비율의 상관이 0.17뿐이라(오차 중앙값 약 2배) 필터 근거 자체가 약하고, 필터 후 후보도 평균 2,190개라
+# 좁히는 효과도 거의 없음(stand_sketch_to_product_search_analysis/out/n112/failures_summary.txt [C][D]).
+# 135개/손그림 17개(DINOv2 시절)에선 필터를 무력화하면 손해였던 기록이 있어(widest: Top-5 58.8%->47.1%)
+# 코드는 남겨둠 -- use_attribute_filter=True로 넘기면 기존 동작(widen 정책, 단스탠드 분기 포함) 그대로.
+DEFAULT_USE_ATTRIBUTE_FILTER = False
 CLIP_WEIGHT = 1.0  # HOG 앙상블용 가중치(실제 손그림엔 역효과라 DEFAULT_USE_ENSEMBLE=False로 꺼둠)
 DEFAULT_USE_ENSEMBLE = False  # CLIP+HOG 앙상블 (기본 꺼짐)
 
@@ -350,7 +357,7 @@ def _filter_with_widening(R: np.ndarray, q_ratio: float, min_candidates: int = M
 
 
 def search(df: pd.DataFrame, X: np.ndarray, H: np.ndarray, R: np.ndarray, sketch_image: Image.Image, k: int = 5,
-           use_attribute_filter: bool = True, use_ensemble: bool = DEFAULT_USE_ENSEMBLE, clip_weight: float = CLIP_WEIGHT,
+           use_attribute_filter: bool = DEFAULT_USE_ATTRIBUTE_FILTER, use_ensemble: bool = DEFAULT_USE_ENSEMBLE, clip_weight: float = CLIP_WEIGHT,
            use_dino_ensemble: bool = DEFAULT_USE_DINO_ENSEMBLE, dino_weight: float | None = None, D: np.ndarray | None = None,
            use_soft_ratio: bool = False, ratio_penalty_weight: float = RATIO_PENALTY_WEIGHT,
            widen_policy: str = DEFAULT_WIDEN_POLICY,
@@ -359,7 +366,10 @@ def search(df: pd.DataFrame, X: np.ndarray, H: np.ndarray, R: np.ndarray, sketch
            sort_by_price: bool = False, query_type: str = "sketch", pidinet_model: torch.nn.Module | None = None,
            dino_backbone: str = DEFAULT_DINO_BACKBONE, D3: np.ndarray | None = None,
            category: str | None = None):
-    """속성 필터(비율, 부족하면 자동 완화) -> 후보군 좁힘 -> CLIP(+DINOv2/HOG 앙상블)로 재랭킹.
+    """CLIP(+DINOv3/DINOv2/HOG 앙상블)로 카탈로그 전체를 랭킹.
+
+    use_attribute_filter=True면 그 전에 속성 필터(비율, 부족하면 자동 완화)로 후보군을 좁힌다
+    (기본 꺼짐 -- 위 DEFAULT_USE_ATTRIBUTE_FILTER 주석 참고).
 
     use_dino_ensemble=True(기본값)면 CLIP+DINOv2 앙상블(실제 손그림 17개 기준 최고 성능,
     Top-5 47.1%->58.8%)을 쓴다. D를 안 넘기면 캐시(eda_out/dinov2_features.npy)에서 자동 로드.
@@ -396,7 +406,7 @@ def search(df: pd.DataFrame, X: np.ndarray, H: np.ndarray, R: np.ndarray, sketch
     (dinov2->0.3, dinov3->0.7). 직접 값을 넘기면 그 값을 그대로 쓴다.
 
     category를 넘기면(예: narrow_by_category로 카탈로그를 좁힐 때 쓴 카테고리명) WIDE_TOL_CATEGORIES에
-    속하는 경우 속성 필터의 widen_policy/steps를 그 카테고리에 맞게 자동으로 바꾼다(현재는 "단스탠드"만
+    속하는 경우 속성 필터(use_attribute_filter=True일 때만 해당)의 widen_policy/steps를 그 카테고리에 맞게 자동으로 바꾼다(현재는 "단스탠드"만
     해당, widen_policy 인자로 넘긴 값을 덮어씀 -- 위 WIDE_TOL_STEPS 주석 참고).
     """
     if dino_weight is None:

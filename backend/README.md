@@ -58,7 +58,9 @@ replica끼리 공유되고, 첫 워커가 다운로드하면 나머지는 filelo
 - **검색 정확도가 analysis/ 파이프라인보다 크게 낮음(원인 미확인)** -- 아래 E2E 결과 참고.
   카탈로그 220개인데 Top-5 23.9%(analysis/는 135개 기준 Top-5 80%). 규모 탓이 아니라 이식
   차이로 의심됨: 원본사진 20% 혼합(raw_blend) 없음, 비율 계산 입력 불일치(시딩=PiDiNet 스케치,
-  쿼리=Otsu 정규화 스케치), widen 정책 SQL 이식 차이 등
+  쿼리=Otsu 정규화 스케치), widen 정책 SQL 이식 차이 등. **2026-10-03에 비율 필터를 기본 꺼서
+  (`worker/pipeline.py`의 `USE_RATIO_FILTER = False`) 뒤의 두 원인은 검색 경로에서 빠짐** -- 필터 없이
+  E2E 수치를 다시 재야 함
 - job id가 UUID 형식이 아니면 `GET /jobs/{id}`가 404 대신 500, Authorization 헤더 누락 시 401 대신 422
 - 컨테이너 -> Supabase Storage TLS 핸드셰이크 타임아웃이 간헐적으로 발생(E2E 중 2회). storage3
   0.8.2가 이걸 `UnboundLocalError`로 가려서 API가 500 반환 -- 업로드 재시도 미구현
