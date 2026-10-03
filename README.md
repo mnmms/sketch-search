@@ -42,6 +42,10 @@ MNIST 손글씨 숫자 인식과 원리(스케치 → CNN)는 비슷하지만, M
 1. 오늘의집 카테고리 페이지에서 F12 → Console에 `analysis/ohou_browser_collect.js` 붙여넣기 → 자동 스크롤 후 JSON 다운로드
 2. 다운로드된 JSON 파일을 Claude Code에 첨부 + `/ohou-collect` 명령어를 **같은 메시지로 함께** 전송 → 중복 제거·이미지 다운로드·CSV 반영이 자동 진행
 
+### 실험 정리
+
+지금까지 진행한 실험(무엇을 검증하려고, 어떻게 했고, 결과가 어땠는지)은 [`EXPERIMENTS.md`](EXPERIMENTS.md)에 시간순으로 정리돼 있다.
+
 ### 스탠드 검색 성능 추가 분석
 
 초기 EDA(`analysis/eda.py`) 이후, 확정된 검색 파이프라인이 장/단스탠드 손스케치로 정답 상품을 얼마나 찾는지와 실패 유형을 추가로 분석한 결과는 [`analysis/stand_sketch_to_product_search_analysis/`](analysis/stand_sketch_to_product_search_analysis/README.md)에 정리돼 있다. 노트북부터 열어보면 된다.
