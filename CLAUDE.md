@@ -15,7 +15,7 @@
   - 예: 스탠드 분석은 `analysis/stand_sketch_to_product_search_analysis/analyze_stand.py`의 `score_all()`
 - 필터, 원본사진 섞기, CLIP 어댑터, 배경 제거, 카테고리 좁힘은 **요소마다 따로** 확인한다. 하나를 확인했다고 나머지를 묶어서 말하지 않는다.
 - 레포에서 확인할 수 없으면 짐작으로 채우지 말고 **"문서 기준"** 또는 **"확인 안 됨"**이라고 밝힌다.
-  - `analysis/eval_*.py`, `analysis/finetune_*.py`, `analysis/single_model_comparison/*/eval_*.py`는 `.gitignore` 대상이라 레포에 없다.
+  - `analysis/eval_*.py`, `analysis/finetune_*.py`, `analysis/single_model_comparison/*/eval_*.py`는 원래 `.gitignore`로 로컬 전용이었다. 2026-10-03에 ignore를 풀었지만, 커밋되기 전까지는 레포에 없다(9/16 이전 버전 일부만 git 히스토리 `6df0e8a`에 있음). 레포에 올라온 스크립트는 코드로 확인한다.
   - 이 스크립트들로 낸 수치는 문서 서술과 당시 `pipeline.py` 기본값(`git show <커밋>:analysis/pipeline.py`)으로만 추정할 수 있다. 스크립트가 기본값을 덮어썼을 수 있다.
 - README의 요약 문장("파이프라인 코드는 바꾸지 않고…" 등)이나 폴더 성격만 보고 조건을 추론하지 않는다.
 
